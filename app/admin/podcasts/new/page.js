@@ -6,13 +6,17 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, getDocs, serverTimestamp, query, orderBy, where } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -31,8 +35,9 @@ import {
 } from 'lucide-react';
 
 export default function AddPodcastPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoadingShows, setIsLoadingShows] = useState(true);
@@ -164,7 +169,7 @@ export default function AddPodcastPage() {
         const file = e.target.files[0];
         if (file) {
             if (file.size > 50 * 1024 * 1024) { // 50MB limit
-                alert("File is too large. Max 50MB.");
+                showError("File is too large. Max 50MB.");
                 return;
             }
             setAudioFile(file);
@@ -192,7 +197,7 @@ export default function AddPodcastPage() {
             return;
         }
         if (!formData.title) {
-            alert("Please fill in the episode title.");
+            showError("Please fill in the episode title.");
             return;
         }
 
@@ -203,7 +208,7 @@ export default function AddPodcastPage() {
 
             // 1. Upload Audio File (if selected)
             if (audioFile) {
-                const storageRef = ref(storage, `podcast_audios/${Date.now()}_${audioFile.name}`);
+                const storageRef = ref(storage, `podcast_audios/${Date.now()}_${safeFileName(audioFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, audioFile);
 
                 await new Promise((resolve, reject) => {
@@ -232,7 +237,7 @@ export default function AddPodcastPage() {
             };
 
             // 3. Save to Firestore
-            await addDoc(collection(db, "podcasts"), podcastData);
+            await addDoc(collection(db, "podcasts"), { ...podcastData, ...publishFields(pub) });
 
             showSuccess({
                 title: "Episode Published!",
@@ -243,7 +248,7 @@ export default function AddPodcastPage() {
 
         } catch (error) {
             console.error("Error saving podcast:", error);
-            alert("Failed to save podcast.");
+            showError("Failed to save podcast.");
         } finally {
             setIsSubmitting(false);
             setUploadProgress(0);
@@ -418,6 +423,7 @@ return (
                 {/* RIGHT: Metadata */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4 h-fit">
                     <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Episode Details</h3>
+                        <PublishPanel bare value={pub} onChange={setPub} />
 
                     {/* Category (Language) Selector */}
                     <CustomSelect 

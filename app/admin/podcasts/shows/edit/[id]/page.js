@@ -6,12 +6,15 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where } from 'firebase/firestore';
+import { updateDoc, writeBatch } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     ArrowLeft, 
     Save, 
@@ -25,7 +28,7 @@ export default function EditPodcastShowPage() {
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal(); 
+    const { showSuccess, showError } = useModal(); 
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -80,7 +83,7 @@ export default function EditPodcastShowPage() {
                     setOriginalTitle(data.title);
                     if (data.cover) setImagePreview(data.cover);
                 } else {
-                    alert("Show not found");
+                    showError("Show not found");
                     router.push('/admin/podcasts');
                 }
             } catch (error) {
@@ -106,7 +109,7 @@ export default function EditPodcastShowPage() {
         const file = e.target.files[0];
         if (file) {
             if (file.size > 5 * 1024 * 1024) { 
-                alert("Image size must be less than 5MB");
+                showError("Image size must be less than 5MB");
                 return;
             }
             setImageFile(file);
@@ -124,7 +127,7 @@ export default function EditPodcastShowPage() {
         e.preventDefault();
 
         if (!formData.title) {
-            alert("Please enter a Show Title.");
+            showError("Please enter a Show Title.");
             return;
         }
 
@@ -135,7 +138,7 @@ export default function EditPodcastShowPage() {
 
             // 1. Upload NEW Cover (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `podcast_covers/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `podcast_covers/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -190,7 +193,7 @@ export default function EditPodcastShowPage() {
 
         } catch (error) {
             console.error("Error updating show:", error);
-            alert("Failed to update show.");
+            showError("Failed to update show.");
         } finally {
             setIsSubmitting(false);
         }

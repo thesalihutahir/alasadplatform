@@ -6,13 +6,18 @@ import Image from 'next/image';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+import { updateDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import MarkdownEditor from '@/components/admin/MarkdownEditor';
+import PublishPanel, { publishFields, toLocalInput } from '@/components/admin/PublishPanel';
+import VersionHistory from '@/components/admin/VersionHistory';
 import { 
     ArrowLeft, Save, Loader2, UploadCloud, 
     FileText, Bell, BookOpen, 
@@ -97,7 +102,7 @@ export default function EditContentPage() {
     const router = useRouter();
     const params = useParams();
     const searchParams = useSearchParams();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const id = params?.id;
     // We get the type from the URL query to know which fields to render and which collection to update
@@ -108,7 +113,11 @@ export default function EditContentPage() {
     const [uploadProgress, setUploadProgress] = useState(0);
 
     // --- FORM STATE ---
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const [formData, setFormData] = useState({
+        seoTitle: '',
+        seoDescription: '',
+        imageAlt: '',
         status: 'Draft',
         language: 'English',
         slug: '',
@@ -161,7 +170,13 @@ export default function EditContentPage() {
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
+                    if (data.trashed) {
+                        showError({ title: 'This item is in the Trash', message: 'Restore it from the Trash page before editing.' });
+                        router.push('/admin/trash');
+                        return;
+                    }
                     setFormData(prev => ({ ...prev, ...data }));
+                    setPub({ status: ['Draft', 'Scheduled'].includes(data.status) ? data.status : 'Published', publishAt: toLocalInput(data.publishAt) });
                     
                     // Set existing file URL
                     if (type === 'research') {
@@ -175,7 +190,7 @@ export default function EditContentPage() {
                         setFormData(prev => ({ ...prev, tags: data.tags.join(', ') }));
                     }
                 } else {
-                    alert("Content not found");
+                    showError("Content not found");
                     router.push('/admin/blogs');
                 }
             } catch (error) {
@@ -231,11 +246,11 @@ export default function EditContentPage() {
         if (!selected) return;
 
         if (type === 'research' && selected.type !== 'application/pdf') {
-            alert("Research requires a PDF document.");
+            showError("Research requires a PDF document.");
             return;
         }
-        if (type !== 'research' && !['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'].includes(selected.type)) {
-            alert("Please upload a valid image (JPG, PNG, WEBP, SVG).");
+        if (type !== 'research' && !['image/jpeg', 'image/png', 'image/webp'].includes(selected.type)) {
+            showError("Please upload a valid image (JPG, PNG, WEBP, SVG).");
             return;
         }
 
@@ -259,7 +274,7 @@ export default function EditContentPage() {
             // Upload New File if exists
             if (mainFile) {
                 const folder = type === 'research' ? 'research_pdfs' : 'blog_images';
-                const storageRef = ref(storage, `${folder}/${Date.now()}_edited_${mainFile.name}`);
+                const storageRef = ref(storage, `${folder}/${Date.now()}_edited_${safeFileName(mainFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, mainFile);
                 
                 uploadTask.on('state_changed', (snapshot) => {
@@ -272,10 +287,17 @@ export default function EditContentPage() {
             }
 
             // Prepare Payload
+            if (pub.status === 'Scheduled' && !pub.publishAt) {
+                showError({ title: 'Choose a date and time', message: 'Pick when this should be published, or change the visibility.' });
+                setIsSubmitting(false);
+                return;
+            }
             let payload = {
-                updatedAt: serverTimestamp(),
-                status: formData.status,
+                ...publishFields(pub),
                 language: formData.language,
+                seoTitle: (formData.seoTitle || '').trim(),
+                seoDescription: (formData.seoDescription || '').trim(),
+                imageAlt: (formData.imageAlt || '').trim(),
             };
 
             if (type === 'articles') {
@@ -298,7 +320,7 @@ export default function EditContentPage() {
 
         } catch (error) {
             console.error("Error:", error);
-            alert("Failed to update.");
+            showError("Failed to update.");
         } finally {
             setIsSubmitting(false);
         }
@@ -318,6 +340,7 @@ export default function EditContentPage() {
     }));
     return (
         <div className="max-w-6xl mx-auto pb-20 font-lato">
+            <VersionHistory path={`${type}/${id}`} />
             
             {/* HEADER */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 bg-gray-50 z-20 py-4 border-b border-gray-200">
@@ -375,7 +398,7 @@ export default function EditContentPage() {
                                 </div>
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{t.body} <span className="text-red-500">*</span></label>
-                                    <textarea name="body" value={formData.body} onChange={handleChange} rows="15" placeholder={t.phBody} className={`w-full p-4 bg-gray-50 border border-gray-200 rounded-xl text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-gold/50 ${isRTL ? 'text-right font-arabic' : ''}`} dir={isRTL ? 'rtl' : 'ltr'}></textarea>
+                                    <MarkdownEditor id="body-editor" value={formData.body || ''} onChange={(v) => setFormData(prev => ({ ...prev, body: v }))} rows={15} isRTL={isRTL} />
                                     <div className="flex justify-between items-center mt-2 text-xs text-gray-400"><span>Markdown Supported</span><span className="flex items-center gap-1 text-brand-gold"><Sparkles className="w-3 h-3"/> {formData.readTime} min read (Auto)</span></div>
                                 </div>
                             </>
@@ -398,7 +421,7 @@ export default function EditContentPage() {
                                 </div>
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{t.fullContent}</label>
-                                    <textarea name="body" value={formData.body} onChange={handleChange} rows="10" className={`w-full p-4 bg-gray-50 border border-gray-200 rounded-xl text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-orange-500/50 ${isRTL ? 'text-right font-arabic' : ''}`} dir={isRTL ? 'rtl' : 'ltr'}></textarea>
+                                    <MarkdownEditor id="body-editor" value={formData.body || ''} onChange={(v) => setFormData(prev => ({ ...prev, body: v }))} rows={10} isRTL={isRTL} />
                                 </div>
                             </>
                         )}
@@ -438,18 +461,29 @@ export default function EditContentPage() {
 
                 {/* --- RIGHT COLUMN: META --- */}
                 <div className="space-y-6">
+                    <PublishPanel value={pub} onChange={setPub} />
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-4">
+                        <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Search &amp; Sharing</h4>
+                        <div>
+                            <label htmlFor="seoTitle" className="block text-xs font-bold text-gray-400 uppercase mb-1">Search title <span className="font-normal normal-case">(optional)</span></label>
+                            <input id="seoTitle" name="seoTitle" maxLength={70} value={formData.seoTitle || ''} onChange={handleChange} placeholder="Defaults to the title" className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                        </div>
+                        <div>
+                            <label htmlFor="seoDescription" className="block text-xs font-bold text-gray-400 uppercase mb-1">Search description <span className="font-normal normal-case">(optional)</span></label>
+                            <textarea id="seoDescription" name="seoDescription" maxLength={160} rows={3} value={formData.seoDescription || ''} onChange={handleChange} placeholder="One or two sentences shown on Google and when shared on WhatsApp" className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                            <p className="mt-1 text-[11px] text-gray-400">{(formData.seoDescription || '').length}/160</p>
+                        </div>
+                        {type !== 'research' && (
+                            <div>
+                                <label htmlFor="imageAlt" className="block text-xs font-bold text-gray-400 uppercase mb-1">Image description <span className="font-normal normal-case">(for screen readers)</span></label>
+                                <input id="imageAlt" name="imageAlt" maxLength={140} value={formData.imageAlt || ''} onChange={handleChange} placeholder="Describe what the image shows" className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                            </div>
+                        )}
+                    </div>
                     <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-5">
                         <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Publishing Meta</h4>
                         
-                        {/* Status Dropdown - Using CustomSelect */}
-                        <CustomSelect 
-                            label="Status" 
-                            options={STATUS_OPTIONS} 
-                            value={formData.status} 
-                            onChange={(val) => handleValueChange('status', val)} 
-                            placeholder="Select..." 
-                            dir={isRTL ? 'rtl' : 'ltr'} 
-                        />
+                        <p className="text-[11px] text-gray-400">Visibility is set in the Publishing panel above.</p>
 
                         {type === 'articles' && (
                             <>
@@ -524,7 +558,7 @@ export default function EditContentPage() {
                                     <UploadCloud className="w-10 h-10 text-gray-300 mx-auto mb-3" />
                                     <p className="text-sm text-gray-500 font-bold">Replace File</p>
                                     <p className="text-xs text-gray-400 mt-1">{type === 'research' ? 'PDF only' : 'JPG, PNG, WEBP, SVG'}</p>
-                                    <input type="file" accept={type === 'research' ? "application/pdf" : "image/jpeg, image/png, image/webp, image/svg+xml"} onChange={handleFileChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                    <input type="file" accept={type === 'research' ? "application/pdf" : "image/jpeg, image/png, image/webp"} onChange={handleFileChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                                 </div>
                             )}
                         </div>

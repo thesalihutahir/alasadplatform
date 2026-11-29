@@ -9,7 +9,8 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
-import { doc, getDoc, collection, query, where, orderBy, getDocs } from 'firebase/firestore';
+import { doc, collection, query, where, orderBy } from 'firebase/firestore';
+import { getDoc, getDocs } from '@/lib/publicReads';
 import {
     Play, Mic, Calendar, Search, ArrowLeft,
     Share2, Check, ListMusic, ChevronDown, ChevronUp, ArrowUpRight, ArrowUpDown, X, Headphones

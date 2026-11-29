@@ -9,7 +9,8 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
-import { doc, getDoc, collection, query, where, orderBy, getDocs, updateDoc, increment } from 'firebase/firestore';
+import { doc, collection, query, where, orderBy, updateDoc, increment } from 'firebase/firestore';
+import { getDoc, getDocs } from '@/lib/publicReads';
 import {
     Play,
     Calendar,

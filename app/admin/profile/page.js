@@ -4,16 +4,16 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
 import { useModal } from '@/context/ModalContext';
-import { storage, db, auth } from '@/lib/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { storage, auth } from '@/lib/firebase';
+import { checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
+import PageHeader from '@/components/admin/PageHeader';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { User, Mail, Camera, Save, Loader2, Lock, Shield } from 'lucide-react';
-import { logAudit } from '@/lib/audit';
 
 export default function AdminProfilePage() {
     const { user, updateUserProfile } = useAuth();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
     const [isLoading, setIsLoading] = useState(false);
     
     const [formData, setFormData] = useState({
@@ -27,6 +27,8 @@ export default function AdminProfilePage() {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
+            const problem = checkFile(file, { types: IMAGE_TYPES, maxMB: 5 });
+            if (problem) { showError({ title: 'Photo not accepted', message: problem }); e.target.value = ''; return; }
             setImageFile(file);
             setPreviewUrl(URL.createObjectURL(file));
         }
@@ -46,32 +48,17 @@ export default function AdminProfilePage() {
                 photoURL = await getDownloadURL(storageRef);
             }
 
-            // Update Firestore
-            const userRef = doc(db, 'users', user.uid);
-            await updateDoc(userRef, {
-                displayName: formData.displayName,
-                photoURL: photoURL
-            });
-
-            // Update Auth Context
+            // Saved through the server (validated and recorded in the Activity Log)
             await updateUserProfile({
                 displayName: formData.displayName,
                 photoURL: photoURL
-            });
-
-            await logAudit({
-                action: 'PROFILE_UPDATED',
-                entityType: 'admin',
-                entityId: user.uid,
-                summary: 'Admin updated their profile details',
-                actor: user
             });
 
             showSuccess({ title: 'Profile Updated', message: 'Your details have been saved successfully.' });
 
         } catch (error) {
             console.error(error);
-            alert("Failed to update profile.");
+            showError({ title: 'Could not update profile', message: error.message || 'Failed to update profile.' });
         } finally {
             setIsLoading(false);
         }
@@ -82,7 +69,7 @@ export default function AdminProfilePage() {
             await sendPasswordResetEmail(auth, user.email);
             showSuccess({ title: 'Email Sent', message: `Password reset link sent to ${user.email}` });
         } catch (error) {
-            alert("Failed to send reset email.");
+            showError({ title: 'Could not send the email', message: error.message || 'Failed to send reset email.' });
         }
     };
 
@@ -114,7 +101,7 @@ export default function AdminProfilePage() {
                     
                     <div className="inline-flex items-center gap-2 px-4 py-2 bg-brand-sand/20 rounded-full text-brand-brown-dark text-xs font-bold uppercase tracking-wider">
                         <Shield className="w-3 h-3" />
-                        {user?.role?.replace('_', ' ')}
+                        {user?.isPrimary ? 'Primary Super Admin' : user?.role === 'super_admin' ? 'Super Admin' : 'Admin'}
                     </div>
                 </div>
 

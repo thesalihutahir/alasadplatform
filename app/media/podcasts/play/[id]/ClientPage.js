@@ -11,7 +11,8 @@ import Loader from '@/components/Loader';
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 // Firebase
 import { db } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, increment, collection, query, where, orderBy, limit, getDocs, addDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
+import { doc, updateDoc, increment, collection, query, where, orderBy, limit, addDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
+import { getDoc, getDocs } from '@/lib/publicReads';
 
 // FIX: Use Storage metadata for file size (reliable with Firebase downloadURL)
 import { getStorage, ref as storageRef, getMetadata } from 'firebase/storage';

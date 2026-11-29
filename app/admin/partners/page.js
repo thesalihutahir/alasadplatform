@@ -3,9 +3,13 @@
 import React, { useState, useEffect } from 'react';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { deleteDoc, updateDoc } from '@/lib/adminWrites';
+import { onSnapshot } from '@/lib/adminReads';
 // Context
 import { useModal } from '@/context/ModalContext';
+import { useAuth } from '@/context/AuthContext';
+import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
 import LogoReveal from '@/components/logo-reveal'; 
 
 import { 
@@ -30,7 +34,9 @@ import {
 } from 'lucide-react';
 
 export default function ManagePartnersPage() {
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
+    const { can } = useAuth();
+    const canWrite = can('inbox.write'); // Admins can read inquiries but not change them
 
     // --- STATE ---
     const [partners, setPartners] = useState([]);
@@ -111,7 +117,7 @@ export default function ManagePartnersPage() {
 
         } catch (error) {
             console.error("Action failed:", error);
-            alert("An error occurred.");
+            showError("An error occurred.");
         } finally {
             setIsProcessing(false);
         }
@@ -133,6 +139,7 @@ export default function ManagePartnersPage() {
     return (
         <div className="space-y-6 max-w-7xl mx-auto pb-12 relative">
 
+            {!canWrite && <ReadOnlyNotice>You have view-only access to partnership inquiries. Only a Super Admin can respond, update the status or remove them.</ReadOnlyNotice>}
             {/* HEADER */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -218,12 +225,12 @@ export default function ManagePartnersPage() {
                                                     <button onClick={() => setViewPartner(p)} className="p-2 text-gray-400 hover:text-brand-brown-dark hover:bg-gray-100 rounded-lg transition-colors" title="View Details">
                                                         <Eye className="w-4 h-4" />
                                                     </button>
-                                                    {p.status === 'New' && (
+                                                    {canWrite && p.status === 'New' && (
                                                         <button onClick={() => confirmAction('update', p, 'Contacted')} className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Contact">
                                                             <MessageCircle className="w-4 h-4" />
                                                         </button>
                                                     )}
-                                                    {p.status !== 'Partnered' && p.status !== 'Declined' && (
+                                                    {canWrite && p.status !== 'Partnered' && p.status !== 'Declined' && (
                                                         <>
                                                             <button onClick={() => confirmAction('update', p, 'Partnered')} className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="Approve">
                                                                 <CheckCircle className="w-4 h-4" />
@@ -233,14 +240,16 @@ export default function ManagePartnersPage() {
                                                             </button>
                                                         </>
                                                     )}
-                                                    {p.status !== 'New' && (
+                                                    {canWrite && p.status !== 'New' && (
                                                         <button onClick={() => confirmAction('resend', p)} className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="Resend Email">
                                                             <RefreshCcw className="w-4 h-4" />
                                                         </button>
                                                     )}
+                                                    {canWrite && (
                                                     <button onClick={() => confirmAction('delete', p)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
                                                         <Trash2 className="w-4 h-4" />
                                                     </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -292,6 +301,7 @@ export default function ManagePartnersPage() {
                         </div>
 
                         {/* Footer Fixed */}
+                        {canWrite && (
                         <div className="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-2 flex-wrap flex-shrink-0">
                             <button onClick={() => confirmAction('delete', viewPartner)} className="px-3 py-2 text-red-600 font-bold text-xs hover:bg-red-50 rounded-lg transition-colors">Delete</button>
                             {viewPartner.status === 'New' && <button onClick={() => confirmAction('update', viewPartner, 'Contacted')} className="px-3 py-2 bg-blue-600 text-white font-bold text-xs rounded-lg hover:bg-blue-700 transition-colors shadow-sm">Mark Contacted</button>}
@@ -305,6 +315,7 @@ export default function ManagePartnersPage() {
 
                             {viewPartner.status !== 'New' && <button onClick={() => confirmAction('resend', viewPartner)} className="px-3 py-2 bg-purple-600 text-white font-bold text-xs rounded-lg hover:bg-purple-700 transition-colors shadow-sm">Resend Email</button>}
                         </div>
+                        )}
                     </div>
                 </div>
             )}

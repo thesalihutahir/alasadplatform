@@ -1,55 +1,17 @@
-import { adminDb } from '@/lib/firebaseAdmin';
+import { notFound } from 'next/navigation';
 import PlaylistViewClientPage from './ClientPage';
+import { detailMetadata } from '@/lib/seo';
 
 export const runtime = 'nodejs';
 
 export async function generateMetadata({ params }) {
-  const awaitedParams = await params;
-  const id = awaitedParams.id;
-
-  try {
-    console.log("Fetching playlist metadata for ID:", id);
-
-    const docRef = adminDb.collection('video_playlists').doc(id);
-    const snap = await docRef.get();
-
-    if (!snap.exists) {
-      console.error(`Metadata Error: Playlist ${id} not found in Firestore.`);
-      return { title: 'Playlist Not Found | Al-Asad' };
-    }
-
-    const data = snap.data();
-    const imageUrl = data.cover || 'https://www.alasadfoundation.org/fallback.webp';
-
-    return {
-      title: `${data.title} | Al-Asad Video Series`,
-      description:
-        data.description ||
-        'Watch this video series from Al-Asad Education Foundation.',
-
-      openGraph: {
-        title: data.title,
-        description: data.description || '',
-        url: `https://www.alasadfoundation.org/media/videos/playlists/${id}`,
-        images: [{ url: imageUrl }],
-        type: 'website',
-      },
-
-      twitter: {
-        card: 'summary_large_image',
-        title: data.title,
-        images: [imageUrl],
-      },
-    };
-  } catch (err) {
-    console.error("Playlist metadata fetch crashed:", err);
-
-    return {
-      title: 'Al-Asad Education Foundation',
-    };
-  }
+  const { id } = await params;
+  return detailMetadata({
+    collection: 'video_playlists', id, urlPath: '/media/videos/playlists', suffix: 'Al-Asad Video Series', fallbackDescription: 'Watch this video series from Al-Asad Education Foundation.',
+    imageField: 'cover', ogType: 'website', notFound,
+  });
 }
 
 export default function Page() {
   return <PlaylistViewClientPage />;
-    }
+}

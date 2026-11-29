@@ -6,13 +6,17 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { doc, getDoc, collection, query, orderBy } from 'firebase/firestore';
+import { updateDoc } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields, toLocalInput } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -29,10 +33,11 @@ import {
 } from 'lucide-react';
 
 export default function EditPodcastPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -101,6 +106,8 @@ export default function EditPodcastPage() {
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
+                    if (data.trashed) { showError({ title: 'This item is in the Trash', message: 'Restore it from the Trash page before editing.' }); router.push('/admin/trash'); return; }
+                    setPub({ status: ['Draft', 'Scheduled'].includes(data.status) ? data.status : 'Published', publishAt: toLocalInput(data.publishAt) });
                     setFormData({
                         title: data.title || '',
                         url: data.url || '',
@@ -125,7 +132,7 @@ export default function EditPodcastPage() {
                         setExistingAudioUrl(data.audioUrl);
                     }
                 } else {
-                    alert("Podcast not found");
+                    showError("Podcast not found");
                     router.push('/admin/podcasts');
                 }
             } catch (error) {
@@ -166,7 +173,7 @@ export default function EditPodcastPage() {
         const file = e.target.files[0];
         if (file) {
             if (file.size > 50 * 1024 * 1024) {
-                alert("File is too large. Max 50MB.");
+                showError("File is too large. Max 50MB.");
                 return;
             }
             setAudioFile(file);
@@ -191,7 +198,7 @@ export default function EditPodcastPage() {
         e.preventDefault();
 
         if (!isValid || !videoId || !formData.title) {
-            alert("Please ensure the title is filled and YouTube URL is valid.");
+            showError("Please ensure the title is filled and YouTube URL is valid.");
             return;
         }
 
@@ -202,7 +209,7 @@ export default function EditPodcastPage() {
 
             // 1. Upload NEW Audio File (if selected)
             if (audioFile) {
-                const storageRef = ref(storage, `podcast_audios/${Date.now()}_${audioFile.name}`);
+                const storageRef = ref(storage, `podcast_audios/${Date.now()}_${safeFileName(audioFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, audioFile);
 
                 await new Promise((resolve, reject) => {
@@ -223,6 +230,7 @@ export default function EditPodcastPage() {
             // 2. Update Firestore
             const podcastRef = doc(db, "podcasts", id);
             await updateDoc(podcastRef, {
+                ...publishFields(pub),
                 ...formData,
                 videoId: videoId,
                 thumbnail: thumbnail,
@@ -239,7 +247,7 @@ export default function EditPodcastPage() {
 
         } catch (error) {
             console.error("Error updating podcast:", error);
-            alert("Failed to update podcast.");
+            showError("Failed to update podcast.");
         } finally {
             setIsSubmitting(false);
             setUploadProgress(0);
@@ -408,6 +416,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                 {/* RIGHT: Metadata */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4 h-fit">
                     <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Episode Details</h3>
+                        <PublishPanel bare value={pub} onChange={setPub} />
 
                     {/* Category (Language) Selector */}
                     <CustomSelect 

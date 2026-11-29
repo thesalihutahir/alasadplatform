@@ -3,9 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, setDoc, getDocs, collection, query, orderBy, limit } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { db } from '@/lib/firebase';
+import { doc, getDoc, collection, query, orderBy, limit } from 'firebase/firestore';
+import { setDoc } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
+import { uploadFile, checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
+import { liveOnly } from '@/lib/visibility';
 import { useModal } from '@/context/ModalContext';
 import { 
     ArrowLeft, Save, Loader2, UploadCloud, LayoutTemplate, 
@@ -14,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export default function HomepageEditorPage() {
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -24,6 +27,7 @@ export default function HomepageEditorPage() {
             headline: "",
             subtext: "",
             image: "",
+            imageAlt: "",
             primaryButtonText: "Get Involved",
             primaryButtonLink: "/get-involved"
         },
@@ -56,24 +60,29 @@ export default function HomepageEditorPage() {
         const fetchData = async () => {
             try {
                 // 1. Fetch Homepage Settings
-                const docRef = doc(db, "settings", "homepage");
-                const docSnap = await getDoc(docRef);
+                // Public location first; fall back to the older private copy if the migration hasn't run yet.
+                let docSnap = await getDoc(doc(db, "general_settings", "homepage"));
+                if (!docSnap.exists()) docSnap = await getDoc(doc(db, "settings", "homepage"));
                 if (docSnap.exists()) {
-                    setConfig(prev => ({ ...prev, ...docSnap.data() }));
-                    if (docSnap.data().hero?.image) {
-                        setHeroImagePreview(docSnap.data().hero.image);
-                    }
+                    const saved = docSnap.data();
+                    setConfig(prev => ({
+                        hero: { ...prev.hero, ...(saved.hero || {}) },
+                        ticker: { ...prev.ticker, ...(saved.ticker || {}) },
+                        sections: { ...prev.sections, ...(saved.sections || {}) },
+                        featured: { ...prev.featured, ...(saved.featured || {}) },
+                    }));
+                    if (saved.hero?.image) setHeroImagePreview(saved.hero.image);
                 }
 
                 // 2. Fetch Recent Articles (for selection)
                 const articlesQ = query(collection(db, "articles"), orderBy("createdAt", "desc"), limit(20));
                 const articlesSnap = await getDocs(articlesQ);
-                setArticles(articlesSnap.docs.map(d => ({ id: d.id, title: d.data().title })));
+                setArticles(liveOnly(articlesSnap.docs.map(d => ({ id: d.id, ...d.data() }))).filter(a => a.status === 'Published').map(a => ({ id: a.id, title: a.title })));
 
                 // 3. Fetch Recent Audios (for selection)
-                const audiosQ = query(collection(db, "audio_library"), orderBy("uploadedAt", "desc"), limit(20));
+                const audiosQ = query(collection(db, "audios"), orderBy("createdAt", "desc"), limit(30));
                 const audiosSnap = await getDocs(audiosQ);
-                setAudios(audiosSnap.docs.map(d => ({ id: d.id, title: d.data().title })));
+                setAudios(liveOnly(audiosSnap.docs.map(d => ({ id: d.id, ...d.data() }))).map(a => ({ id: a.id, title: a.title })));
 
             } catch (error) {
                 console.error("Error fetching settings:", error);
@@ -100,6 +109,8 @@ export default function HomepageEditorPage() {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
+            const problem = checkFile(file, { types: IMAGE_TYPES, maxMB: 5 });
+            if (problem) { showError({ title: 'Image not accepted', message: problem }); e.target.value = ''; return; }
             setHeroImageFile(file);
             setHeroImagePreview(URL.createObjectURL(file));
         }
@@ -112,9 +123,7 @@ export default function HomepageEditorPage() {
 
             // Upload new Hero Image if selected
             if (heroImageFile) {
-                const storageRef = ref(storage, `settings/hero_${Date.now()}`);
-                await uploadBytesResumable(storageRef, heroImageFile);
-                heroImageUrl = await getDownloadURL(storageRef);
+                heroImageUrl = await uploadFile(heroImageFile, 'settings');
             }
 
             // Save to Firestore
@@ -123,7 +132,8 @@ export default function HomepageEditorPage() {
                 hero: { ...config.hero, image: heroImageUrl }
             };
 
-            await setDoc(doc(db, "settings", "homepage"), finalConfig);
+            await setDoc(doc(db, "general_settings", "homepage"), finalConfig);
+            setHeroImageFile(null);
             setConfig(finalConfig); // Update local state with new URL
             
             showSuccess({
@@ -133,7 +143,7 @@ export default function HomepageEditorPage() {
 
         } catch (error) {
             console.error("Error saving:", error);
-            alert("Failed to save changes.");
+            showError({ title: 'Could not save', message: error.message || 'Failed to save changes.' });
         } finally {
             setSaving(false);
         }
@@ -274,8 +284,13 @@ export default function HomepageEditorPage() {
                                         <span className="text-xs">Click to Upload</span>
                                     </div>
                                 )}
-                                <input type="file" accept="image/*" onChange={handleImageChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Hero background image" onChange={handleImageChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                             </div>
+                            <p className="mt-2 text-[11px] text-gray-400">JPG, PNG or WebP, up to 5 MB. A wide image (about 1920 x 900) works best.</p>
+                            <label htmlFor="hero-alt" className="text-xs font-bold text-gray-500 uppercase tracking-wider mt-4 mb-2 block">Image description (for screen readers)</label>
+                            <input id="hero-alt" type="text" maxLength={140} value={config.hero.imageAlt || ''} onChange={(e) => updateConfig('hero', 'imageAlt', e.target.value)}
+                                placeholder="e.g. Students reciting the Qur'an in a classroom"
+                                className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-brand-gold focus:outline-none" />
                         </div>
                     </div>
                 </div>

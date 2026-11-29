@@ -1,254 +1,184 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-// Firebase
+import { collection, query, where, getCountFromServer, getAggregateFromServer, sum } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, limit, onSnapshot, getCountFromServer } from 'firebase/firestore'; 
-// Context
 import { useAuth } from '@/context/AuthContext';
-
-import { 
-    Users, 
-    FileText, 
-    Video, 
-    Mic, 
-    Handshake,
-    Heart,
-    Activity,
-    Clock,
-    Loader2
+import { getStats, getAudit } from '@/lib/adminApi';
+import PageHeader from '@/components/admin/PageHeader';
+import {
+    FileText, Newspaper, FlaskConical, BookOpen, CalendarDays, Video, Mic, Radio, Book, Image as ImageIcon,
+    PenSquare, Upload, PlusCircle, Mail, Users, Handshake, Heart, ArrowRight, ShieldCheck, Activity, Clock, AlertTriangle,
 } from 'lucide-react';
 
-export default function AdminDashboard() {
-    const { user } = useAuth();
-    const [loading, setLoading] = useState(true);
-    
-    // Data State
-    const [stats, setStats] = useState({
-        donations: 0,
-        volunteers: 0,
-        partners: 0,
-        articles: 0,
-        videos: 0,
-        audios: 0
-    });
-    
-    const [auditLogs, setAuditLogs] = useState([]);
+const TYPES = [
+    { key: 'articles', label: 'Articles', icon: FileText, href: '/admin/blogs' },
+    { key: 'news', label: 'News & Updates', icon: Newspaper, href: '/admin/blogs' },
+    { key: 'research', label: 'Research', icon: FlaskConical, href: '/admin/blogs' },
+    { key: 'programs', label: 'Programs', icon: BookOpen, href: '/admin/programs' },
+    { key: 'events', label: 'Events', icon: CalendarDays, href: '/admin/events' },
+    { key: 'videos', label: 'Videos', icon: Video, href: '/admin/videos' },
+    { key: 'audios', label: 'Audio', icon: Mic, href: '/admin/audios' },
+    { key: 'podcasts', label: 'Podcast episodes', icon: Radio, href: '/admin/podcasts' },
+    { key: 'ebooks', label: 'eBooks', icon: Book, href: '/admin/ebooks' },
+    { key: 'gallery_photos', label: 'Gallery photos', icon: ImageIcon, href: '/admin/gallery' },
+];
+const QUICK = [
+    { label: 'Write an article', href: '/admin/blogs/new', icon: PenSquare },
+    { label: 'Upload audio', href: '/admin/audios/new', icon: Upload },
+    { label: 'Add a video', href: '/admin/videos/new', icon: Video },
+    { label: 'New podcast episode', href: '/admin/podcasts/new', icon: Radio },
+    { label: 'Add a program', href: '/admin/programs/new', icon: PlusCircle },
+    { label: 'Add an event', href: '/admin/events/new', icon: CalendarDays },
+];
 
-    // --- FETCH DASHBOARD DATA ---
+const relative = (ms) => {
+    const d = Date.now() - ms;
+    if (d < 60e3) return 'Just now';
+    if (d < 3600e3) return `${Math.floor(d / 60e3)} min ago`;
+    if (d < 86400e3) return `${Math.floor(d / 3600e3)} h ago`;
+    return `${Math.floor(d / 86400e3)} d ago`;
+};
+const count = async (col, field, value) => {
+    try { return (await getCountFromServer(field ? query(collection(db, col), where(field, '==', value)) : collection(db, col))).data().count; }
+    catch { return null; }
+};
+
+export default function DashboardPage() {
+    const { user, isSuper, can } = useAuth();
+    const [stats, setStats] = useState(null);
+    const [statsError, setStatsError] = useState('');
+    const [activity, setActivity] = useState(null);
+    const [attention, setAttention] = useState(null);
+    const [donations, setDonations] = useState(null);
+
     useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                // 1. Fetch Counts (Using Server Count for performance)
-                const [
-                    donationsSnap, 
-                    volunteersSnap, 
-                    partnersSnap, 
-                    articlesSnap, 
-                    videosSnap, 
-                    audiosSnap
-                ] = await Promise.all([
-                    getCountFromServer(collection(db, "donations")),
-                    getCountFromServer(collection(db, "volunteers")),
-                    getCountFromServer(collection(db, "partners")),
-                    getCountFromServer(collection(db, "articles")), // Corrected from 'posts'
-                    getCountFromServer(collection(db, "videos")),
-                    getCountFromServer(collection(db, "audios"))
-                ]);
+        let cancelled = false;
+        getStats().then((r) => !cancelled && setStats(r.stats)).catch((e) => !cancelled && setStatsError(e.message));
+        getAudit({ pageSize: 6 }).then((r) => !cancelled && setActivity(r.entries)).catch(() => !cancelled && setActivity([]));
+        if (isSuper) {
+            Promise.all([count('contact_messages', 'status', 'New'), count('partners', 'status', 'New'), count('volunteers', 'status', 'Pending'), count('users', 'status', 'invited')])
+                .then(([m, p, v, i]) => !cancelled && setAttention({ messages: m, partners: p, volunteers: v, invites: i }));
+        }
+        if (can('finance.read')) {
+            (async () => {
+                try {
+                    const q = query(collection(db, 'donations'), where('status', '==', 'Success'));
+                    const r = await getAggregateFromServer(q, { total: sum('amount') });
+                    const n = (await getCountFromServer(q)).data().count;
+                    if (!cancelled) setDonations({ count: n, total: r.data().total || 0 });
+                } catch { /* optional */ }
+            })();
+        }
+        return () => { cancelled = true; };
+    }, [isSuper, can]);
 
-                setStats({
-                    donations: donationsSnap.data().count,
-                    volunteers: volunteersSnap.data().count,
-                    partners: partnersSnap.data().count,
-                    articles: articlesSnap.data().count,
-                    videos: videosSnap.data().count,
-                    audios: audiosSnap.data().count
-                });
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const first = (user?.displayName || 'Admin').split(' ')[0];
 
-            } catch (error) {
-                console.error("Error fetching stats:", error);
-            }
-        };
-
-        // 2. Real-time Audit Log Listener
-        const qAudit = query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(10));
-        const unsubscribeAudit = onSnapshot(qAudit, (snapshot) => {
-            const logs = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
-            setAuditLogs(logs);
-            setLoading(false); // Stop loading once logs are in
-        });
-
-        fetchStats();
-
-        return () => unsubscribeAudit();
-    }, []);
-
-    // --- HELPERS ---
-
-    // Format Date to Nigerian Time (WAT)
-    const formatNigerianTime = (timestamp) => {
-        if (!timestamp) return '';
-        const date = timestamp.seconds ? new Date(timestamp.seconds * 1000) : new Date(timestamp);
-        
-        return new Intl.DateTimeFormat('en-NG', {
-            weekday: 'short',
-            hour: 'numeric',
-            minute: 'numeric',
-            hour12: true,
-            timeZone: 'Africa/Lagos'
-        }).format(date);
-    };
-
-    // Convert Action Code to Conversational Text
-    const getConversationalText = (log) => {
-        const actor = log.actor?.displayName || "System";
-        const actionMap = {
-            'CONTENT_CREATED': `published a new ${log.entityType || 'item'}`,
-            'DONATION_VERIFIED': `verified a donation`,
-            'PAYSTACK_REVERIFIED': `re-checked a Paystack transaction`,
-            'ENTITY_DELETED': `deleted a ${log.entityType}`,
-            'PROFILE_UPDATED': `updated their profile`,
-            'ADMIN_ROLE_CHANGED': `changed an admin role`,
-            'ADMIN_STATUS_CHANGED': `updated an admin status`,
-            'LOGIN': `logged into the dashboard`
-        };
-
-        const actionText = actionMap[log.action] || `performed ${log.action?.toLowerCase().replace(/_/g, ' ')}`;
-        return { actor, actionText };
-    };
-
-    if (loading) {
-        return (
-            <div className="h-[50vh] flex items-center justify-center">
-                <Loader2 className="w-10 h-10 text-brand-gold animate-spin" />
-            </div>
-        );
-    }
+    const attentionItems = attention ? [
+        { label: 'New messages', n: attention.messages, href: '/admin/messages', icon: Mail },
+        { label: 'New partnership inquiries', n: attention.partners, href: '/admin/partners', icon: Handshake },
+        { label: 'Pending volunteer applications', n: attention.volunteers, href: '/admin/volunteers', icon: Users },
+        { label: 'Pending admin invitations', n: attention.invites, href: '/admin/settings/admin-users', icon: ShieldCheck },
+    ].filter((x) => x.n) : [];
 
     return (
-        <div className="space-y-8 pb-20">
+        <div className="space-y-10 pb-20">
+            <PageHeader title={`${greeting}, ${first}`} description={isSuper ? 'Here is what needs your attention across the website.' : 'Manage the website\u2019s content and media from here.'} />
 
-            {/* 1. WELCOME HEADER */}
-            <div className="flex flex-col gap-1">
-                <h1 className="font-agency text-4xl text-brand-brown-dark">Dashboard Overview</h1>
-                <p className="font-lato text-sm text-gray-500">
-                    Welcome back, {user?.displayName}. Here is the latest activity on the platform.
-                </p>
-            </div>
+            {isSuper && attentionItems.length > 0 && (
+                <section aria-label="Needs attention" className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                    <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-amber-800"><AlertTriangle className="h-4 w-4" aria-hidden="true" />Needs attention</h2>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {attentionItems.map((a) => (
+                            <Link key={a.label} href={a.href} className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm hover:shadow-md">
+                                <a.icon className="h-5 w-5 text-[#d17600]" aria-hidden="true" />
+                                <span className="flex-1 text-xs text-gray-600"><strong className="block font-agency text-2xl text-[#432e16]">{a.n}</strong>{a.label}</span>
+                                <ArrowRight className="h-4 w-4 text-gray-300" aria-hidden="true" />
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
 
-            {/* 2. AUDIT LOG FEED (Conversational) */}
-            <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-                <div className="bg-brand-brown-dark/5 px-6 py-4 border-b border-brand-brown-dark/10 flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-brand-brown-dark" />
-                    <h3 className="font-bold text-brand-brown-dark text-sm uppercase tracking-widest">Live Activity Feed</h3>
+            <section aria-label="Quick actions">
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">Quick actions</h2>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+                    {QUICK.map((q) => (
+                        <Link key={q.href} href={q.href} className="flex flex-col items-center gap-2 rounded-2xl border border-gray-100 bg-white p-4 text-center text-xs font-bold text-[#432e16] shadow-sm transition hover:-translate-y-0.5 hover:border-[#d17600]/40 hover:shadow-md">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d17600]/10 text-[#d17600]"><q.icon className="h-5 w-5" aria-hidden="true" /></span>{q.label}
+                        </Link>
+                    ))}
                 </div>
-                <div className="divide-y divide-gray-50 max-h-[400px] overflow-y-auto custom-scrollbar">
-                    {auditLogs.length === 0 ? (
-                        <div className="p-8 text-center text-gray-400 text-sm">No recent activity recorded.</div>
-                    ) : (
-                        auditLogs.map((log) => {
-                            const { actor, actionText } = getConversationalText(log);
-                            return (
-                                <div key={log.id} className="p-4 flex items-start gap-4 hover:bg-gray-50 transition-colors">
-                                    <div className="w-10 h-10 rounded-full bg-brand-sand/30 flex items-center justify-center text-brand-brown-dark font-bold text-xs flex-shrink-0 border border-brand-gold/20">
-                                        {log.actor?.displayName?.charAt(0) || "S"}
-                                    </div>
-                                    <div className="flex-grow">
-                                        <p className="text-gray-800 text-sm leading-relaxed">
-                                            <span className="font-bold text-brand-brown-dark">{actor}</span> {actionText}.
+            </section>
+
+            <section aria-label="Content overview">
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">Content overview</h2>
+                {statsError && <p role="alert" className="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">Statistics could not be loaded: {statsError}</p>}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    {TYPES.map((t) => {
+                        const s = stats?.[t.key];
+                        const live = s ? s.total - (s.trashed || 0) : null;
+                        return (
+                            <Link key={t.key} href={t.href} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:border-[#d17600]/40 hover:shadow-md">
+                                <div className="mb-3 flex items-center justify-between"><t.icon className="h-5 w-5 text-[#d17600]" aria-hidden="true" /><span className="text-[11px] font-bold text-gray-400">{t.label}</span></div>
+                                {s ? (
+                                    <>
+                                        <p className="font-agency text-4xl text-[#432e16]">{live}</p>
+                                        <p className="mt-1 text-[11px] text-gray-500">
+                                            {s.published != null ? `${s.published} published` : 'total'}
+                                            {s.draft ? ` · ${s.draft} draft` : ''}{s.scheduled ? ` · ${s.scheduled} scheduled` : ''}
                                         </p>
-                                        <div className="flex items-center gap-2 mt-1">
-                                            <Clock className="w-3 h-3 text-gray-400" />
-                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
-                                                {formatNigerianTime(log.createdAt)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })
+                                    </>
+                                ) : <div className="h-12 animate-pulse rounded-lg bg-gray-100" aria-busy="true" />}
+                            </Link>
+                        );
+                    })}
+                </div>
+            </section>
+
+            <div className="grid gap-6 lg:grid-cols-3">
+                <section aria-label="Recent activity" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm lg:col-span-2">
+                    <div className="mb-4 flex items-center justify-between">
+                        <h2 className="flex items-center gap-2 font-agency text-xl text-[#432e16]"><Activity className="h-5 w-5 text-[#d17600]" aria-hidden="true" />Recent activity</h2>
+                        <Link href="/admin/audit" className="text-xs font-bold text-[#d17600] hover:underline">View all</Link>
+                    </div>
+                    {activity === null ? <div className="space-y-3" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-gray-100" />)}</div>
+                        : !activity.length ? <p className="py-6 text-center text-sm text-gray-400">No activity recorded yet.</p>
+                        : <ul className="divide-y divide-gray-100">{activity.map((e) => (
+                            <li key={e.id} className="flex items-center gap-3 py-3">
+                                <Clock className="h-4 w-4 flex-shrink-0 text-gray-300" aria-hidden="true" />
+                                <span className="min-w-0 flex-1"><span className="block truncate text-sm text-[#432e16]">{e.summary || e.action}</span><span className="text-[11px] text-gray-400">{e.actorName}</span></span>
+                                <span className="text-[11px] text-gray-400">{relative(e.createdAt)}</span>
+                            </li>))}</ul>}
+                </section>
+
+                <div className="space-y-6">
+                    {isSuper && (
+                        <section aria-label="Administrators" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+                            <h2 className="mb-2 flex items-center gap-2 font-agency text-xl text-[#432e16]"><ShieldCheck className="h-5 w-5 text-[#d17600]" aria-hidden="true" />Administrators</h2>
+                            <p className="mb-4 text-xs text-gray-500">Invite, promote or suspend the people who manage the site.</p>
+                            <Link href="/admin/settings/admin-users" className="flex items-center justify-between rounded-xl bg-[#432e16] px-4 py-3 text-xs font-bold text-white hover:bg-[#d17600]">Manage administrators<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                        </section>
                     )}
+                    {donations && (
+                        <section aria-label="Donations" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+                            <h2 className="mb-2 flex items-center gap-2 font-agency text-xl text-[#432e16]"><Heart className="h-5 w-5 text-[#d17600]" aria-hidden="true" />Confirmed donations</h2>
+                            <p className="font-agency text-3xl text-[#432e16]">₦{Number(donations.total).toLocaleString('en-NG')}</p>
+                            <p className="text-xs text-gray-500">{donations.count} successful donation{donations.count === 1 ? '' : 's'}</p>
+                            <Link href="/admin/donations" className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#d17600] hover:underline">View donations<ArrowRight className="h-3 w-3" aria-hidden="true" /></Link>
+                        </section>
+                    )}
+                    <section aria-label="Trash" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+                        <h2 className="mb-1 font-agency text-xl text-[#432e16]">Deleted something by mistake?</h2>
+                        <p className="mb-3 text-xs text-gray-500">Deleted items stay in the Trash for 30 days and can be restored.</p>
+                        <Link href="/admin/trash" className="inline-flex items-center gap-1 text-xs font-bold text-[#d17600] hover:underline">Open Trash<ArrowRight className="h-3 w-3" aria-hidden="true" /></Link>
+                    </section>
                 </div>
             </div>
-
-            {/* 3. STATS GRID */}
-            <div>
-                <h3 className="font-agency text-xl text-gray-400 mb-4 px-1">Platform Statistics</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    
-                    {/* Donations (Primary) */}
-                    <Link href="/admin/donations" className="bg-gradient-to-br from-brand-brown-dark to-[#5a3e1e] p-6 rounded-2xl shadow-lg shadow-brand-brown-dark/20 text-white flex items-center justify-between group transition-transform hover:scale-[1.02]">
-                        <div>
-                            <p className="text-brand-gold font-bold text-xs uppercase tracking-widest mb-1">Total Donations</p>
-                            <h3 className="font-agency text-4xl">{stats.donations}</h3>
-                            <p className="text-white/60 text-xs mt-1">Recorded transactions</p>
-                        </div>
-                        <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center group-hover:bg-brand-gold group-hover:text-brand-brown-dark transition-colors">
-                            <Heart className="w-6 h-6" />
-                        </div>
-                    </Link>
-
-                    {/* Volunteers */}
-                    <Link href="/admin/volunteers" className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-blue-200 transition-all">
-                        <div>
-                            <p className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-1">Volunteers</p>
-                            <h3 className="font-agency text-3xl text-gray-800">{stats.volunteers}</h3>
-                        </div>
-                        <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                            <Users className="w-6 h-6" />
-                        </div>
-                    </Link>
-
-                    {/* Partners */}
-                    <Link href="/admin/partners" className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-purple-200 transition-all">
-                        <div>
-                            <p className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-1">Partners</p>
-                            <h3 className="font-agency text-3xl text-gray-800">{stats.partners}</h3>
-                        </div>
-                        <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                            <Handshake className="w-6 h-6" />
-                        </div>
-                    </Link>
-
-                    {/* Content Stats */}
-                    <Link href="/admin/blogs" className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-green-200 transition-all">
-                        <div>
-                            <p className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-1">Articles & News</p>
-                            <h3 className="font-agency text-3xl text-gray-800">{stats.articles}</h3>
-                        </div>
-                        <div className="w-12 h-12 bg-green-50 text-green-600 rounded-full flex items-center justify-center group-hover:bg-green-600 group-hover:text-white transition-colors">
-                            <FileText className="w-6 h-6" />
-                        </div>
-                    </Link>
-
-                    <Link href="/admin/videos" className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-red-200 transition-all">
-                        <div>
-                            <p className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-1">Videos</p>
-                            <h3 className="font-agency text-3xl text-gray-800">{stats.videos}</h3>
-                        </div>
-                        <div className="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-colors">
-                            <Video className="w-6 h-6" />
-                        </div>
-                    </Link>
-
-                    <Link href="/admin/audios" className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-orange-200 transition-all">
-                        <div>
-                            <p className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-1">Audio Lectures</p>
-                            <h3 className="font-agency text-3xl text-gray-800">{stats.audios}</h3>
-                        </div>
-                        <div className="w-12 h-12 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition-colors">
-                            <Mic className="w-6 h-6" />
-                        </div>
-                    </Link>
-
-                </div>
-            </div>
-
         </div>
     );
 }

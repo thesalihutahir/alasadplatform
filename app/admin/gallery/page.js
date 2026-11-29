@@ -6,12 +6,15 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, addDoc, serverTimestamp, where, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, query, orderBy, doc, where } from 'firebase/firestore';
+import { deleteDoc, addDoc, serverTimestamp, writeBatch } from '@/lib/adminWrites';
+import { onSnapshot, getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal'; 
 
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     PlusCircle, Search, Trash2, Image as ImageIcon, 
     Folder, FolderPlus, Loader2, X, Calendar, UploadCloud,
@@ -70,7 +73,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, class
 
 export default function ManageGalleryPage() {
     const router = useRouter();
-    const { showSuccess, showConfirm } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal(); 
 
     const [activeTab, setActiveTab] = useState('photos'); 
     const [isLoading, setIsLoading] = useState(true);
@@ -169,7 +172,7 @@ export default function ManageGalleryPage() {
     const handleDelete = (id, type) => {
         const message = type === 'album' 
             ? "Warning: Deleting this album will NOT delete the photos inside it (they will become 'uncategorized'). Continue?"
-            : "Are you sure you want to delete this photo? This cannot be undone.";
+            : "Move this photo to the Trash? It leaves the public website immediately and can be restored for 30 days.";
 
         showConfirm({
             title: `Delete ${type === 'album' ? 'Album' : 'Photo'}?`,
@@ -185,7 +188,7 @@ export default function ManageGalleryPage() {
                     showSuccess({ title: "Deleted!", message: "Item deleted successfully.", confirmText: "Okay" });
                 } catch (error) {
                     console.error("Error deleting:", error);
-                    alert("Failed to delete.");
+                    showError("Failed to delete.");
                 }
             }
         });
@@ -194,8 +197,8 @@ export default function ManageGalleryPage() {
     // SPECIAL: Delete Entire Album + Photos
     const handleDeleteEntireAlbum = (targetAlbum) => {
         showConfirm({
-            title: "Delete ENTIRE Album?",
-            message: `DANGER: This will delete the album "${targetAlbum.title}" AND ALL ${targetAlbum.realCount} photos inside it. This cannot be undone.`,
+            title: "Move ENTIRE Album to Trash?",
+            message: `DANGER: This will move the album "${targetAlbum.title}" AND ALL ${targetAlbum.realCount} photos inside it to the Trash. Everything can be restored for 30 days.`,
             confirmText: "Yes, Delete Everything",
             cancelText: "Cancel",
             type: 'danger',
@@ -219,7 +222,7 @@ export default function ManageGalleryPage() {
 
                 } catch (error) {
                     console.error("Error deleting album:", error);
-                    alert("Failed to delete album.");
+                    showError("Failed to delete album.");
                 }
             }
         });
@@ -265,13 +268,13 @@ export default function ManageGalleryPage() {
 
     const handleSaveAlbum = async (e) => {
         e.preventDefault();
-        if (!newAlbum.title) { alert("Please enter title"); return; }
+        if (!newAlbum.title) { showError("Please enter title"); return; }
 
         setIsCreatingAlbum(true);
         try {
             let coverUrl = "/fallback.webp";
             if (albumCoverFile) {
-                const storageRef = ref(storage, `album_covers/${Date.now()}_${albumCoverFile.name}`);
+                const storageRef = ref(storage, `album_covers/${Date.now()}_${safeFileName(albumCoverFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, albumCoverFile);
                 uploadTask.on('state_changed', (snap) => setUploadProgress((snap.bytesTransferred / snap.totalBytes) * 100));
                 await uploadTask;
@@ -295,7 +298,7 @@ export default function ManageGalleryPage() {
 
         } catch (error) {
             console.error("Error creating album:", error);
-            alert("Failed to create album.");
+            showError("Failed to create album.");
         } finally {
             setIsCreatingAlbum(false);
         }

@@ -4,10 +4,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { db, storage } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { deleteDoc, addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { onSnapshot } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context for Custom Modal
 import { useModal } from '@/context/ModalContext';
+import { useAuth } from '@/context/AuthContext';
+import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
+import { uploadFile, checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
 import { 
     ArrowLeft, Plus, Trash2, Loader2, UploadCloud, 
     User, BadgeCheck, X, Pencil, Camera, Users, Check, ChevronDown, Eye 
@@ -67,7 +72,9 @@ const CustomSelect = ({ options, value, onChange, placeholder, disabled, icon: I
 };
 
 export default function TeamSettingsPage() {
-    const { showConfirm, showSuccess } = useModal(); // Use Custom Modal
+    const { showConfirm, showSuccess, showError } = useModal(); // Use Custom Modal
+    const { can } = useAuth();
+    const canWrite = can('directory.write'); // Admins can view the directory only
     const [members, setMembers] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -143,16 +150,14 @@ export default function TeamSettingsPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!formData.name) { alert("Name is required."); return; }
-        if (formData.responsibilities.length === 0) { alert("Select at least one responsibility."); return; }
+        if (!formData.name) { showError("Name is required."); return; }
+        if (formData.responsibilities.length === 0) { showError("Select at least one responsibility."); return; }
 
         setIsSubmitting(true);
         try {
             let imageUrl = "/fallback.webp";
             if (imageFile) {
-                const storageRef = ref(storage, `team/${Date.now()}_${imageFile.name}`);
-                await uploadBytesResumable(storageRef, imageFile);
-                imageUrl = await getDownloadURL(storageRef);
+                imageUrl = await uploadFile(imageFile, 'team');
             }
 
             await addDoc(collection(db, "team_members"), { ...formData, image: imageUrl, createdAt: serverTimestamp() });
@@ -170,7 +175,7 @@ export default function TeamSettingsPage() {
 
         } catch (error) { 
             console.error("Error adding:", error); 
-            alert("Failed to add member."); 
+            showError("Failed to add member."); 
         } finally { 
             setIsSubmitting(false); 
         }
@@ -211,6 +216,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                         </Link>
                         <h1 className="font-agency text-4xl text-brand-brown-dark leading-none mb-1">Media Team Directory</h1>
                     </div>
+ {canWrite && (
                     <button 
                         onClick={() => setShowForm(!showForm)} 
                         className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 ${showForm ? 'bg-gray-100 text-gray-600 hover:bg-gray-200' : 'bg-brand-gold text-white hover:bg-brand-brown-dark'}`}
@@ -218,11 +224,13 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                         {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                         {showForm ? "Cancel Adding" : "Add New Member"}
                     </button>
+                    )}
                 </div>
                 <p className="font-lato text-sm text-gray-500 mt-2 ml-14">Manage structure, roles, and responsibilities.</p>
             </div>
 
             {/* --- ADD MEMBER FORM --- */}
+            {!canWrite && <ReadOnlyNotice>You have view-only access to the media team. Only a Super Admin can add, edit or remove members.</ReadOnlyNotice>}
             {showForm && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12 animate-in fade-in slide-in-from-top-4 duration-300">
                     <div className="lg:col-span-8 bg-white rounded-3xl shadow-xl border border-gray-100 p-8 relative overflow-hidden">
@@ -319,12 +327,14 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                                 {member.responsibilities?.length > 2 && <span className="text-[9px] text-gray-400 px-1 py-0.5">+{member.responsibilities.length - 2}</span>}
                             </div>
                         </div>
-                        <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 backdrop-blur-sm p-1 rounded-lg shadow-sm">
+                        {canWrite && (
+                        <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity bg-white/90 backdrop-blur-sm p-1 rounded-lg shadow-sm">
                             <Link href={`/admin/settings/team/edit/${member.id}`} onClick={(e) => e.stopPropagation()}>
                                 <button className="p-1.5 text-gray-400 hover:text-brand-brown-dark hover:bg-gray-100 rounded-md transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
                             </Link>
                             <button onClick={(e) => { e.stopPropagation(); handleDelete(member.id); }} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                         </div>
+                        )}
                     </div>
                 ))}
             </div>
@@ -351,10 +361,12 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                                     </span>
                                 ))}
                             </div>
+                            {canWrite && (
                             <div className="mt-8 pt-6 border-t border-gray-100 flex justify-end gap-3">
                                 <Link href={`/admin/settings/team/edit/${viewMember.id}`} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-sm transition-colors">Edit Profile</Link>
                                 <button onClick={() => { handleDelete(viewMember.id); }} className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-sm transition-colors">Delete</button>
                             </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -365,8 +377,8 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                 <div className="flex flex-col items-center justify-center py-24 bg-white border-2 border-dashed border-gray-200 rounded-3xl text-center">
                     <div className="w-16 h-16 bg-brand-sand/20 rounded-full flex items-center justify-center mb-4"><Users className="w-8 h-8 text-brand-gold opacity-50" /></div>
                     <h3 className="text-xl font-bold text-gray-400 mb-2">No Team Members Yet</h3>
-                    <p className="text-gray-400 text-sm max-w-xs mx-auto mb-6">Start building your team by adding profiles.</p>
-                    <button onClick={() => setShowForm(true)} className="px-6 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl text-sm hover:bg-gray-200 transition-colors">Add First Member</button>
+                    <p className="text-gray-400 text-sm max-w-xs mx-auto mb-6">{canWrite ? 'Start building your team by adding profiles.' : 'A Super Admin can add team profiles.'}</p>
+                    {canWrite && <button onClick={() => setShowForm(true)} className="px-6 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl text-sm hover:bg-gray-200 transition-colors">Add First Member</button>}
                 </div>
             )}
         </div>

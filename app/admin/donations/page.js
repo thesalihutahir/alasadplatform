@@ -8,10 +8,9 @@ import { useAuth } from '@/context/AuthContext';
 import { useModal } from '@/context/ModalContext'; 
 import CustomSelect from '@/components/CustomSelect';
 import { generateTransactionReport, generateReceipt } from '@/lib/pdfGenerator';
-import { logAudit } from '@/lib/audit'; // Import Audit
-import { 
-    collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp 
-} from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { updateDoc, deleteDoc, serverTimestamp } from '@/lib/adminWrites';
+import { onSnapshot } from '@/lib/adminReads';
 import { 
     Search, Plus, TrendingUp, Users, Clock, 
     CreditCard, Landmark, CheckCircle, X, 
@@ -50,11 +49,11 @@ const StatusBadge = ({ status }) => {
 };
 
 export default function AdminDonationsPage() {
-    const { user } = useAuth();
-    const { showConfirm, showSuccess } = useModal();
+    const { user, can } = useAuth();
+    const { showConfirm, showSuccess, showError } = useModal();
     
     // PERMISSIONS CHECK
-    const canManage = user?.role === 'super_admin' || user?.role === 'finance_admin';
+    const canManage = can('finance.write');
 
     // --- STATE ---
     const [activeTab, setActiveTab] = useState('reconciliation');
@@ -143,7 +142,7 @@ export default function AdminDonationsPage() {
     };
 
     // --- ACTIONS ---
-    const copyToClipboard = (text) => { navigator.clipboard.writeText(text); alert("Copied!"); };
+    const copyToClipboard = (text) => { navigator.clipboard.writeText(text); showError("Copied!"); };
 
     // FIXED: Added missing handler
     const handleDownloadReport = () => {
@@ -163,20 +162,9 @@ export default function AdminDonationsPage() {
                         status: 'Success',
                         verifiedAt: serverTimestamp(),
                         verifiedByUid: user.uid,
-                        verifiedByEmail: user.email,
-                        updatedAt: serverTimestamp()
+                        verifiedByEmail: user.email
                     });
                     
-                    await logAudit({
-                        action: 'DONATION_VERIFIED',
-                        entityType: 'donation',
-                        entityId: donation.id,
-                        summary: `Verified bank transfer of ₦${donation.amount} from ${donation.donorName}`,
-                        actor: user,
-                        before: { status: 'Pending' },
-                        after: { status: 'Success' }
-                    });
-
                     setSelectedWorkItem(null);
                     showSuccess({ title: "Verified", message: "Donation marked as success." });
                 } catch (error) { console.error(error); } finally { setProcessingAction(false); }
@@ -195,38 +183,32 @@ export default function AdminDonationsPage() {
             });
             const data = await res.json();
             if (data.success) {
-                await logAudit({
-                    action: 'PAYSTACK_REVERIFIED',
-                    entityType: 'donation',
-                    entityId: donation.id,
-                    summary: `Manually re-verified Paystack ref ${donation.reference}`,
-                    actor: user
-                });
                 showSuccess({ title: "Verified!", message: "Paystack confirmed receipt." });
                 setSelectedWorkItem(null);
             } else {
-                alert(`Paystack Response: ${data.message}`);
+                showError({ title: 'Paystack response', message: data.message });
             }
-        } catch (error) { alert("Connection Error"); } finally { setProcessingAction(false); }
+        } catch (error) { showError({ title: 'Connection error', message: 'Could not reach the verification service. Please try again.' }); } finally { setProcessingAction(false); }
     };
 
+    // Donation records are never deleted: they are voided so the financial history stays intact.
+    // Funds are moved to the Trash (restorable for 30 days).
     const handleDelete = async (id, type) => {
-        if (user.role !== 'super_admin') return; // Only super admin deletes
+        if (!canManage) return;
+        const isFund = type === 'fund';
         showConfirm({
-            title: "Delete Record?",
-            message: "This is a finance record. Deletion is usually not recommended.",
-            confirmText: "Delete Forever",
+            title: isFund ? "Move fund to Trash?" : "Void this donation?",
+            message: isFund
+                ? "The fund will be hidden from the website and can be restored from the Trash for 30 days."
+                : "The record is kept for your financial history but marked Voided and excluded from totals. This is recorded in the Activity Log.",
+            confirmText: isFund ? "Move to Trash" : "Void record",
             onConfirm: async () => {
-                await deleteDoc(doc(db, type === 'fund' ? "donation_funds" : "donations", id));
-                await logAudit({
-                    action: 'ENTITY_DELETED',
-                    entityType: type,
-                    entityId: id,
-                    summary: `Deleted ${type} record`,
-                    actor: user
-                });
-                if (type === 'donation') setViewDonation(null);
-                if (type === 'fund') setViewFund(null);
+                try {
+                    if (isFund) await deleteDoc(doc(db, "donation_funds", id));
+                    else await updateDoc(doc(db, "donations", id), { status: 'Voided', voidedAt: serverTimestamp(), voidedByUid: user.uid, voidedByEmail: user.email });
+                    if (!isFund) { setViewDonation(null); setSelectedWorkItem(null); }
+                    if (isFund) setViewFund(null);
+                } catch (error) { showError({ title: 'Could not complete that', message: error.message }); }
             }
         });
     };
@@ -377,9 +359,9 @@ export default function AdminDonationsPage() {
                                                     {processingAction ? <RefreshCw className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5" />} Re-Verify Status
                                                 </button>
                                             )}
-                                            {user.role === 'super_admin' && (
+                                            {canManage && (
                                                 <button onClick={() => handleDelete(selectedWorkItem.id, 'donation')} className="w-full py-3 bg-white border border-red-100 text-red-500 font-bold rounded-xl hover:bg-red-50 flex justify-center items-center gap-2 text-xs uppercase tracking-widest">
-                                                    <Trash2 className="w-4 h-4" /> Reject & Delete
+                                                    <Trash2 className="w-4 h-4" /> Reject & Void
                                                 </button>
                                             )}
                                         </div>
@@ -510,8 +492,8 @@ export default function AdminDonationsPage() {
                                 {viewDonation.status === 'Success' && (
                                     <button onClick={() => generateReceipt(viewDonation)} className="w-full py-3 text-brand-brown-dark bg-brand-gold/10 font-bold text-sm border border-brand-gold/50 rounded-xl hover:bg-brand-gold hover:text-white transition-all flex justify-center items-center gap-2"><FileText className="w-4 h-4" /> Download Official Receipt</button>
                                 )}
-                                {canManage && user.role === 'super_admin' && viewDonation.status !== 'Success' && (
-                                    <button onClick={() => handleDelete(viewDonation.id, 'donation')} className="w-full py-3 text-red-500 font-bold text-sm border border-red-100 rounded-xl hover:bg-red-50">Delete Record</button>
+                                {canManage && viewDonation.status !== 'Success' && viewDonation.status !== 'Voided' && (
+                                    <button onClick={() => handleDelete(viewDonation.id, 'donation')} className="w-full py-3 text-red-500 font-bold text-sm border border-red-100 rounded-xl hover:bg-red-50">Void Record</button>
                                 )}
                             </div>
                         </div>

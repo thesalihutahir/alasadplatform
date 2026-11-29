@@ -5,16 +5,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext'; 
-import { db, auth } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
-import { signOut } from 'firebase/auth';
-import { Eye, EyeOff, Lock, Mail, Loader2, ArrowLeft, ShieldAlert } from 'lucide-react';
+import { auth } from '@/lib/firebase';
+import { sendPasswordResetEmail } from 'firebase/auth';
+import { Eye, EyeOff, Lock, Mail, Loader2, ArrowLeft, ShieldAlert, CheckCircle2 } from 'lucide-react';
+
+// Only ever redirect to a page inside the admin area (prevents open redirects).
+const safeNext = (value) => (typeof value === 'string' && /^\/admin(\/[A-Za-z0-9\-_/\[\]]*)?$/.test(value) ? value : '/admin/dashboard');
 
 // --- INTERNAL COMPONENT: HANDLING LOGIC ---
 function LoginContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { login } = useAuth(); 
+    const { login, user, authError } = useAuth(); 
 
     // Form State
     const [email, setEmail] = useState('');
@@ -23,71 +25,58 @@ function LoginContent() {
     const [loading, setLoading] = useState(false);
     const [statusMessage, setStatusMessage] = useState('Sign In');
     const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
 
-    // Check for previous error params
+    // Messages from redirects (idle sign-out, etc.)
     useEffect(() => {
-        if (searchParams.get('error') === 'unauthorized') {
-            setError("Session expired or unauthorized access.");
-        }
+        const reason = searchParams.get('error');
+        if (reason === 'idle') setError('You were signed out after a period of inactivity. Please sign in again.');
+        else if (reason) setError('Your session has ended. Please sign in again.');
     }, [searchParams]);
+
+    // Server-side refusals (not an admin, suspended, revoked)
+    useEffect(() => { if (authError) setError(authError); }, [authError]);
+
+    // Already signed in and verified: go straight to the dashboard
+    useEffect(() => {
+        if (user) router.replace(safeNext(searchParams.get('next')));
+    }, [user, router, searchParams]);
 
     const handleLogin = async (e) => {
         e.preventDefault();
         setLoading(true);
         setError('');
+        setNotice('');
         setStatusMessage('Authenticating...');
 
         try {
-            // 1. Firebase Auth Login (Checks Email/Pass)
-            const userCredential = await login(email, password);
-            const user = userCredential.user;
-
-            // 2. Verification Step (Checks Firestore Permission)
+            // Firebase checks the password; the server then verifies this is an active administrator.
+            await login(email.trim(), password);
             setStatusMessage('Verifying Access...');
-            
-            const userDocRef = doc(db, "users", user.uid);
-            const userDocSnap = await getDoc(userDocRef);
-
-            if (!userDocSnap.exists()) {
-                throw new Error("NO_RECORD");
-            }
-
-            const userData = userDocSnap.data();
-
-            if (userData.active === false) {
-                throw new Error("DEACTIVATED");
-            }
-
-            if (!userData.role) {
-                throw new Error("NO_ROLE");
-            }
-
-            // 3. Success - Redirect
-            setStatusMessage('Access Granted');
-            const nextUrl = searchParams.get('next') || '/admin/dashboard';
-            router.push(nextUrl);
-
         } catch (err) {
             console.error("Login Error:", err);
-            
-            // Force logout if verification failed
-            await signOut(auth);
-
-            if (err.message === "NO_RECORD" || err.message === "NO_ROLE") {
-                setError("This account is not authorized for admin access.");
-            } else if (err.message === "DEACTIVATED") {
-                setError("Your admin access has been disabled. Contact support.");
-            } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found') {
+            if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
                 setError('Incorrect email or password.');
             } else if (err.code === 'auth/too-many-requests') {
-                setError('Too many failed attempts. Try again later.');
+                setError('Too many failed attempts. Try again later or reset your password.');
+            } else if (err.code === 'auth/user-disabled') {
+                setError('This account has been disabled. Contact a Super Admin.');
             } else {
                 setError('Connection failed. Please try again.');
             }
             setStatusMessage('Sign In');
-        } finally {
             setLoading(false);
         }
+    };
+
+    // The spinner stops once the server decision arrives (success redirects; failure shows authError).
+    useEffect(() => { if (authError) { setLoading(false); setStatusMessage('Sign In'); } }, [authError]);
+
+    const handleForgot = async () => {
+        setError(''); setNotice('');
+        if (!email.trim()) { setError('Enter your email address above first, then choose "Forgot password".'); return; }
+        try { await sendPasswordResetEmail(auth, email.trim()); } catch { /* never reveal whether an account exists */ }
+        setNotice('If that address belongs to an administrator, a password reset link has been sent.');
     };
 
     return (
@@ -104,8 +93,14 @@ function LoginContent() {
                 <p className="font-lato text-sm text-gray-500">Secure access for authorized staff only.</p>
             </div>
 
+            {notice && (
+                <div role="status" className="mb-6 bg-green-50 border border-green-200 text-green-700 text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+                    <span>{notice}</span>
+                </div>
+            )}
             {error && (
-                <div className="mb-6 bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+                <div role="alert" className="mb-6 bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
                     <ShieldAlert className="w-5 h-5 flex-shrink-0" />
                     <span>{error}</span>
                 </div>
@@ -113,10 +108,10 @@ function LoginContent() {
 
             <form onSubmit={handleLogin} className="space-y-5">
                 <div>
-                    <label className="block text-xs font-bold text-[#432e16] uppercase tracking-wider mb-2">Email Address</label>
+                    <label htmlFor="login-email" className="block text-xs font-bold text-[#432e16] uppercase tracking-wider mb-2">Email Address</label>
                     <div className="relative">
                         <input 
-                            type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                            id="login-email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
                             className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#d17600]/50 focus:bg-white transition-all text-[#432e16]"
                             placeholder="name@alasadfoundation.org"
                         />
@@ -125,15 +120,15 @@ function LoginContent() {
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-[#432e16] uppercase tracking-wider mb-2">Password</label>
+                    <label htmlFor="login-password" className="block text-xs font-bold text-[#432e16] uppercase tracking-wider mb-2">Password</label>
                     <div className="relative">
                         <input 
-                            type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)}
+                            id="login-password" type={showPassword ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
                             className="w-full pl-10 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#d17600]/50 focus:bg-white transition-all text-[#432e16]"
                             placeholder="••••••••"
                         />
                         <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#d17600] transition-colors p-1" tabIndex="-1">
+                        <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#d17600] transition-colors p-1" tabIndex="-1">
                             {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                         </button>
                     </div>
@@ -146,6 +141,9 @@ function LoginContent() {
                     {loading && <Loader2 className="animate-spin h-5 w-5 text-white" />}
                     {statusMessage}
                 </button>
+                <div className="text-center">
+                    <button type="button" onClick={handleForgot} className="text-xs font-bold text-gray-500 hover:text-[#d17600] underline-offset-2 hover:underline">Forgot password?</button>
+                </div>
             </form>
 
             <div className="mt-8 text-center border-t border-gray-100 pt-6">

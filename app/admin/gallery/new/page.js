@@ -6,12 +6,16 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, getDocs, serverTimestamp, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -23,8 +27,10 @@ import {
 } from 'lucide-react';
 
 export default function UploadPhotosPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
+    const [batchAlt, setBatchAlt] = useState('');
     const router = useRouter();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoadingAlbums, setIsLoadingAlbums] = useState(true);
@@ -70,7 +76,7 @@ export default function UploadPhotosPage() {
         });
 
         if (validFiles.length < files.length) {
-            alert("Some files were skipped (Must be image & under 5MB).");
+            showError("Some files were skipped (Must be image & under 5MB).");
         }
 
         // Create previews
@@ -98,7 +104,7 @@ export default function UploadPhotosPage() {
         e.preventDefault();
 
         if (selectedFiles.length === 0) {
-            alert("Please select at least one photo first.");
+            showError("Please select at least one photo first.");
             return;
         }
 
@@ -111,7 +117,7 @@ export default function UploadPhotosPage() {
                 const file = fileObj.file;
                 
                 // 1. Upload to Storage
-                const storageRef = ref(storage, `gallery/${Date.now()}_${index}_${file.name}`);
+                const storageRef = ref(storage, `gallery/${Date.now()}_${index}_${safeFileName(file.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, file);
 
                 // Wait for upload
@@ -126,6 +132,8 @@ export default function UploadPhotosPage() {
                     url: url,
                     name: file.name,
                     albumId: selectedAlbum || "uncategorized",
+                    alt: batchAlt.trim(),
+                    ...publishFields(pub),
                     // If we wanted to store album title for easier display without joins:
                     albumTitle: selectedAlbum ? availableAlbums.find(a => a.value === selectedAlbum)?.label : "Stream",
                     createdAt: serverTimestamp()
@@ -144,7 +152,7 @@ export default function UploadPhotosPage() {
 
         } catch (error) {
             console.error("Error saving photos:", error);
-            alert("Failed to save photos. Check console.");
+            showError("Failed to save photos. Check console.");
         } finally {
             setIsSubmitting(false);
         }
@@ -194,6 +202,14 @@ export default function UploadPhotosPage() {
 
                 {/* LEFT: Upload & Album Settings */}
                 <div className="space-y-6">
+
+                    <PublishPanel value={pub} onChange={setPub} />
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <label htmlFor="batch-alt" className="block text-xs font-bold text-gray-500 uppercase mb-2">Describe these photos <span className="font-normal normal-case">(for screen readers, optional)</span></label>
+                        <input id="batch-alt" maxLength={140} value={batchAlt} onChange={(e) => setBatchAlt(e.target.value)} placeholder="e.g. Students at the 2026 graduation ceremony"
+                            className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                        <p className="mt-1 text-[11px] text-gray-400">Applied to every photo in this upload. You can edit each photo later.</p>
+                    </div>
 
                     {/* Album Selector */}
                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">

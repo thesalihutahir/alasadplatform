@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 // Firebase
 import { db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
+import { getDoc } from '@/lib/publicReads';
 import { 
     Lock, 
     Facebook, 

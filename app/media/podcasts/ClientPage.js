@@ -8,7 +8,8 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, getDocs, limit } from 'firebase/firestore';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { getDocs } from '@/lib/publicReads';
 import { Play, Headphones, Calendar, Mic, ArrowUpDown, Search, X, ChevronRight, ChevronDown, ChevronUp, ListMusic } from 'lucide-react';
 
 export default function PodcastsPage() {

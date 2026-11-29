@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 // Firebase
 import { db } from '@/lib/firebase';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+import { setDoc, serverTimestamp } from '@/lib/adminWrites';
 import { useModal } from '@/context/ModalContext'; // Custom Modal Context
 import { 
     Save, 
@@ -24,7 +25,7 @@ import {
 } from 'lucide-react';
 
 export default function ContactSettingsPage() {
-    const { showSuccess } = useModal(); 
+    const { showSuccess, showError } = useModal(); 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false); 
@@ -111,7 +112,7 @@ export default function ContactSettingsPage() {
 
         } catch (error) {
             console.error("Error saving settings:", error);
-            alert("Failed to save settings. Please try again.");
+            showError("Failed to save settings. Please try again.");
         } finally {
             setSaving(false);
         }

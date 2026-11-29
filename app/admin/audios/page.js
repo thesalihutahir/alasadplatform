@@ -6,12 +6,15 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, writeBatch, where, getDocs } from 'firebase/firestore';
+import { collection, query, orderBy, doc, where } from 'firebase/firestore';
+import { deleteDoc, writeBatch } from '@/lib/adminWrites';
+import { onSnapshot, getDocs } from '@/lib/adminReads';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 // Custom Loader
 import LogoReveal from '@/components/logo-reveal'; 
 
+import StatusBadge from '@/components/admin/StatusBadge';
 import { 
     PlusCircle, Search, Edit, Trash2, Play, Music, Download, 
     ListMusic, Loader2, Filter, X, ArrowUpDown, CalendarClock, 
@@ -70,7 +73,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, class
 
 export default function ManageAudiosPage() {
     const router = useRouter();
-    const { showSuccess, showConfirm } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal(); 
 
     const [activeTab, setActiveTab] = useState('audios'); 
     const [isLoading, setIsLoading] = useState(true);
@@ -164,7 +167,7 @@ export default function ManageAudiosPage() {
     const handleDelete = (id, type) => {
         const message = type === 'series' 
             ? "Warning: Deleting this series will NOT delete the audio tracks inside it. They will become 'Single Tracks'. Continue?"
-            : "Are you sure you want to delete this audio track? This cannot be undone.";
+            : "Move this audio track to the Trash? It leaves the public website immediately and can be restored for 30 days.";
 
         showConfirm({
             title: `Delete ${type === 'series' ? 'Series' : 'Audio'}?`,
@@ -183,7 +186,7 @@ export default function ManageAudiosPage() {
                     showSuccess({ title: "Deleted!", message: "Item deleted successfully.", confirmText: "Okay" });
                 } catch (error) {
                     console.error("Error deleting:", error);
-                    alert("Failed to delete.");
+                    showError("Failed to delete.");
                 }
             }
         });
@@ -192,8 +195,8 @@ export default function ManageAudiosPage() {
     // SPECIAL: Delete Entire Series
     const handleDeleteSeries = (targetSeries) => {
         showConfirm({
-            title: "Delete ENTIRE Series?",
-            message: `DANGER: This will delete the series "${targetSeries.title}" AND ALL ${targetSeries.realCount} audio tracks inside it. This cannot be undone.`,
+            title: "Move ENTIRE Series to Trash?",
+            message: `DANGER: This will move the series "${targetSeries.title}" AND ALL ${targetSeries.realCount} audio tracks inside it to the Trash. Everything can be restored for 30 days.`,
             confirmText: "Yes, Delete Everything",
             cancelText: "Cancel",
             type: 'danger',
@@ -217,7 +220,7 @@ export default function ManageAudiosPage() {
 
                 } catch (error) {
                     console.error("Error deleting series:", error);
-                    alert("Failed to delete series.");
+                    showError("Failed to delete series.");
                 }
             }
         });
@@ -412,7 +415,7 @@ return (
                                                             </div>
                                                             <div className="min-w-[150px]">
                                                                 <h3 className={`font-bold text-brand-brown-dark text-sm cursor-pointer hover:text-brand-gold ${getDir(audio.title) === 'rtl' ? 'font-tajawal' : ''}`} onClick={() => handleQuickView(audio)}>
-                                                                    {audio.title}
+                                                                    {audio.title} {audio.status && audio.status !== 'Published' && <span className="ml-2 align-middle"><StatusBadge status={audio.status} publishAt={audio.publishAt} /></span>}
                                                                 </h3>
                                                                 <p className="text-xs text-gray-400">{audio.speaker}</p>
                                                             </div>

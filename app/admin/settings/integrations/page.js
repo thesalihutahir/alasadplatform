@@ -1,224 +1,77 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { db } from '@/lib/firebase';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+import { setDoc, serverTimestamp } from '@/lib/adminWrites';
 import { useModal } from '@/context/ModalContext';
-import { 
-    ArrowLeft, Save, Loader2, BarChart3, 
-    MessageCircle, Mail, Link as LinkIcon, 
-    Globe, Smartphone, CheckCircle
-} from 'lucide-react';
+import PageHeader from '@/components/admin/PageHeader';
+import { Save, Loader2, BarChart3, Info } from 'lucide-react';
 
-export default function IntegrationsSettingsPage() {
-    const { showSuccess } = useModal();
+export default function AnalyticsSettingsPage() {
+    const { showSuccess, showError } = useModal();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [form, setForm] = useState({ gaMeasurementId: '', metaPixelId: '' });
 
-    // --- CONFIGURATION STATE ---
-    const [config, setConfig] = useState({
-        analytics: {
-            googleAnalyticsId: "",
-            metaPixelId: ""
-        },
-        communication: {
-            whatsappLink: "",
-            telegramLink: ""
-        },
-        email: {
-            provider: "Resend", // Default label
-            notificationEmail: ""
-        }
-    });
-
-    // --- FETCH SETTINGS ---
     useEffect(() => {
-        const fetchSettings = async () => {
+        (async () => {
             try {
-                const docRef = doc(db, "settings", "integrations");
-                const docSnap = await getDoc(docRef);
-                if (docSnap.exists()) {
-                    setConfig(prev => ({ ...prev, ...docSnap.data() }));
+                let snap = await getDoc(doc(db, 'general_settings', 'integrations'));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    setForm({ gaMeasurementId: d.gaMeasurementId || '', metaPixelId: d.metaPixelId || '' });
+                } else {
+                    // Older private copy (before the migration): pre-fill what was saved there.
+                    snap = await getDoc(doc(db, 'settings', 'integrations'));
+                    const a = snap.exists() ? snap.data().analytics || {} : {};
+                    setForm({ gaMeasurementId: a.googleAnalyticsId || '', metaPixelId: a.metaPixelId || '' });
                 }
-            } catch (error) {
-                console.error("Error loading settings:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchSettings();
+            } catch (e) { console.error(e); }
+            finally { setLoading(false); }
+        })();
     }, []);
 
-    // --- HANDLERS ---
-    
-    // Generic Nested Update
-    const updateConfig = (section, key, value) => {
-        setConfig(prev => ({
-            ...prev,
-            [section]: {
-                ...prev[section],
-                [key]: value
-            }
-        }));
-    };
-
-    const handleSave = async () => {
+    const save = async (e) => {
+        e.preventDefault();
         setSaving(true);
         try {
-            await setDoc(doc(db, "settings", "integrations"), {
-                ...config,
-                updatedAt: serverTimestamp()
+            await setDoc(doc(db, 'general_settings', 'integrations'), {
+                gaMeasurementId: form.gaMeasurementId.trim().toUpperCase(),
+                metaPixelId: form.metaPixelId.trim(),
+                updatedAt: serverTimestamp(),
             });
-            
-            showSuccess({
-                title: "Integrations Updated",
-                message: "Your external service connections have been saved."
-            });
-        } catch (error) {
-            console.error("Error saving settings:", error);
-            alert("Failed to save integrations.");
-        } finally {
-            setSaving(false);
-        }
+            showSuccess({ title: 'Analytics saved', message: 'Tracking is applied to the public website within a minute. It is never loaded inside the admin panel.' });
+        } catch (err) {
+            showError({ title: 'Could not save', message: err.message });
+        } finally { setSaving(false); }
     };
 
-    if (loading) return <div className="h-96 flex items-center justify-center"><Loader2 className="w-10 h-10 animate-spin text-brand-gold" /></div>;
-  return (
-        <div className="max-w-5xl mx-auto pb-20 px-4">
+    if (loading) return <div className="flex h-96 items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-brand-gold" /></div>;
 
-            {/* --- HEADER --- */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 border-b border-gray-100 pb-6 pt-6">
-                <div className="flex items-center gap-4">
-                    <Link href="/admin/settings" className="p-3 hover:bg-gray-100 rounded-xl transition-all text-gray-500 hover:text-brand-brown-dark">
-                        <ArrowLeft className="w-5 h-5" />
-                    </Link>
-                    <div>
-                        <h1 className="font-agency text-4xl text-brand-brown-dark leading-none mb-1">Integrations</h1>
-                        <p className="font-lato text-sm text-gray-500">Connect analytics, messaging, and email services.</p>
-                    </div>
-                </div>
-                <button 
-                    onClick={handleSave} 
-                    disabled={saving}
-                    className="flex items-center gap-2 px-8 py-3 bg-brand-gold text-white rounded-xl font-bold text-sm hover:bg-brand-brown-dark transition-all shadow-lg hover:shadow-xl disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                    {saving ? "Saving..." : "Save Changes"}
+    return (
+        <form onSubmit={save} className="mx-auto max-w-3xl space-y-8 pb-20">
+            <PageHeader title="Analytics" description="Add Google Analytics and the Meta (Facebook) Pixel to understand how people use the website."
+                crumbs={[{ label: 'Settings', href: '/admin/settings' }, { label: 'Analytics' }]}>
+                <button type="submit" disabled={saving} className="flex items-center gap-2 rounded-xl bg-brand-gold px-6 py-3 text-sm font-bold text-white hover:bg-brand-brown-dark disabled:opacity-60">
+                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" aria-hidden="true" />}{saving ? 'Saving…' : 'Save changes'}
                 </button>
+            </PageHeader>
+
+            <div className="space-y-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+                <h2 className="flex items-center gap-2 font-agency text-xl text-brand-brown-dark"><BarChart3 className="h-5 w-5 text-brand-gold" aria-hidden="true" />Tracking IDs</h2>
+                <div>
+                    <label htmlFor="ga" className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">Google Analytics measurement ID</label>
+                    <input id="ga" value={form.gaMeasurementId} onChange={(e) => setForm({ ...form, gaMeasurementId: e.target.value })} placeholder="G-XXXXXXXXXX" className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/40" />
+                    <p className="mt-1 text-[11px] text-gray-400">Found in Google Analytics → Admin → Data streams. Leave empty to turn it off.</p>
+                </div>
+                <div>
+                    <label htmlFor="px" className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">Meta Pixel ID</label>
+                    <input id="px" inputMode="numeric" value={form.metaPixelId} onChange={(e) => setForm({ ...form, metaPixelId: e.target.value })} placeholder="1234567890123456" className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/40" />
+                    <p className="mt-1 text-[11px] text-gray-400">Found in Meta Events Manager. Leave empty to turn it off.</p>
+                </div>
             </div>
-
-            <div className="space-y-8">
-
-                {/* 1. ANALYTICS & TRACKING */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                    <h2 className="font-agency text-xl text-brand-brown-dark mb-6 flex items-center gap-2">
-                        <BarChart3 className="w-5 h-5 text-brand-gold" /> Analytics & Tracking
-                    </h2>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Google Analytics ID</label>
-                            <div className="relative">
-                                <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <input 
-                                    type="text" 
-                                    value={config.analytics.googleAnalyticsId} 
-                                    onChange={(e) => updateConfig('analytics', 'googleAnalyticsId', e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all font-mono text-gray-700" 
-                                    placeholder="G-XXXXXXXXXX" 
-                                />
-                            </div>
-                        </div>
-                        <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Meta Pixel ID (Optional)</label>
-                            <div className="relative">
-                                <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <input 
-                                    type="text" 
-                                    value={config.analytics.metaPixelId} 
-                                    onChange={(e) => updateConfig('analytics', 'metaPixelId', e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all font-mono text-gray-700" 
-                                    placeholder="1234567890" 
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. BROADCAST CHANNELS */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                    <h2 className="font-agency text-xl text-brand-brown-dark mb-6 flex items-center gap-2">
-                        <MessageCircle className="w-5 h-5 text-brand-gold" /> Broadcast Channels
-                    </h2>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">WhatsApp Group Link</label>
-                            <div className="relative">
-                                <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <input 
-                                    type="url" 
-                                    value={config.communication.whatsappLink} 
-                                    onChange={(e) => updateConfig('communication', 'whatsappLink', e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all text-gray-700" 
-                                    placeholder="https://chat.whatsapp.com/..." 
-                                />
-                            </div>
-                        </div>
-                        <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Telegram Channel Link</label>
-                            <div className="relative">
-                                <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <input 
-                                    type="url" 
-                                    value={config.communication.telegramLink} 
-                                    onChange={(e) => updateConfig('communication', 'telegramLink', e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-gray-700" 
-                                    placeholder="https://t.me/..." 
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. EMAIL SERVICE */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                    <h2 className="font-agency text-xl text-brand-brown-dark mb-6 flex items-center gap-2">
-                        <Mail className="w-5 h-5 text-brand-gold" /> Email Configuration
-                    </h2>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Email Provider</label>
-                            <div className="relative">
-                                <CheckCircle className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-green-600" />
-                                <input 
-                                    type="text" 
-                                    value={config.email.provider} 
-                                    readOnly
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-100 border border-transparent rounded-xl text-sm font-bold text-gray-500 cursor-not-allowed" 
-                                />
-                            </div>
-                            <p className="text-[10px] text-gray-400 mt-2">Currently configured via environment variables.</p>
-                        </div>
-                        <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Admin Notification Email</label>
-                            <div className="relative">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <input 
-                                    type="email" 
-                                    value={config.email.notificationEmail} 
-                                    onChange={(e) => updateConfig('email', 'notificationEmail', e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all text-gray-700" 
-                                    placeholder="alerts@example.com" 
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+            <p className="flex items-start gap-2 rounded-xl bg-blue-50 p-4 text-xs text-blue-800"><Info className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />These tools collect visitor data. Make sure the website&apos;s privacy policy mentions analytics and advertising cookies.</p>
+        </form>
     );
 }

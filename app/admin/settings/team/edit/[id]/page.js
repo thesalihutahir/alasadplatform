@@ -5,10 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, deleteDoc, collection, getDocs, query, where } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where } from 'firebase/firestore';
+import { updateDoc, deleteDoc } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context for Custom Modal
 import { useModal } from '@/context/ModalContext';
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     ArrowLeft, Save, Trash2, Loader2, UploadCloud, 
     User, BadgeCheck, X, Camera, Eye, Check, ChevronDown 
@@ -71,7 +74,7 @@ export default function EditTeamMemberPage() {
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
-    const { showSuccess, showConfirm } = useModal(); // Use Custom Modal Hook
+    const { showSuccess, showConfirm, showError } = useModal(); // Use Custom Modal Hook
 
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -170,8 +173,8 @@ export default function EditTeamMemberPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!formData.name) { alert("Name is required."); return; }
-        if (formData.responsibilities.length === 0) { alert("Select at least one responsibility."); return; }
+        if (!formData.name) { showError("Name is required."); return; }
+        if (formData.responsibilities.length === 0) { showError("Select at least one responsibility."); return; }
 
         setIsSubmitting(true);
         try {
@@ -179,7 +182,7 @@ export default function EditTeamMemberPage() {
 
             // Upload new image if selected
             if (imageFile) {
-                const storageRef = ref(storage, `team/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `team/${Date.now()}_${safeFileName(imageFile.name)}`);
                 await uploadBytesResumable(storageRef, imageFile);
                 imageUrl = await getDownloadURL(storageRef);
             }
@@ -200,7 +203,7 @@ export default function EditTeamMemberPage() {
 
         } catch (error) {
             console.error("Error updating:", error);
-            alert("Failed to update profile.");
+            showError("Failed to update profile.");
         } finally {
             setIsSubmitting(false);
         }

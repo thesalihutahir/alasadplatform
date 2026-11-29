@@ -6,22 +6,24 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    function isOwner() {
-      return isAuthenticated() && request.auth.token.email == 'realdahirusalihu@gmail.com';
+    // The primary Super Admin is anchored to an immutable Firebase Auth UID.
+    function isPrimary() {
+      return isAuthenticated() && request.auth.uid == 'jwCpMwXGRnetXqehmkzxU3apRPh2';
     }
 
-    // We verify admin status via Firestore lookup OR Owner bypass
+    // Active administrators only (status is maintained by the server).
     function isAdmin() {
-      return isOwner() || (
+      return isPrimary() || (
         isAuthenticated()
         && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
-        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.active == true
-        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['super_admin', 'content_admin', 'finance_admin']
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.status == 'active'
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['super_admin', 'admin']
       );
     }
 
+    // SVG is intentionally not allowed (it can carry scripts).
     function isImage() {
-      return request.resource.contentType.matches('image/.*');
+      return request.resource.contentType.matches('image/(jpeg|png|webp|gif|avif)');
     }
 
     function isPdf() {
@@ -36,118 +38,115 @@ service firebase.storage {
       return request.resource.size < maxMB * 1024 * 1024;
     }
 
-    // 1) Blog & Content Images
+    /* Public read everywhere below. Uploads: active administrators only.
+       Deleting files is done by the server (Admin SDK), never from a browser. */
+
     match /blog_images/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /article_covers/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
-    // 2) Research & Ebooks
     match /research_pdfs/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isPdf() && smallEnough(60);
+      allow create, update: if isAdmin() && isPdf() && smallEnough(60);
+      allow delete: if false;
     }
-
     match /ebooks/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && (isPdf() || isImage()) && smallEnough(100);
+      allow create, update: if isAdmin() && (isPdf() || isImage()) && smallEnough(100);
+      allow delete: if false;
     }
-
     match /ebook_collection_covers/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
-    // 3) Gallery & Team
     match /gallery/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(15);
+      allow create, update: if isAdmin() && isImage() && smallEnough(15);
+      allow delete: if false;
     }
-
     match /album_covers/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /team/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /leadership/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
-    // 4) Programs, donation funds, site settings (hero images etc.)
     match /programs/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /funds/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /settings/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
-    // 5) Media
     match /video_thumbnails/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(5);
+      allow create, update: if isAdmin() && isImage() && smallEnough(5);
+      allow delete: if false;
     }
-
     match /playlist_covers/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /series_covers/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /podcast_covers/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isImage() && smallEnough(10);
+      allow create, update: if isAdmin() && isImage() && smallEnough(10);
+      allow delete: if false;
     }
-
     match /audios/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isAudio() && smallEnough(100);
+      allow create, update: if isAdmin() && isAudio() && smallEnough(100);
+      allow delete: if false;
     }
-
     match /podcast_audios/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin() && isAudio() && smallEnough(100);
+      allow create, update: if isAdmin() && isAudio() && smallEnough(100);
+      allow delete: if false;
     }
 
-    // 6) Admin Avatars
+    // Administrator profile photos: each person can only write their own.
     match /avatars/{userId}/{allPaths=**} {
       allow read: if true;
-      allow write: if (isAuthenticated() && request.auth.uid == userId) && isImage() && smallEnough(5);
+      allow create, update: if isAuthenticated() && request.auth.uid == userId && isImage() && smallEnough(5);
+      allow delete: if false;
     }
-
-    // The admin profile screen uploads to admins/<uid>_<timestamp>
     match /admins/{fileName} {
       allow read: if isAuthenticated();
-      allow write: if isAuthenticated()
+      allow create, update: if isAuthenticated()
         && fileName.matches(request.auth.uid + '_.*')
         && isImage() && smallEnough(5);
+      allow delete: if false;
     }
 
-    // 7) Donation Receipts (Private)
-    // Nothing in the app uploads here today, so public upload is disabled.
-    // Re-enable (with type and size limits) when a receipt-upload feature exists.
+    // Donation receipts: nothing in the app uploads here today, so public upload is disabled.
     match /donation_receipts/{allPaths=**} {
       allow read: if isAdmin();
       allow write: if false;

@@ -7,7 +7,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 import { db } from '@/lib/firebase';
-import { collection, getDocs, orderBy, query, doc, updateDoc, increment } from 'firebase/firestore';
+import { collection, orderBy, query, doc, updateDoc, increment } from 'firebase/firestore';
+import { getDocs } from '@/lib/publicReads';
 import {
     ArrowUpDown,
     Calendar,

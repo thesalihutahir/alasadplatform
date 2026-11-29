@@ -6,10 +6,12 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+import { updateDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context
 import { useModal } from '@/context/ModalContext';
+import { safeFileName } from '@/lib/adminUpload';
 import CustomSelect from '@/components/CustomSelect'; // Import CustomSelect
 
 import { 
@@ -29,7 +31,7 @@ export default function EditProgramPage() {
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     // State
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +91,7 @@ export default function EditProgramPage() {
                         setImagePreview(data.coverImage);
                     }
                 } else {
-                    alert("Program not found.");
+                    showError("Program not found.");
                     router.push('/admin/programs');
                 }
             } catch (error) {
@@ -131,7 +133,7 @@ export default function EditProgramPage() {
     const handlePreSubmit = (e) => {
         e.preventDefault();
         if (!formData.title || !formData.excerpt) {
-            alert("Title and Short Summary are required.");
+            showError("Title and Short Summary are required.");
             return;
         }
         setShowConfirm(true);
@@ -147,7 +149,7 @@ export default function EditProgramPage() {
 
             // 1. Upload New Cover Image (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `programs/covers/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `programs/covers/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -184,7 +186,7 @@ export default function EditProgramPage() {
 
         } catch (error) {
             console.error("Error updating program:", error);
-            alert("Failed to update program.");
+            showError("Failed to update program.");
         } finally {
             setIsSubmitting(false);
         }

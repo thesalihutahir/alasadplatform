@@ -8,7 +8,8 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, getDocs } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { getDocs } from '@/lib/publicReads';
 import { Search, Mic, Layers, ArrowRight, ListMusic, X } from 'lucide-react';
 
 export default function AllSeriesPage() {

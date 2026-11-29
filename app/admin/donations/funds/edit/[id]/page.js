@@ -6,10 +6,12 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+import { updateDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context
 import { useModal } from '@/context/ModalContext';
+import { safeFileName } from '@/lib/adminUpload';
 // Icons
 import { 
     ArrowLeft, Save, Loader2, UploadCloud, 
@@ -69,7 +71,7 @@ export default function EditFundPage() {
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showConfirm, showSuccess } = useModal();
+    const { showConfirm, showSuccess, showError } = useModal();
 
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -119,7 +121,7 @@ export default function EditFundPage() {
                     // Set preview to existing image
                     setImagePreview(data.coverImage || '/fallback.webp');
                 } else {
-                    alert("Fund not found.");
+                    showError("Fund not found.");
                     router.push('/admin/donations');
                 }
             } catch (error) {
@@ -150,7 +152,7 @@ export default function EditFundPage() {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            if (file.size > 5 * 1024 * 1024) return alert("Image is too large (Max 5MB)");
+            if (file.size > 5 * 1024 * 1024) return showError("Image is too large (Max 5MB)");
             setImageFile(file);
             setImagePreview(URL.createObjectURL(file));
         }
@@ -160,7 +162,7 @@ export default function EditFundPage() {
         e.preventDefault();
         
         if (!formData.title || !formData.description) {
-            alert("Please fill in the Fund Title and Description.");
+            showError("Please fill in the Fund Title and Description.");
             return;
         }
 
@@ -180,7 +182,7 @@ export default function EditFundPage() {
 
             // 1. Upload New Image (Only if changed)
             if (imageFile) {
-                const storageRef = ref(storage, `funds/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `funds/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -219,7 +221,7 @@ export default function EditFundPage() {
 
         } catch (error) {
             console.error("Error updating fund:", error);
-            alert("Failed to update fund.");
+            showError("Failed to update fund.");
         } finally {
             setIsSubmitting(false);
         }

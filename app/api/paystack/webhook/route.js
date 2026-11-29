@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/lib/firebaseAdmin';
+import { buildAudit } from '@/lib/admin/audit';
 
 export const runtime = 'nodejs';
 
@@ -52,6 +53,11 @@ export async function POST(request) {
                         const currencyOk = !data.currency || data.currency === 'NGN';
 
                         if (amountOk && currencyOk) {
+                            await adminDb.collection('audit_logs').add(buildAudit({ serverTimestamp: () => FieldValue.serverTimestamp() }, {
+                                actor: null, action: 'finance.donations.paystack_success', category: 'finance',
+                                entity: { type: 'donation', id: docSnapshot.id, title: reference, path: `donations/${docSnapshot.id}` },
+                                summary: `Donation ${reference} confirmed by Paystack webhook`,
+                            })).catch(() => {});
                             await docSnapshot.ref.update({
                                 status: 'Success',
                                 paidAt: FieldValue.serverTimestamp(),

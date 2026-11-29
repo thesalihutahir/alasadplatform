@@ -6,13 +6,18 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import MarkdownEditor from '@/components/admin/MarkdownEditor';
+import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, Save, Loader2, UploadCloud, 
     FileText, Bell, BookOpen, 
@@ -89,7 +94,7 @@ const UI_TEXT = {
 };
 export default function CreateBlogPage() {
     const router = useRouter();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     // --- UI STATE ---
     const [contentType, setContentType] = useState('articles'); 
@@ -99,8 +104,12 @@ export default function CreateBlogPage() {
     const [duplicateWarning, setDuplicateWarning] = useState(null);
 
     // --- FORM STATE ---
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const [formData, setFormData] = useState({
         status: 'Draft',
+        seoTitle: '',
+        seoDescription: '',
+        imageAlt: '',
         language: 'English',
         slug: '',
         title: '',
@@ -198,11 +207,11 @@ export default function CreateBlogPage() {
         if (!selected) return;
 
         if (contentType === 'research' && selected.type !== 'application/pdf') {
-            alert("Research requires a PDF document.");
+            showError("Research requires a PDF document.");
             return;
         }
-        if (contentType !== 'research' && !['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'].includes(selected.type)) {
-            alert("Please upload a valid image (JPG, PNG, WEBP, SVG).");
+        if (contentType !== 'research' && !['image/jpeg', 'image/png', 'image/webp'].includes(selected.type)) {
+            showError("Please upload a valid image (JPG, PNG or WEBP).");
             return;
         }
 
@@ -211,16 +220,20 @@ export default function CreateBlogPage() {
         else setFilePreview(null);
     };
 
-    const handleSubmit = async (e, status = 'Published') => {
+    const handleSubmit = async (e, requested = 'Published') => {
         if(e) e.preventDefault();
-        if (status === 'Published') setIsSubmitting(true);
+        // "Save Draft" always saves a draft; "Publish" follows the Publishing panel (Published / Scheduled / Draft).
+        const chosen = requested === 'Draft' ? { status: 'Draft' } : pub;
+        if (chosen.status === 'Scheduled' && !chosen.publishAt) { showError({ title: 'Choose a date and time', message: 'Pick when this should be published, or change the visibility to Published.' }); return; }
+        const status = chosen.status;
+        if (status === 'Published' || status === 'Scheduled') setIsSubmitting(true);
         else setIsSavingDraft(true);
 
         try {
             let fileUrl = "";
             if (mainFile) {
                 const folder = contentType === 'research' ? 'research_pdfs' : 'blog_images';
-                const storageRef = ref(storage, `${folder}/${Date.now()}_${mainFile.name}`);
+                const storageRef = ref(storage, `${folder}/${Date.now()}_${safeFileName(mainFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, mainFile);
                 uploadTask.on('state_changed', (snapshot) => {
                     const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
@@ -231,11 +244,12 @@ export default function CreateBlogPage() {
             }
 
             let payload = {
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-                status: status,
+                ...publishFields(chosen),
                 language: formData.language,
-                slug: formData.slug
+                slug: formData.slug,
+                seoTitle: formData.seoTitle.trim(),
+                seoDescription: formData.seoDescription.trim(),
+                imageAlt: formData.imageAlt.trim(),
             };
 
             if (contentType === 'articles') {
@@ -249,14 +263,14 @@ export default function CreateBlogPage() {
             await addDoc(collection(db, contentType), payload);
 
             showSuccess({
-                title: status === 'Draft' ? "Draft Saved" : "Published Successfully",
+                title: status === 'Draft' ? "Draft Saved" : status === 'Scheduled' ? "Scheduled Successfully" : "Published Successfully",
                 message: `${contentType.toUpperCase()} has been saved.`,
                 onConfirm: () => router.push('/admin/blogs')
             });
 
         } catch (error) {
             console.error("Error:", error);
-            alert("Failed to save.");
+            showError({ title: 'Could not save', message: error.message || 'Failed to save.' });
         } finally {
             setIsSubmitting(false);
             setIsSavingDraft(false);
@@ -291,7 +305,7 @@ return (
                     </button>
                     <button type="button" onClick={(e) => handleSubmit(e, 'Published')} disabled={isSubmitting || isSavingDraft || !isFormValid()} className={`flex items-center gap-2 px-6 py-2.5 font-bold rounded-xl shadow-md transition-colors ${!isFormValid() ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-brand-gold text-white hover:bg-brand-brown-dark'}`}>
                         {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                        {isSubmitting ? `Publishing ${Math.round(uploadProgress)}%` : 'Publish'}
+                        {isSubmitting ? `Saving ${Math.round(uploadProgress)}%` : pub.status === 'Scheduled' ? 'Schedule' : pub.status === 'Draft' ? 'Save' : 'Publish'}
                     </button>
                 </div>
             </div>
@@ -346,7 +360,7 @@ return (
                                 </div>
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{t.body} <span className="text-red-500">*</span></label>
-                                    <textarea name="body" value={formData.body} onChange={handleChange} rows="15" placeholder={t.phBody} className={`w-full p-4 bg-gray-50 border border-gray-200 rounded-xl text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-gold/50 ${isRTL ? 'text-right font-arabic' : ''}`} dir={isRTL ? 'rtl' : 'ltr'}></textarea>
+                                    <MarkdownEditor id="body-editor" value={formData.body} onChange={(v) => setFormData(prev => ({ ...prev, body: v }))} rows={15} placeholder={t.phBody} isRTL={isRTL} />
                                     <div className="flex justify-between items-center mt-2 text-xs text-gray-400"><span>Markdown Supported</span><span className="flex items-center gap-1 text-brand-gold"><Sparkles className="w-3 h-3"/> {formData.readTime} min read (Auto)</span></div>
                                 </div>
                             </>
@@ -370,7 +384,7 @@ return (
                                 </div>
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{t.fullContent}</label>
-                                    <textarea name="body" value={formData.body} onChange={handleChange} rows="10" className={`w-full p-4 bg-gray-50 border border-gray-200 rounded-xl text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-orange-500/50 ${isRTL ? 'text-right font-arabic' : ''}`} dir={isRTL ? 'rtl' : 'ltr'}></textarea>
+                                    <MarkdownEditor id="body-editor" value={formData.body} onChange={(v) => setFormData(prev => ({ ...prev, body: v }))} rows={10} placeholder={t.phBody} isRTL={isRTL} />
                                 </div>
                             </>
                         )}
@@ -411,6 +425,25 @@ return (
 
                 {/* RIGHT COLUMN: META */}
                 <div className="space-y-6">
+                    <PublishPanel value={pub} onChange={setPub} />
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-4">
+                        <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Search &amp; Sharing</h4>
+                        <div>
+                            <label htmlFor="seoTitle" className="block text-xs font-bold text-gray-400 uppercase mb-1">Search title <span className="font-normal normal-case">(optional)</span></label>
+                            <input id="seoTitle" name="seoTitle" maxLength={70} value={formData.seoTitle} onChange={handleChange} placeholder="Defaults to the title" className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                        </div>
+                        <div>
+                            <label htmlFor="seoDescription" className="block text-xs font-bold text-gray-400 uppercase mb-1">Search description <span className="font-normal normal-case">(optional)</span></label>
+                            <textarea id="seoDescription" name="seoDescription" maxLength={160} rows={3} value={formData.seoDescription} onChange={handleChange} placeholder="One or two sentences shown on Google and when shared on WhatsApp" className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                            <p className="mt-1 text-[11px] text-gray-400">{formData.seoDescription.length}/160</p>
+                        </div>
+                        {contentType !== 'research' && (
+                            <div>
+                                <label htmlFor="imageAlt" className="block text-xs font-bold text-gray-400 uppercase mb-1">Image description <span className="font-normal normal-case">(for screen readers)</span></label>
+                                <input id="imageAlt" name="imageAlt" maxLength={140} value={formData.imageAlt} onChange={handleChange} placeholder="Describe what the image shows" className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                            </div>
+                        )}
+                    </div>
                     <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-5">
                         <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Publishing Meta</h4>
                         
@@ -465,7 +498,7 @@ return (
                                     <UploadCloud className="w-10 h-10 text-gray-300 mx-auto mb-3" />
                                     <p className="text-sm text-gray-500 font-bold">{t.upload}</p>
                                     <p className="text-xs text-gray-400 mt-1">{contentType === 'research' ? 'PDF only' : 'JPG, PNG, WEBP, SVG'}</p>
-                                    <input type="file" accept={contentType === 'research' ? "application/pdf" : "image/jpeg, image/png, image/webp, image/svg+xml"} onChange={handleFileChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                    <input type="file" accept={contentType === 'research' ? "application/pdf" : "image/jpeg, image/png, image/webp"} onChange={handleFileChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                                 </div>
                             )}
                         </div>

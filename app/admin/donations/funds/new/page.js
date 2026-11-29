@@ -6,10 +6,12 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context
 import { useModal } from '@/context/ModalContext';
+import { safeFileName } from '@/lib/adminUpload';
 // Icons
 import { 
     ArrowLeft, Save, Loader2, UploadCloud, 
@@ -67,7 +69,7 @@ const CustomSelect = ({ options, value, onChange, icon: Icon }) => {
 
 export default function CreateFundPage() {
     const router = useRouter();
-    const { showConfirm, showSuccess } = useModal();
+    const { showConfirm, showSuccess, showError } = useModal();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
 
@@ -106,7 +108,7 @@ export default function CreateFundPage() {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            if (file.size > 5 * 1024 * 1024) return alert("Image is too large (Max 5MB)");
+            if (file.size > 5 * 1024 * 1024) return showError("Image is too large (Max 5MB)");
             setImageFile(file);
             setImagePreview(URL.createObjectURL(file));
         }
@@ -116,7 +118,7 @@ export default function CreateFundPage() {
         e.preventDefault();
         
         if (!formData.title || !formData.description) {
-            alert("Please fill in the Fund Title and Description.");
+            showError("Please fill in the Fund Title and Description.");
             return;
         }
 
@@ -136,7 +138,7 @@ export default function CreateFundPage() {
 
             // 1. Upload Cover Image (Only if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `funds/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `funds/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -171,7 +173,7 @@ export default function CreateFundPage() {
 
         } catch (error) {
             console.error("Error creating fund:", error);
-            alert("Failed to create fund.");
+            showError("Failed to create fund.");
         } finally {
             setIsSubmitting(false);
         }
