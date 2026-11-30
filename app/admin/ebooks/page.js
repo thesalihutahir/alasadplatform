@@ -6,11 +6,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, writeBatch, where, getDocs } from 'firebase/firestore';
+import { collection, query, orderBy, doc, where } from 'firebase/firestore';
+import { deleteDoc, writeBatch } from '@/lib/adminWrites';
+import { onSnapshot, getDocs } from '@/lib/adminReads';
 // Global Modal & Loader
 import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal'; 
 
+import StatusBadge from '@/components/admin/StatusBadge';
 import { 
     PlusCircle, Search, Edit, Trash2, Book, Library, 
     FileText, Download, Loader2, Filter, X, ArrowUpDown, 
@@ -69,7 +72,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, class
 
 export default function ManageEbooksPage() {
     const router = useRouter();
-    const { showSuccess, showConfirm } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal(); 
 
     const [activeTab, setActiveTab] = useState('books'); 
     const [isLoading, setIsLoading] = useState(true);
@@ -163,7 +166,7 @@ export default function ManageEbooksPage() {
     const handleDelete = (id, type) => {
         const message = type === 'collection' 
             ? "Warning: Deleting this collection will NOT delete the books inside it (they will become 'Standalone'). Continue?"
-            : "Are you sure you want to delete this book? This cannot be undone.";
+            : "Move this book to the Trash? It leaves the public website immediately and can be restored for 30 days.";
 
         showConfirm({
             title: `Delete ${type === 'collection' ? 'Collection' : 'Book'}?`,
@@ -181,7 +184,7 @@ export default function ManageEbooksPage() {
                     showSuccess({ title: "Deleted!", message: "Item deleted successfully.", confirmText: "Okay" });
                 } catch (error) {
                     console.error("Error deleting:", error);
-                    alert("Failed to delete.");
+                    showError("Failed to delete.");
                 }
             }
         });
@@ -189,8 +192,8 @@ export default function ManageEbooksPage() {
 
     const handleDeleteCollection = (targetCollection) => {
         showConfirm({
-            title: "Delete ENTIRE Collection?",
-            message: `DANGER: This will delete the collection "${targetCollection.title}" AND ALL ${targetCollection.realCount} books inside it. This cannot be undone.`,
+            title: "Move ENTIRE Collection to Trash?",
+            message: `DANGER: This will move the collection "${targetCollection.title}" AND ALL ${targetCollection.realCount} books inside it to the Trash. Everything can be restored for 30 days.`,
             confirmText: "Yes, Delete Everything",
             cancelText: "Cancel",
             type: 'danger',
@@ -214,7 +217,7 @@ export default function ManageEbooksPage() {
 
                 } catch (error) {
                     console.error("Error deleting collection:", error);
-                    alert("Failed to delete collection.");
+                    showError("Failed to delete collection.");
                 }
             }
         });
@@ -411,7 +414,7 @@ return (
                                                             </div>
                                                             <div className="min-w-[150px]">
                                                                 <h3 className={`font-bold text-brand-brown-dark text-sm cursor-pointer hover:text-brand-gold ${getDir(book.title) === 'rtl' ? 'font-tajawal' : ''}`} onClick={() => handleQuickView(book)}>
-                                                                    {book.title}
+                                                                    {book.title} {book.status && book.status !== 'Published' && <span className="ml-2 align-middle"><StatusBadge status={book.status} publishAt={book.publishAt} /></span>}
                                                                 </h3>
                                                                 <div className="flex items-center gap-2 mt-1">
                                                                     <p className="text-[10px] text-gray-400 font-mono flex items-center gap-1">

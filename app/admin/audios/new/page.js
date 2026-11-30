@@ -5,13 +5,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, where } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -27,8 +31,9 @@ import {
 } from 'lucide-react';
 
 export default function UploadAudioPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
@@ -149,11 +154,11 @@ export default function UploadAudioPage() {
         const file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith('audio/')) {
-                alert("Please upload a valid audio file.");
+                showError("Please upload a valid audio file.");
                 return;
             }
             if (file.size > 50 * 1024 * 1024) { // 50MB Limit
-                alert("File size exceeds 50MB limit.");
+                showError("File size exceeds 50MB limit.");
                 return;
             }
 
@@ -181,7 +186,7 @@ export default function UploadAudioPage() {
         e.preventDefault();
 
         if (!audioFile) {
-            alert("Please select an audio file first.");
+            showError("Please select an audio file first.");
             return;
         }
         if (!formData.title || duplicateWarning) {
@@ -192,7 +197,7 @@ export default function UploadAudioPage() {
 
         try {
             // 1. Upload File to Firebase Storage
-            const storageRef = ref(storage, `audios/${Date.now()}_${audioFile.name}`);
+            const storageRef = ref(storage, `audios/${Date.now()}_${safeFileName(audioFile.name)}`);
 
 const metadata = {
     contentType: audioFile.type,
@@ -208,7 +213,7 @@ const uploadTask = uploadBytesResumable(storageRef, audioFile, metadata);
                 }, 
                 (error) => {
                     console.error("Upload failed:", error);
-                    alert("Upload failed. Please try again.");
+                    showError("Upload failed. Please try again.");
                     setIsSubmitting(false);
                 }, 
                 async () => {
@@ -217,6 +222,7 @@ const uploadTask = uploadBytesResumable(storageRef, audioFile, metadata);
 
                     // 2. Save Metadata to Firestore
                     await addDoc(collection(db, "audios"), {
+                        ...publishFields(pub),
                         ...formData,
                         title: formData.title.trim(),
                         audioUrl: downloadURL,
@@ -238,7 +244,7 @@ const uploadTask = uploadBytesResumable(storageRef, audioFile, metadata);
 
         } catch (error) {
             console.error("Error saving audio:", error);
-            alert("Failed to save audio.");
+            showError("Failed to save audio.");
             setIsSubmitting(false);
         }
     };
@@ -364,6 +370,7 @@ const uploadTask = uploadBytesResumable(storageRef, audioFile, metadata);
                 <div className="space-y-6">
                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Audio Details</h3>
+                        <PublishPanel bare value={pub} onChange={setPub} />
 
                         {/* Title & Duplicate Warning */}
                         <div>

@@ -6,10 +6,12 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context & Components
 import { useModal } from '@/context/ModalContext';
+import { safeFileName } from '@/lib/adminUpload';
 import CustomSelect from '@/components/CustomSelect'; // Import CustomSelect
 
 import { 
@@ -27,7 +29,7 @@ import {
 
 export default function CreateProgramPage() {
     const router = useRouter();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
     
     // State
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +91,7 @@ export default function CreateProgramPage() {
     const handlePreSubmit = (e) => {
         e.preventDefault();
         if (!formData.title || !formData.excerpt) {
-            alert("Title and Short Summary are required.");
+            showError("Title and Short Summary are required.");
             return;
         }
         setShowConfirm(true); 
@@ -105,7 +107,7 @@ export default function CreateProgramPage() {
 
             // 1. Upload Cover Image
             if (imageFile) {
-                const storageRef = ref(storage, `programs/covers/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `programs/covers/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -141,7 +143,7 @@ export default function CreateProgramPage() {
 
         } catch (error) {
             console.error("Error creating program:", error);
-            alert("Failed to create program.");
+            showError("Failed to create program.");
         } finally {
             setIsSubmitting(false);
         }

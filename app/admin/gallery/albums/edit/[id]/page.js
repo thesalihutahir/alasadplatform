@@ -6,11 +6,14 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where } from 'firebase/firestore';
+import { updateDoc, writeBatch } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     ArrowLeft, 
     Save, 
@@ -23,7 +26,7 @@ export default function EditAlbumPage() {
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -67,7 +70,7 @@ export default function EditAlbumPage() {
                     setOriginalTitle(data.title);
                     if (data.cover) setImagePreview(data.cover);
                 } else {
-                    alert("Album not found");
+                    showError("Album not found");
                     router.push('/admin/gallery');
                 }
             } catch (error) {
@@ -88,7 +91,7 @@ export default function EditAlbumPage() {
         const file = e.target.files[0];
         if (file) {
             if (file.size > 5 * 1024 * 1024) { 
-                alert("Image size must be less than 5MB");
+                showError("Image size must be less than 5MB");
                 return;
             }
             setImageFile(file);
@@ -106,7 +109,7 @@ export default function EditAlbumPage() {
         e.preventDefault();
 
         if (!formData.title) {
-            alert("Please enter an Album Title.");
+            showError("Please enter an Album Title.");
             return;
         }
 
@@ -117,7 +120,7 @@ export default function EditAlbumPage() {
 
             // 1. Upload NEW Cover (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `album_covers/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `album_covers/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -175,7 +178,7 @@ export default function EditAlbumPage() {
 
         } catch (error) {
             console.error("Error updating album:", error);
-            alert("Failed to update album.");
+            showError("Failed to update album.");
         } finally {
             setIsSubmitting(false);
         }

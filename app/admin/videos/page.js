@@ -6,11 +6,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, writeBatch, where, getDocs } from 'firebase/firestore';
+import { collection, query, orderBy, doc, where } from 'firebase/firestore';
+import { deleteDoc, writeBatch } from '@/lib/adminWrites';
+import { onSnapshot, getDocs } from '@/lib/adminReads';
 // Context
 import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal'; 
 
+import StatusBadge from '@/components/admin/StatusBadge';
 import { 
     PlusCircle, Search, Edit, Trash2, PlayCircle, ListVideo, 
     LayoutList, Filter, X, ArrowUpDown, CalendarClock, 
@@ -70,7 +73,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, class
 
 export default function ManageVideosPage() {
     const router = useRouter();
-    const { showSuccess, showConfirm } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal(); 
 
     const [activeTab, setActiveTab] = useState('videos'); 
     const [isLoading, setIsLoading] = useState(true);
@@ -180,7 +183,7 @@ export default function ManageVideosPage() {
     const handleDelete = (id, type) => {
         const message = type === 'playlist' 
             ? "Warning: Deleting this playlist will NOT delete the videos inside it (they will become 'Single Videos'). Continue?"
-            : "Are you sure you want to delete this video? This cannot be undone.";
+            : "Move this video to the Trash? It leaves the public website immediately and can be restored for 30 days.";
 
         showConfirm({
             title: `Delete ${type === 'playlist' ? 'Playlist' : 'Video'}?`,
@@ -199,7 +202,7 @@ export default function ManageVideosPage() {
                     showSuccess({ title: "Deleted!", message: "Item deleted successfully.", confirmText: "Okay" });
                 } catch (error) {
                     console.error("Error deleting:", error);
-                    alert("Failed to delete.");
+                    showError("Failed to delete.");
                 }
             }
         });
@@ -207,8 +210,8 @@ export default function ManageVideosPage() {
 
     const handleDeleteSeries = (playlist) => {
         showConfirm({
-            title: "Delete ENTIRE Series?",
-            message: `DANGER: This will delete the playlist "${playlist.title}" AND ALL ${playlist.realCount} videos inside it. This cannot be undone.`,
+            title: "Move ENTIRE Series to Trash?",
+            message: `DANGER: This will move the playlist "${playlist.title}" AND ALL ${playlist.realCount} videos inside it to the Trash. Everything can be restored for 30 days.`,
             confirmText: "Yes, Delete Everything",
             cancelText: "Cancel",
             type: 'danger',
@@ -226,7 +229,7 @@ export default function ManageVideosPage() {
 
                 } catch (error) {
                     console.error("Error deleting series:", error);
-                    alert("Failed to delete series.");
+                    showError("Failed to delete series.");
                 }
             }
         });
@@ -433,7 +436,7 @@ export default function ManageVideosPage() {
                                                                 <Image src={video.thumbnail || "/fallback.webp"} alt={video.title} fill className="object-cover opacity-80" />
                                                                 <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-transparent transition-colors"><PlayCircle className="w-4 h-4 text-white opacity-80" /></div>
                                                             </div>
-                                                            <h3 className={`font-bold text-brand-brown-dark text-sm min-w-[150px] group-hover:text-brand-gold transition-colors ${getDir(video.title) === 'rtl' ? 'font-tajawal' : ''}`}>{video.title}</h3>
+                                                            <h3 className={`font-bold text-brand-brown-dark text-sm min-w-[150px] group-hover:text-brand-gold transition-colors ${getDir(video.title) === 'rtl' ? 'font-tajawal' : ''}`}>{video.title} {video.status && video.status !== 'Published' && <span className="ml-2 align-middle"><StatusBadge status={video.status} publishAt={video.publishAt} /></span>}</h3>
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4">

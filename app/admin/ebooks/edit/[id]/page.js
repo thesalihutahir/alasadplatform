@@ -6,13 +6,17 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, getDocs, query, orderBy, where } from 'firebase/firestore';
+import { doc, getDoc, collection, query, orderBy, where } from 'firebase/firestore';
+import { updateDoc } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import LogoReveal from '@/components/logo-reveal';
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields, toLocalInput } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -30,10 +34,11 @@ import {
 } from 'lucide-react';
 
 export default function EditBookPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -111,6 +116,8 @@ export default function EditBookPage() {
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
+                    if (data.trashed) { showError({ title: 'This item is in the Trash', message: 'Restore it from the Trash page before editing.' }); router.push('/admin/trash'); return; }
+                    setPub({ status: ['Draft', 'Scheduled'].includes(data.status) ? data.status : 'Published', publishAt: toLocalInput(data.publishAt) });
                     setFormData({
                         title: data.title || '',
                         author: data.author || '',
@@ -144,7 +151,7 @@ export default function EditBookPage() {
                     // Initial Filter
                     setFilteredCollections(collections.filter(c => c.category === (data.language || 'English')));
                 } else {
-                    alert("Book not found");
+                    showError("Book not found");
                     router.push('/admin/ebooks');
                 }
             } catch (error) {
@@ -211,11 +218,11 @@ export default function EditBookPage() {
         if (file) {
             const validTypes = ['application/pdf', 'application/epub+zip'];
             if (!validTypes.includes(file.type) && !file.name.toLowerCase().endsWith('.epub')) {
-                alert("Please upload a PDF or EPUB file.");
+                showError("Please upload a PDF or EPUB file.");
                 return;
             }
             if (file.size > 50 * 1024 * 1024) { 
-                alert("File size exceeds 50MB limit.");
+                showError("File size exceeds 50MB limit.");
                 return;
             }
             setDocFile(file);
@@ -226,7 +233,7 @@ export default function EditBookPage() {
         const file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith('image/')) {
-                alert("Please upload a valid image file.");
+                showError("Please upload a valid image file.");
                 return;
             }
             setCoverFile(file);
@@ -247,7 +254,7 @@ export default function EditBookPage() {
 
         if (!formData.title || duplicateWarning) return;
         if (!formData.publisher.trim()) {
-            alert("Please specify the publisher name.");
+            showError("Please specify the publisher name.");
             return;
         }
 
@@ -264,7 +271,7 @@ export default function EditBookPage() {
 
             // 1. Upload New Document
             if (docFile) {
-                const docRef = ref(storage, `ebooks/docs/${Date.now()}_${docFile.name}`);
+                const docRef = ref(storage, `ebooks/docs/${Date.now()}_${safeFileName(docFile.name)}`);
                 const docUploadTask = uploadBytesResumable(docRef, docFile);
                 
                 docUploadTask.on('state_changed', (snapshot) => {
@@ -288,7 +295,7 @@ export default function EditBookPage() {
 
             // 2. Upload New Cover
             if (coverFile) {
-                const coverRef = ref(storage, `ebooks/covers/${Date.now()}_${coverFile.name}`);
+                const coverRef = ref(storage, `ebooks/covers/${Date.now()}_${safeFileName(coverFile.name)}`);
                 const coverUploadTask = uploadBytesResumable(coverRef, coverFile);
                 
                 tasks.push(
@@ -321,7 +328,7 @@ export default function EditBookPage() {
             }
 
             const docRef = doc(db, "ebooks", id);
-            await updateDoc(docRef, updateData);
+            await updateDoc(docRef, { ...updateData, ...publishFields(pub) });
 
             showSuccess({
                 title: "eBook Updated!",
@@ -332,7 +339,7 @@ export default function EditBookPage() {
 
         } catch (error) {
             console.error("Error updating ebook:", error);
-            alert("Failed to update book.");
+            showError("Failed to update book.");
         } finally {
             setIsSubmitting(false);
         }
@@ -473,6 +480,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                 <div className="lg:col-span-2 space-y-6">
                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Publication Details</h3>
+                        <PublishPanel bare value={pub} onChange={setPub} />
 
                         {/* Title */}
                         <div>

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/lib/firebaseAdmin';
 import { verifyPaystackTransaction } from '@/lib/paystack';
+import { buildAudit } from '@/lib/admin/audit';
 
 export const runtime = 'nodejs';
 
@@ -92,6 +93,13 @@ export async function POST(request) {
 
         if (amountMismatch || donation.status !== newStatus) {
             await docRef.update(updateData);
+            // Payment-state changes are part of the financial audit trail.
+            await adminDb.collection('audit_logs').add(buildAudit({ serverTimestamp: () => FieldValue.serverTimestamp() }, {
+                actor: null, action: amountMismatch ? 'finance.donations.amount_mismatch' : `finance.donations.paystack_${newStatus.toLowerCase()}`,
+                category: 'finance', outcome: amountMismatch ? 'failed' : 'success',
+                entity: { type: 'donation', id: docRef.id, title: reference, path: `donations/${docRef.id}` },
+                summary: amountMismatch ? `Paystack payment ${reference} did not match the donation amount and needs review` : `Donation ${reference} is now ${newStatus} (confirmed with Paystack)`,
+            })).catch(() => {});
         }
 
         // 6. Response

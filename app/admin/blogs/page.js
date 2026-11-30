@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { deleteDoc } from '@/lib/adminWrites';
+import { onSnapshot } from '@/lib/adminReads';
 // Global Modal & Loader
 import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal';
 
+import StatusBadge from '@/components/admin/StatusBadge';
 import { 
     PlusCircle, Search, Edit, Trash2, 
     FileText, Bell, BookOpen, 
@@ -69,7 +72,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, class
 
 export default function ManageBlogsPage() {
     const router = useRouter();
-    const { showSuccess, showConfirm } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal(); 
 
     const [activeTab, setActiveTab] = useState('articles'); 
     const [isLoading, setIsLoading] = useState(true);
@@ -78,6 +81,8 @@ export default function ManageBlogsPage() {
     // Filters
     const [searchTerm, setSearchTerm] = useState('');
     const [languageFilter, setLanguageFilter] = useState('All'); 
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [visible, setVisible] = useState(20); // simple paging: show 20 at a time
     const [sortOrder, setSortOrder] = useState('desc');
 
     // Modal State
@@ -139,7 +144,9 @@ export default function ManageBlogsPage() {
         const itemLang = item.language || 'English'; 
         const matchesLanguage = languageFilter === 'All' || itemLang === languageFilter;
 
-        return matchesSearch && matchesLanguage;
+        const matchesStatus = statusFilter === 'All' || (item.status || 'Published') === statusFilter;
+
+        return matchesSearch && matchesLanguage && matchesStatus;
     }).sort((a, b) => {
         // Robust Date Parser for Sorting
         const getDate = (d) => {
@@ -158,19 +165,19 @@ export default function ManageBlogsPage() {
     // 3. DELETE ACTION
     const handleDelete = (id) => {
         showConfirm({
-            title: "Delete Content?",
-            message: "This action cannot be undone.",
+            title: "Move to Trash?",
+            message: "It will be moved to the Trash, where it can be restored for 30 days.",
             type: 'danger',
-            confirmText: "Yes, Delete",
+            confirmText: "Move to Trash",
             cancelText: "Cancel",
             onConfirm: async () => {
                 try {
                     await deleteDoc(doc(db, activeTab, id));
-                    showSuccess({ title: "Deleted", message: "Content removed successfully.", confirmText: "Okay" });
+                    showSuccess({ title: "Moved to Trash", message: "You can restore it from the Trash page within 30 days.", confirmText: "Okay" });
                     if(viewItem) setViewItem(null); // Close modal if open
                 } catch (error) {
                     console.error("Delete error:", error);
-                    alert("Failed to delete.");
+                    showError({ title: "Could not delete", message: error.message || "Failed to delete." });
                 }
             }
         });
@@ -246,6 +253,11 @@ return (
                                 placeholder="Language"
                             />
                         </div>
+                        <label htmlFor="status-filter" className="sr-only">Filter by status</label>
+                        <select id="status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setVisible(20); }}
+                            className="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-gold/40">
+                            <option value="All">All status</option><option value="Published">Published</option><option value="Draft">Draft</option><option value="Scheduled">Scheduled</option>
+                        </select>
                         <button onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')} className="flex items-center justify-center px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-100 transition-colors">
                             <ArrowUpDown className="w-4 h-4" />
                         </button>
@@ -285,7 +297,7 @@ return (
                                 {filteredContent.length === 0 ? (
                                     <tr><td colSpan="5" className="px-6 py-12 text-center text-gray-400">No content found.</td></tr>
                                 ) : (
-                                    filteredContent.map((item) => (
+                                    filteredContent.slice(0, visible).map((item) => (
                                         <tr 
                                             key={item.id} 
                                             className="hover:bg-gray-50 transition-colors group cursor-pointer"
@@ -314,11 +326,7 @@ return (
                                                 {activeTab === 'news' && <span className="flex items-center gap-1"><Calendar className="w-3 h-3"/> {formatDate(item.eventDate)}</span>}
                                             </td>
                                             <td className="px-6 py-4">
-                                                <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
-                                                    item.status === 'Published' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
-                                                }`}>
-                                                    {item.status}
-                                                </span>
+                                                <StatusBadge status={item.status} publishAt={item.publishAt} />
                                             </td>
                                             <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                                                 <div className="flex justify-end gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
@@ -332,6 +340,11 @@ return (
                                 )}
                             </tbody>
                         </table>
+                        {visible < filteredContent.length && (
+                            <div className="border-t border-gray-100 p-4 text-center">
+                                <button onClick={() => setVisible(v => v + 20)} className="rounded-xl border border-gray-200 px-5 py-2.5 text-xs font-bold text-gray-600 hover:bg-gray-50">Show more ({filteredContent.length - visible} remaining)</button>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

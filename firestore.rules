@@ -3,69 +3,48 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /* =========================================================================
-       1. HELPER FUNCTIONS
+       1. IDENTITY HELPERS
+       The primary Super Admin is anchored to an immutable Firebase Auth UID.
+       Everyone else needs an ACTIVE record in /users, written only by the server.
        ========================================================================= */
 
-    function isAuthenticated() {
-      return request.auth != null;
+    function isPrimary() {
+      return request.auth != null && request.auth.uid == 'jwCpMwXGRnetXqehmkzxU3apRPh2';
     }
 
-    // HARDCODED OWNER BYPASS (Prevents Lockout)
-    function isOwner() {
-      return isAuthenticated() && request.auth.token.email == 'realdahirusalihu@gmail.com';
+    function adminDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    function hasAdminDoc() {
+      return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    function userData() {
-      return userDoc().data;
-    }
-
-    function hasUserDoc() {
-      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
-    }
-
-    // PRIMARY ADMIN CHECK (Owner OR DB Role)
-    function isAdmin() {
-      return isOwner() || (
-        hasUserDoc()
-        && userData().active == true
-        && (userData().role in ['super_admin', 'content_admin', 'finance_admin'])
+    function isActiveAdmin() {
+      return isPrimary() || (
+        hasAdminDoc()
+        && adminDoc().status == 'active'
+        && adminDoc().role in ['super_admin', 'admin']
       );
     }
 
-    function isSuperAdmin() {
-      return isOwner() || (isAdmin() && userData().role == 'super_admin');
+    function isSuper() {
+      return isPrimary() || (isActiveAdmin() && adminDoc().role == 'super_admin');
     }
 
-    function isFinanceAdmin() {
-      return isOwner() || (isAdmin() && (userData().role == 'finance_admin' || userData().role == 'super_admin'));
-    }
+    /* =========================================================================
+       2. INPUT-VALIDATION HELPERS (public submissions)
+       ========================================================================= */
 
-    function isContentAdmin() {
-      return isOwner() || (isAdmin() && (userData().role == 'content_admin' || userData().role == 'super_admin'));
-    }
-
-    function protectedEmail() {
-      return 'realdahirusalihu@gmail.com';
-    }
-
-    // ---- Input-validation helpers for public submissions ----
-
-    // Optional string field: absent, or a string no longer than max.
     function optStr(d, k, max) {
       return !(k in d) || (d[k] is string && d[k].size() <= max);
     }
 
-    // Required string field (must be present): non-empty, no longer than max.
     function reqStr(d, k, max) {
       return (k in d) && d[k] is string && d[k].size() > 0 && d[k].size() <= max;
     }
 
-    // Public engagement counters: allow ONLY "+1" on exactly one counter field.
-    // (Matches the app's increment(1) calls. A missing field counts as 0.)
+    // Public engagement counters: ONLY "+1" on exactly one counter field.
     function onlyBumps(field) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field])
         && request.resource.data[field] is number
@@ -76,7 +55,6 @@ service cloud.firestore {
       return onlyBumps('likes') || onlyBumps('plays') || onlyBumps('downloads') || onlyBumps('reads');
     }
 
-    // Public comment (create only): fixed fields, bounded sizes, server timestamp.
     function validComment() {
       let d = request.resource.data;
       return d.keys().hasAll(['text', 'author', 'createdAt'])
@@ -88,106 +66,55 @@ service cloud.firestore {
     }
 
     /* =========================================================================
-       2. USERS & AUTHENTICATION
+       3. ADMINISTRATORS
+       Only the server (Admin SDK) creates or changes these records, so no one
+       can promote themselves or alter the primary account from a browser.
        ========================================================================= */
 
     match /users/{userId} {
-      // Read: Owner, Admin, or Self
-      allow read: if isOwner() || isAdmin() || (isAuthenticated() && request.auth.uid == userId);
-
-      // Create: Owner or Super Admin
-      allow create: if isSuperAdmin();
-
-      // Update:
-      // 1. Owner/Super Admin can update anyone
-      // 2. Users can update their own basic info, but cannot change role, email or active status
-      allow update: if
-        (isSuperAdmin())
-        ||
-        (isAuthenticated() && request.auth.uid == userId
-          && (isOwner() || (
-             request.resource.data.role == resource.data.role
-             && request.resource.data.email == resource.data.email
-             && request.resource.data.active == resource.data.active
-          ))
-        );
-
-      allow delete: if false;
+      allow read: if isSuper() || (request.auth != null && request.auth.uid == userId);
+      allow write: if false;
     }
 
     /* =========================================================================
-       3. PUBLIC CONTENT
-       Public read. Writes: content admins, plus "+1" engagement counters
-       (likes / plays / downloads / reads) on media and blog content.
+       4. PUBLIC CONTENT
+       Public read. Every create / edit / delete is performed by the server
+       after permission checks, validation, version history and audit logging.
+       The only direct public write is a "+1" engagement counter.
        ========================================================================= */
 
-    match /articles/{docId} {
-      allow read: if true;
-      allow create, delete: if isContentAdmin();
-      allow update: if isContentAdmin() || counterBump();
-    }
-    match /news/{docId} {
-      allow read: if true;
-      allow create, delete: if isContentAdmin();
-      allow update: if isContentAdmin() || counterBump();
-    }
-    match /research/{docId} {
-      allow read: if true;
-      allow create, delete: if isContentAdmin();
-      allow update: if isContentAdmin() || counterBump();
-    }
+    match /articles/{docId} { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
+    match /news/{docId}     { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
+    match /research/{docId} { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
+    match /audios/{docId}   { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
+    match /podcasts/{docId} { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
+    match /ebooks/{docId}   { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
 
-    match /videos/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-    match /video_playlists/{docId} { allow read: if true; allow write: if isContentAdmin(); }
+    match /videos/{docId}            { allow read: if true; allow write: if false; }
+    match /video_playlists/{docId}   { allow read: if true; allow write: if false; }
+    match /audio_series/{docId}      { allow read: if true; allow write: if false; }
+    match /podcast_shows/{docId}     { allow read: if true; allow write: if false; }
+    match /ebook_collections/{docId} { allow read: if true; allow write: if false; }
+    match /gallery_albums/{docId}    { allow read: if true; allow write: if false; }
+    match /gallery_photos/{docId}    { allow read: if true; allow write: if false; }
+    match /programs/{docId}          { allow read: if true; allow write: if false; }
+    match /events/{docId}            { allow read: if true; allow write: if false; }
+    match /team_members/{docId}      { allow read: if true; allow write: if false; }
+    match /leadership_members/{docId} { allow read: if true; allow write: if false; }
+    match /donation_funds/{docId}    { allow read: if true; allow write: if false; }
 
-    match /audios/{docId} {
-      allow read: if true;
-      allow create, delete: if isContentAdmin();
-      allow update: if isContentAdmin() || counterBump();
-    }
-    match /audio_series/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-
-    match /podcasts/{docId} {
-      allow read: if true;
-      allow create, delete: if isContentAdmin();
-      allow update: if isContentAdmin() || counterBump();
-    }
-    match /podcast_shows/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-
-    match /ebooks/{docId} {
-      allow read: if true;
-      allow create, delete: if isContentAdmin();
-      allow update: if isContentAdmin() || counterBump();
-    }
-    match /ebook_collections/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-
-    match /gallery_albums/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-    match /gallery_photos/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-
-    match /programs/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-    match /events/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-
-    match /team_members/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-    match /leadership_members/{docId} { allow read: if true; allow write: if isContentAdmin(); }
-
-    // Legacy collection referenced by the admin homepage settings screen.
-    match /audio_library/{docId} { allow read: if isAdmin(); allow write: if isContentAdmin(); }
-
-    /* ============================
-       COMMENTS (all commentable content)
-       Public read + validated create. Content admins can delete (moderation).
-       ============================ */
+    // Comments: anyone may post (validated); moderation/deletion is server-only.
     match /{parent}/{parentId}/comments/{commentId} {
       allow read: if parent in ['podcasts', 'audios', 'ebooks', 'news', 'articles', 'research'];
       allow create: if parent in ['podcasts', 'audios', 'ebooks', 'news', 'articles', 'research']
         && validComment();
-      allow update: if false;
-      allow delete: if parent in ['podcasts', 'audios', 'ebooks', 'news', 'articles', 'research']
-        && isContentAdmin();
+      allow update, delete: if false;
     }
 
     /* =========================================================================
-       4. PUBLIC SUBMISSIONS (create-only, validated; never publicly readable)
+       5. PUBLIC SUBMISSIONS (create-only, validated)
+       Reading: Super Admins everything; Admins may view approved volunteers
+       and read partnership inquiries / contact messages. No client edits.
        ========================================================================= */
 
     match /volunteers/{docId} {
@@ -206,12 +133,10 @@ service cloud.firestore {
         && optStr(request.resource.data, 'experience', 3000)
         && request.resource.data.status == 'Pending'
         && request.resource.data.submittedAt == request.time;
-      allow read: if isAdmin();
-      allow update, delete: if isContentAdmin();
+      allow read: if isSuper() || (isActiveAdmin() && resource.data.status == 'Approved');
+      allow update, delete: if false;
     }
 
-    // Partnership inquiries (public form). Previously this collection was
-    // world-readable; it now holds private contact details, so read is admin-only.
     match /partners/{docId} {
       allow create: if
         request.resource.data.keys().hasAll(['organization', 'email', 'status', 'submittedAt'])
@@ -228,8 +153,8 @@ service cloud.firestore {
         && optStr(request.resource.data, 'phone', 60)
         && request.resource.data.status == 'New'
         && request.resource.data.submittedAt == request.time;
-      allow read: if isAdmin();
-      allow update, delete: if isContentAdmin();
+      allow read: if isActiveAdmin();
+      allow update, delete: if false;
     }
 
     match /contact_messages/{docId} {
@@ -243,22 +168,14 @@ service cloud.firestore {
         && reqStr(request.resource.data, 'message', 5000)
         && request.resource.data.status == 'New'
         && request.resource.data.createdAt == request.time;
-      allow read: if isAdmin();
-      allow update, delete: if isContentAdmin();
+      allow read: if isActiveAdmin();
+      allow update, delete: if false;
     }
 
     /* =========================================================================
-       5. DONATIONS & FINANCE
+       6. DONATIONS (Super Admins only; payment status is set by the server)
        ========================================================================= */
 
-    match /donation_funds/{docId} {
-      allow read: if true;
-      allow write: if isFinanceAdmin();
-    }
-
-    // A visitor may only create a PENDING record with the expected fields.
-    // Status changes (Success / Failed / Cancelled) are made by the server
-    // (Admin SDK in /api/paystack/*), which bypasses these rules.
     match /donations/{docId} {
       allow create: if
         request.resource.data.keys().hasAll([
@@ -281,32 +198,22 @@ service cloud.firestore {
         && optStr(request.resource.data, 'donorPhone', 40)
         && optStr(request.resource.data, 'message', 1000)
         && reqStr(request.resource.data, 'method', 50);
-      allow read: if isAdmin();
-      allow update, delete: if isFinanceAdmin();
-    }
-
-    /* =========================================================================
-       6. SYSTEM SETTINGS
-       ========================================================================= */
-
-    match /general_settings/{docId} {
-      allow read: if true;
-      allow write: if isSuperAdmin();
-    }
-
-    match /settings/{docId} {
-      allow read: if isAdmin();
-      allow write: if isSuperAdmin();
-    }
-
-    match /audit_logs/{docId} {
-      allow read: if isAdmin();
-      allow create: if isAdmin();
+      allow read: if isSuper();
       allow update, delete: if false;
     }
 
     /* =========================================================================
-       7. CATCH-ALL
+       7. SETTINGS & AUDIT
+       ========================================================================= */
+
+    match /general_settings/{docId} { allow read: if true; allow write: if false; }
+    match /settings/{docId}         { allow read: if isSuper(); allow write: if false; }
+
+    // The audit log is written only by the server and can never be edited or deleted from a browser.
+    match /audit_logs/{docId}       { allow read: if isSuper(); allow write: if false; }
+
+    /* =========================================================================
+       8. CATCH-ALL
        ========================================================================= */
     match /{document=**} {
       allow read, write: if false;

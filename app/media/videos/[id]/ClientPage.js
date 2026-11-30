@@ -11,7 +11,8 @@ import Loader from '@/components/Loader';
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 // Firebase
 import { db } from '@/lib/firebase';
-import { doc, getDoc, collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import { doc, collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { getDoc, getDocs } from '@/lib/publicReads';
 import { Play, Calendar, Share2, ListVideo, ArrowRight, ChevronDown, ChevronUp, Film } from 'lucide-react';
 
 export default function WatchVideoPage() {

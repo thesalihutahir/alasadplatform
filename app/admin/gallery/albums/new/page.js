@@ -6,11 +6,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     ArrowLeft, 
     Save, 
@@ -23,7 +26,7 @@ import {
 
 export default function CreateAlbumPage() {
     const router = useRouter();
-    const { showSuccess } = useModal(); 
+    const { showSuccess, showError } = useModal(); 
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
@@ -85,7 +88,7 @@ export default function CreateAlbumPage() {
         const file = e.target.files[0];
         if (file) {
             if (file.size > 5 * 1024 * 1024) { 
-                alert("Image size must be less than 5MB");
+                showError("Image size must be less than 5MB");
                 return;
             }
             setImageFile(file);
@@ -112,7 +115,7 @@ export default function CreateAlbumPage() {
 
             // 1. Upload Cover Image (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `album_covers/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `album_covers/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -150,7 +153,7 @@ export default function CreateAlbumPage() {
 
         } catch (error) {
             console.error("Error creating album:", error);
-            alert("Failed to create album.");
+            showError("Failed to create album.");
         } finally {
             setIsSubmitting(false);
         }

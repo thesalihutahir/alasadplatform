@@ -9,7 +9,8 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Firebase
 import { db } from '@/lib/firebase';
-import { doc, getDoc, collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { doc, collection, query, where, orderBy } from 'firebase/firestore';
+import { getDoc, getDocs } from '@/lib/publicReads';
 import { Play, Calendar, ListVideo, ArrowLeft, Film, ChevronDown, ChevronUp, ArrowUpRight, ArrowUpDown, Search, Share2, Check, X } from 'lucide-react';
 
 export default function PlaylistViewPage() {

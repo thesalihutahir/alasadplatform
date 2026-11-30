@@ -6,12 +6,15 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where } from 'firebase/firestore';
+import { updateDoc, writeBatch } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     ArrowLeft, 
     Save, 
@@ -25,7 +28,7 @@ export default function EditCollectionPage() {
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal(); 
+    const { showSuccess, showError } = useModal(); 
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -78,7 +81,7 @@ export default function EditCollectionPage() {
                     setOriginalTitle(data.title);
                     if (data.cover) setImagePreview(data.cover);
                 } else {
-                    alert("Collection not found");
+                    showError("Collection not found");
                     router.push('/admin/ebooks');
                 }
             } catch (error) {
@@ -104,7 +107,7 @@ export default function EditCollectionPage() {
         const file = e.target.files[0];
         if (file) {
             if (file.size > 5 * 1024 * 1024) { 
-                alert("Image size must be less than 5MB");
+                showError("Image size must be less than 5MB");
                 return;
             }
             setImageFile(file);
@@ -122,7 +125,7 @@ export default function EditCollectionPage() {
         e.preventDefault();
 
         if (!formData.title) {
-            alert("Please enter a Collection Title.");
+            showError("Please enter a Collection Title.");
             return;
         }
 
@@ -133,7 +136,7 @@ export default function EditCollectionPage() {
 
             // 1. Upload NEW Cover (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `ebook_collection_covers/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `ebook_collection_covers/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -189,7 +192,7 @@ export default function EditCollectionPage() {
 
         } catch (error) {
             console.error("Error updating collection:", error);
-            alert("Failed to update collection.");
+            showError("Failed to update collection.");
         } finally {
             setIsSubmitting(false);
         }

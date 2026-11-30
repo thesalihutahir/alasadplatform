@@ -4,9 +4,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { db, storage } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, addDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { deleteDoc, addDoc, serverTimestamp, updateDoc, writeBatch } from '@/lib/adminWrites';
+import { onSnapshot } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useModal } from '@/context/ModalContext';
+import { useAuth } from '@/context/AuthContext';
+import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
+import { uploadFile } from '@/lib/adminUpload';
 import { 
     ArrowLeft, Plus, Trash2, Loader2, UploadCloud, 
     User, Briefcase, X, Pencil, Camera, Eye, 
@@ -62,11 +67,13 @@ const CustomSelect = ({ options, value, onChange, placeholder, disabled, icon: I
 };
 
 export default function LeadershipManagerPage() {
-    const { showConfirm, showSuccess } = useModal();
+    const { showConfirm, showSuccess, showError } = useModal();
     const [members, setMembers] = useState([]);
     const [loading, setLoading] = useState(true);
 
     // Form State
+    const { can } = useAuth();
+    const canWrite = can('directory.write'); // Admins can view the directory only
     const [showForm, setShowForm] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [viewMember, setViewMember] = useState(null);
@@ -125,18 +132,21 @@ export default function LeadershipManagerPage() {
             const currentOrder = currentMember.order;
             const swapOrder = swapMember.order;
 
-            await updateDoc(doc(db, "leadership_members", currentMember.id), { order: swapOrder });
-            await updateDoc(doc(db, "leadership_members", swapMember.id), { order: currentOrder });
+            // One atomic request so two people reordering at once can't leave a half-swapped list.
+            const batch = writeBatch(db);
+            batch.update(doc(db, "leadership_members", currentMember.id), { order: swapOrder });
+            batch.update(doc(db, "leadership_members", swapMember.id), { order: currentOrder });
+            await batch.commit();
         } catch (error) {
             console.error("Failed to reorder", error);
-            alert("Failed to reorder items.");
+            showError("Failed to reorder items.");
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!formData.name || !formData.position || !formData.bio) { 
-            alert("Name, Position, and Biography are required."); 
+            showError("Name, Position, and Biography are required."); 
             return; 
         }
 
@@ -144,9 +154,7 @@ export default function LeadershipManagerPage() {
         try {
             let imageUrl = "/fallback.webp";
             if (imageFile) {
-                const storageRef = ref(storage, `leadership/${Date.now()}_${imageFile.name}`);
-                await uploadBytesResumable(storageRef, imageFile);
-                imageUrl = await getDownloadURL(storageRef);
+                imageUrl = await uploadFile(imageFile, 'leadership');
             }
 
             // Calculate Order: Place at the end of the list
@@ -173,7 +181,7 @@ export default function LeadershipManagerPage() {
 
         } catch (error) { 
             console.error("Error adding:", error); 
-            alert("Failed to add profile."); 
+            showError("Failed to add profile."); 
         } finally { 
             setIsSubmitting(false); 
         }
@@ -205,6 +213,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                         </Link>
                         <h1 className="font-agency text-4xl text-brand-brown-dark leading-none mb-1">Leadership Directory</h1>
                     </div>
+ {canWrite && (
                     <button 
                         onClick={() => setShowForm(!showForm)} 
                         className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 ${showForm ? 'bg-gray-100 text-gray-600 hover:bg-gray-200' : 'bg-brand-gold text-white hover:bg-brand-brown-dark'}`}
@@ -212,10 +221,12 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                         {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                         {showForm ? "Cancel Adding" : "Add Leader"}
                     </button>
+                    )}
                 </div>
                 <p className="font-lato text-sm text-gray-500 mt-2 ml-14">Manage executive profiles and hierarchy.</p>
             </div>
 
+            {!canWrite && <ReadOnlyNotice>You have view-only access to the leadership directory. Only a Super Admin can add, edit, hide, reorder or remove leaders.</ReadOnlyNotice>}
             {/* --- ADD MEMBER FORM --- */}
             {showForm && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12 animate-in fade-in slide-in-from-top-4 duration-300">
@@ -316,6 +327,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                 {members.map((member, index) => (
                     <div key={member.id} onClick={() => setViewMember(member)} className={`group bg-white p-4 sm:p-5 rounded-2xl shadow-sm border hover:shadow-lg transition-all duration-300 flex items-start gap-4 relative cursor-pointer ${member.visibility === 'Hidden' ? 'border-gray-200 opacity-70' : 'border-gray-100 hover:border-brand-gold/30'}`}>
                         {/* Order Controls */}
+                        {canWrite && (
                         <div className="flex flex-col gap-1 pr-3 border-r border-gray-100 justify-center flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                             <button 
                                 onClick={(e) => moveMember(index, 'up', e)} 
@@ -333,6 +345,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                                 <ArrowDown className="w-4 h-4" />
                             </button>
                         </div>
+                        )}
 
                         {/* Image */}
                         <div className="relative w-16 h-16 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-gray-100 flex-shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
@@ -355,6 +368,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                         </div>
                         
                         {/* Quick Actions Overlay (Visible by default on mobile, Hover on Desktop) */}
+                        {canWrite && (
                         <div className="absolute top-3 right-3 flex gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity bg-white/95 backdrop-blur-sm p-1 rounded-lg shadow-sm border border-gray-100 lg:border-none">
                             <button onClick={(e) => toggleVisibility(member, e)} className={`p-1.5 rounded-md transition-colors ${member.visibility === 'Visible' ? 'text-gray-400 hover:text-blue-600 hover:bg-blue-50' : 'text-blue-600 bg-blue-50'}`} title="Toggle Visibility">
                                 {member.visibility === 'Visible' ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -364,6 +378,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                             </Link>
                             <button onClick={(e) => { e.stopPropagation(); handleDelete(member.id); }} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                         </div>
+                        )}
                     </div>
                 ))}
             </div>
@@ -390,10 +405,10 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                                 <div className="text-xs text-gray-500">
                                     Display Order: <span className="font-bold text-gray-800">{viewMember.order}</span>
                                 </div>
-                                <div className="flex gap-2">
+                                {canWrite && <div className="flex gap-2">
                                     <Link href={`/admin/settings/leadership/edit/${viewMember.id}`} className="px-4 py-2 bg-white border border-gray-200 hover:border-brand-gold text-gray-700 font-bold rounded-xl text-xs transition-colors shadow-sm">Edit</Link>
                                     <button onClick={() => { handleDelete(viewMember.id); setViewMember(null); }} className="px-4 py-2 bg-red-50 text-red-600 font-bold rounded-xl text-xs hover:bg-red-100 transition-colors">Delete</button>
-                                </div>
+                                </div>}
                             </div>
                         </div>
                     </div>
@@ -405,8 +420,8 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                 <div className="flex flex-col items-center justify-center py-24 bg-white border-2 border-dashed border-gray-200 rounded-3xl text-center">
                     <div className="w-16 h-16 bg-brand-sand/20 rounded-full flex items-center justify-center mb-4"><Briefcase className="w-8 h-8 text-brand-gold opacity-50" /></div>
                     <h3 className="text-xl font-bold text-gray-400 mb-2">No Leaders Added</h3>
-                    <p className="text-gray-400 text-sm max-w-xs mx-auto mb-6">Create profiles for the leadership team.</p>
-                    <button onClick={() => setShowForm(true)} className="px-6 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl text-sm hover:bg-gray-200 transition-colors">Add First Leader</button>
+                    <p className="text-gray-400 text-sm max-w-xs mx-auto mb-6">{canWrite ? 'Create profiles for the leadership team.' : 'A Super Admin can add leadership profiles.'}</p>
+                    {canWrite && <button onClick={() => setShowForm(true)} className="px-6 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl text-sm hover:bg-gray-200 transition-colors">Add First Leader</button>}
                 </div>
             )}
         </div>

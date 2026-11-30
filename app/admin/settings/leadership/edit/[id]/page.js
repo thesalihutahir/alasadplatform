@@ -5,9 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+import { updateDoc, deleteDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useModal } from '@/context/ModalContext';
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     ArrowLeft, Save, Trash2, Loader2, UploadCloud, 
     User, Briefcase, X, Camera, Eye, Check, ChevronDown, 
@@ -71,7 +73,7 @@ export default function EditLeadershipPage() {
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
-    const { showSuccess, showConfirm } = useModal();
+    const { showSuccess, showConfirm, showError } = useModal();
 
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -130,7 +132,7 @@ export default function EditLeadershipPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!formData.name || !formData.position || !formData.bio) { 
-            alert("Name, Position, and Bio are required."); 
+            showError("Name, Position, and Bio are required."); 
             return; 
         }
 
@@ -140,7 +142,7 @@ export default function EditLeadershipPage() {
 
             // Upload new image if selected
             if (imageFile) {
-                const storageRef = ref(storage, `leadership/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `leadership/${Date.now()}_${safeFileName(imageFile.name)}`);
                 await uploadBytesResumable(storageRef, imageFile);
                 imageUrl = await getDownloadURL(storageRef);
             }
@@ -161,7 +163,7 @@ export default function EditLeadershipPage() {
 
         } catch (error) {
             console.error("Error updating:", error);
-            alert("Failed to update profile.");
+            showError("Failed to update profile.");
         } finally {
             setIsSubmitting(false);
         }

@@ -5,13 +5,17 @@ import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, query, orderBy, getDocs, where } from 'firebase/firestore';
+import { doc, getDoc, collection, query, orderBy, where } from 'firebase/firestore';
+import { updateDoc } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields, toLocalInput } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -28,10 +32,11 @@ import {
 } from 'lucide-react';
 
 export default function EditAudioPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -92,6 +97,8 @@ export default function EditAudioPage() {
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
+                    if (data.trashed) { showError({ title: 'This item is in the Trash', message: 'Restore it from the Trash page before editing.' }); router.push('/admin/trash'); return; }
+                    setPub({ status: ['Draft', 'Scheduled'].includes(data.status) ? data.status : 'Published', publishAt: toLocalInput(data.publishAt) });
                     setFormData({
                         title: data.title || '',
                         speaker: data.speaker || '',
@@ -111,7 +118,7 @@ export default function EditAudioPage() {
                         setExistingFileName(data.fileName || "Existing Audio File");
                     }
                 } else {
-                    alert("Audio track not found");
+                    showError("Audio track not found");
                     router.push('/admin/audios');
                 }
             } catch (error) {
@@ -179,11 +186,11 @@ export default function EditAudioPage() {
         const file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith('audio/')) {
-                alert("Please upload a valid audio file.");
+                showError("Please upload a valid audio file.");
                 return;
             }
             if (file.size > 50 * 1024 * 1024) { 
-                alert("File size exceeds 50MB limit.");
+                showError("File size exceeds 50MB limit.");
                 return;
             }
             setAudioFile(file);
@@ -205,7 +212,7 @@ export default function EditAudioPage() {
             // 1. Upload New File (if selected)
             if (audioFile) {
 
-    const storageRef = ref(storage, `audios/${Date.now()}_${audioFile.name}`);
+    const storageRef = ref(storage, `audios/${Date.now()}_${safeFileName(audioFile.name)}`);
 
     const metadata = {
         contentType: audioFile.type,
@@ -246,7 +253,7 @@ export default function EditAudioPage() {
 
             // 3. Update Firestore
             const docRef = doc(db, "audios", id);
-            await updateDoc(docRef, updateData);
+            await updateDoc(docRef, { ...updateData, ...publishFields(pub) });
 
             showSuccess({
                 title: "Audio Updated!",
@@ -257,7 +264,7 @@ export default function EditAudioPage() {
 
         } catch (error) {
             console.error("Error updating audio:", error);
-            alert("Failed to update audio.");
+            showError("Failed to update audio.");
         } finally {
             setIsSubmitting(false);
             setUploadProgress(0);
@@ -398,6 +405,7 @@ export default function EditAudioPage() {
                 <div className="space-y-6">
                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Audio Details</h3>
+                        <PublishPanel bare value={pub} onChange={setPub} />
 
                         {/* Title & Duplicate Warning */}
                         <div>

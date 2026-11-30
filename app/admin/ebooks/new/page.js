@@ -6,13 +6,17 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, getDocs, serverTimestamp, query, orderBy, where } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -30,8 +34,9 @@ import {
 } from 'lucide-react';
 
 export default function UploadBookPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
@@ -159,11 +164,11 @@ export default function UploadBookPage() {
         if (file) {
             const validTypes = ['application/pdf', 'application/epub+zip'];
             if (!validTypes.includes(file.type) && !file.name.toLowerCase().endsWith('.epub')) {
-                alert("Please upload a PDF or EPUB file.");
+                showError("Please upload a PDF or EPUB file.");
                 return;
             }
             if (file.size > 50 * 1024 * 1024) { 
-                alert("File size exceeds 50MB limit.");
+                showError("File size exceeds 50MB limit.");
                 return;
             }
             setDocFile(file);
@@ -179,7 +184,7 @@ export default function UploadBookPage() {
         const file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith('image/')) {
-                alert("Please upload a valid image file.");
+                showError("Please upload a valid image file.");
                 return;
             }
             setCoverFile(file);
@@ -196,21 +201,21 @@ export default function UploadBookPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!docFile || !coverFile) {
-            alert("Please upload both a Document (PDF/EPUB) and a Cover Image.");
+            showError("Please upload both a Document (PDF/EPUB) and a Cover Image.");
             return;
         }
         if (!formData.title || duplicateWarning) return;
         if (!formData.publisher.trim()) {
-            alert("Please specify the publisher name.");
+            showError("Please specify the publisher name.");
             return;
         }
 
         setIsSubmitting(true);
 
         try {
-            const docRef = ref(storage, `ebooks/docs/${Date.now()}_${docFile.name}`);
+            const docRef = ref(storage, `ebooks/docs/${Date.now()}_${safeFileName(docFile.name)}`);
             const docUploadTask = uploadBytesResumable(docRef, docFile);
-            const coverRef = ref(storage, `ebooks/covers/${Date.now()}_${coverFile.name}`);
+            const coverRef = ref(storage, `ebooks/covers/${Date.now()}_${safeFileName(coverFile.name)}`);
             const coverUploadTask = uploadBytesResumable(coverRef, coverFile);
 
             docUploadTask.on('state_changed', (snapshot) => {
@@ -224,6 +229,7 @@ export default function UploadBookPage() {
             const coverUrl = await getDownloadURL(coverUploadTask.snapshot.ref);
 
             await addDoc(collection(db, "ebooks"), {
+                ...publishFields(pub),
                 ...formData,
                 title: formData.title.trim(),
                 publisher: formData.publisher.trim(),
@@ -246,7 +252,7 @@ export default function UploadBookPage() {
 
         } catch (error) {
             console.error("Error saving ebook:", error);
-            alert("Failed to save book.");
+            showError("Failed to save book.");
         } finally {
             setIsSubmitting(false);
         }
@@ -364,6 +370,7 @@ return (
                 <div className="lg:col-span-2 space-y-6">
                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Publication Details</h3>
+                        <PublishPanel bare value={pub} onChange={setPub} />
 
                         {/* Title */}
                         <div>

@@ -6,13 +6,17 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { doc, getDoc, collection, query, orderBy } from 'firebase/firestore';
+import { updateDoc } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import LogoReveal from '@/components/logo-reveal'; 
 
+import { safeFileName } from '@/lib/adminUpload';
+import PublishPanel, { publishFields, toLocalInput } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -25,10 +29,11 @@ import {
 } from 'lucide-react';
 
 export default function EditPhotoPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -40,6 +45,7 @@ export default function EditPhotoPage() {
     const [formData, setFormData] = useState({
         name: '', // Photo Title/Caption
         albumId: '',
+        alt: '',
         createdAt: null
     });
 
@@ -79,19 +85,24 @@ export default function EditPhotoPage() {
                 const docRef = doc(db, "gallery_photos", id);
                 const docSnap = await getDoc(docRef);
 
-                if (docSnap.exists()) {
+                if (docSnap.exists() && docSnap.data().trashed) {
+                    showError({ title: 'This photo is in the Trash', message: 'Restore it from the Trash page before editing.' });
+                    router.push('/admin/trash');
+                } else if (docSnap.exists()) {
                     const data = docSnap.data();
                     setFormData({
                         name: data.name || '',
                         albumId: data.albumId || 'uncategorized',
+                        alt: data.alt || '',
                         createdAt: data.createdAt
                     });
+                    setPub({ status: ['Draft', 'Scheduled'].includes(data.status) ? data.status : 'Published', publishAt: toLocalInput(data.publishAt) });
 
                     if (data.url) {
                         setExistingImageUrl(data.url);
                     }
                 } else {
-                    alert("Photo not found");
+                    showError({ title: 'Photo not found', message: 'This photo no longer exists.' });
                     router.push('/admin/gallery');
                 }
             } catch (error) {
@@ -119,11 +130,11 @@ export default function EditPhotoPage() {
         const file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith('image/')) {
-                alert("Please upload a valid image file.");
+                showError("Please upload a valid image file.");
                 return;
             }
             if (file.size > 5 * 1024 * 1024) { 
-                alert("File size exceeds 5MB limit.");
+                showError("File size exceeds 5MB limit.");
                 return;
             }
             setImageFile(file);
@@ -138,7 +149,7 @@ export default function EditPhotoPage() {
         e.preventDefault();
 
         if (!formData.name) {
-            alert("Please enter a caption for the photo.");
+            showError("Please enter a caption for the photo.");
             return;
         }
 
@@ -149,7 +160,7 @@ export default function EditPhotoPage() {
 
             // 1. Upload New File (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `gallery/${Date.now()}_edited_${imageFile.name}`);
+                const storageRef = ref(storage, `gallery/${Date.now()}_edited_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -172,10 +183,11 @@ export default function EditPhotoPage() {
 
             const updateData = {
                 name: formData.name,
+                alt: (formData.alt || '').trim(),
                 albumId: formData.albumId,
                 albumTitle: selectedAlbumData ? selectedAlbumData.title : "Stream",
                 url: downloadURL,
-                updatedAt: new Date().toISOString()
+                ...publishFields(pub)
             };
 
             // 3. Update Firestore
@@ -191,7 +203,7 @@ export default function EditPhotoPage() {
 
         } catch (error) {
             console.error("Error updating photo:", error);
-            alert("Failed to update photo.");
+            showError("Failed to update photo.");
         } finally {
             setIsSubmitting(false);
             setUploadProgress(0);
@@ -342,6 +354,14 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                             dir={getDir(formData.name)}
                         ></textarea>
                     </div>
+
+                    <div>
+                        <label htmlFor="photo-alt" className="block text-xs font-bold text-brand-brown mb-1">Image description <span className="font-normal text-gray-400">(for screen readers)</span></label>
+                        <input id="photo-alt" name="alt" maxLength={140} value={formData.alt || ''} onChange={handleChange} placeholder="Describe what the photo shows"
+                            className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
+                    </div>
+
+                    <PublishPanel bare value={pub} onChange={setPub} />
 
                     {/* Read-Only Info */}
                     <div className="pt-4 border-t border-gray-100">

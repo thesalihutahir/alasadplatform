@@ -6,12 +6,15 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, addDoc, getDocs, serverTimestamp, query, orderBy, where } from 'firebase/firestore'; 
+import { collection, query, orderBy, where } from 'firebase/firestore';
+import { addDoc, serverTimestamp } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads'; 
 // Context & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
     Save, 
@@ -28,8 +31,9 @@ import {
 } from 'lucide-react';
 
 export default function AddVideoPage() {
+    const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
-    const { showSuccess } = useModal(); 
+    const { showSuccess, showError } = useModal(); 
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoadingPlaylists, setIsLoadingPlaylists] = useState(true);
@@ -189,7 +193,7 @@ export default function AddVideoPage() {
                 views: 0
             };
 
-            await addDoc(collection(db, "videos"), videoData);
+            await addDoc(collection(db, "videos"), { ...videoData, ...publishFields(pub) });
 
             showSuccess({
                 title: "Video Published!",
@@ -200,7 +204,7 @@ export default function AddVideoPage() {
 
         } catch (error) {
             console.error("Error saving video:", error);
-            alert("Failed to save video.");
+            showError("Failed to save video.");
         } finally {
             setIsSubmitting(false);
         }
@@ -331,6 +335,7 @@ export default function AddVideoPage() {
                     {/* Meta Controls */}
                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Classification</h3>
+                        <PublishPanel bare value={pub} onChange={setPub} />
                         
                         <CustomSelect 
                             label="Category (Language)"

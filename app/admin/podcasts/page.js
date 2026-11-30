@@ -6,11 +6,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, writeBatch, where, getDocs } from 'firebase/firestore';
+import { collection, query, orderBy, doc, where } from 'firebase/firestore';
+import { deleteDoc, writeBatch } from '@/lib/adminWrites';
+import { onSnapshot, getDocs } from '@/lib/adminReads';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal'; 
 
+import StatusBadge from '@/components/admin/StatusBadge';
 import { 
     PlusCircle, Search, Edit, Trash2, Mic, LayoutGrid, 
     List, Loader2, Filter, X, ArrowUpDown, CalendarClock, Info,
@@ -69,7 +72,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, class
 
 export default function ManagePodcastsPage() {
     const router = useRouter();
-    const { showSuccess, showConfirm } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal(); 
 
     const [activeTab, setActiveTab] = useState('episodes'); 
     const [isLoading, setIsLoading] = useState(true);
@@ -160,7 +163,7 @@ export default function ManagePodcastsPage() {
     const handleDelete = (id, type) => {
         const message = type === 'show' 
             ? "Warning: Deleting this show will NOT delete the episodes inside it. They will become orphaned. Continue?"
-            : "Are you sure you want to delete this episode? This cannot be undone.";
+            : "Move this episode to the Trash? It leaves the public website immediately and can be restored for 30 days.";
 
         showConfirm({
             title: `Delete ${type === 'show' ? 'Show' : 'Episode'}?`,
@@ -176,7 +179,7 @@ export default function ManagePodcastsPage() {
                     showSuccess({ title: "Deleted!", message: "Item deleted successfully.", confirmText: "Okay" });
                 } catch (error) {
                     console.error("Error deleting:", error);
-                    alert("Failed to delete.");
+                    showError("Failed to delete.");
                 }
             }
         });
@@ -340,7 +343,7 @@ return (
                                                                     className={`font-bold text-brand-brown-dark text-sm cursor-pointer hover:text-brand-gold ${getDir(ep.title) === 'rtl' ? 'font-tajawal' : ''}`}
                                                                     onClick={() => handleQuickView(ep)}
                                                                 >
-                                                                    {ep.title}
+                                                                    {ep.title} {ep.status && ep.status !== 'Published' && <span className="ml-2 align-middle"><StatusBadge status={ep.status} publishAt={ep.publishAt} /></span>}
                                                                 </h3>
                                                                 <p className="text-[10px] text-gray-400 font-bold">EP {ep.episodeNumber || '-'}</p>
                                                             </div>

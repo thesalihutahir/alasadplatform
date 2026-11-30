@@ -3,9 +3,13 @@
 import React, { useState, useEffect } from 'react';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, where, doc } from 'firebase/firestore';
+import { deleteDoc, updateDoc } from '@/lib/adminWrites';
+import { onSnapshot } from '@/lib/adminReads';
 // Context
 import { useModal } from '@/context/ModalContext';
+import { useAuth } from '@/context/AuthContext';
+import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
 import LogoReveal from '@/components/logo-reveal';
 
 import { 
@@ -30,7 +34,10 @@ import {
 } from 'lucide-react';
 
 export default function ManageVolunteersPage() {
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
+
+    const { can } = useAuth();
+    const canWrite = can('inbox.write'); // Admins get a view-only list of approved volunteers
 
     // --- STATE ---
     const [volunteers, setVolunteers] = useState([]);
@@ -46,13 +53,17 @@ export default function ManageVolunteersPage() {
     // 1. Fetch Volunteers
     useEffect(() => {
         setIsLoading(true);
-        const q = query(collection(db, "volunteers"), orderBy("submittedAt", "desc"));
+        const q = canWrite
+            ? query(collection(db, "volunteers"), orderBy("submittedAt", "desc"))
+            : query(collection(db, "volunteers"), where("status", "==", "Approved"));
         const unsubscribe = onSnapshot(q, (snapshot) => {
-            setVolunteers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+            const rows = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            if (!canWrite) rows.sort((a, b) => (b.submittedAt?.toMillis?.() || 0) - (a.submittedAt?.toMillis?.() || 0));
+            setVolunteers(rows);
             setIsLoading(false);
-        });
+        }, () => setIsLoading(false));
         return () => unsubscribe();
-    }, []);
+    }, [canWrite]);
 
     // --- HELPER: Generate Email URL ---
     const generateEmailUrl = (volunteer, status) => {
@@ -106,7 +117,7 @@ export default function ManageVolunteersPage() {
 
         } catch (error) {
             console.error("Action failed:", error);
-            alert("An error occurred.");
+            showError("An error occurred.");
         } finally {
             setIsProcessing(false);
         }
@@ -129,6 +140,7 @@ export default function ManageVolunteersPage() {
     return (
         <div className="space-y-6 max-w-7xl mx-auto pb-12 relative">
 
+            {!canWrite && <ReadOnlyNotice>You have view-only access. Only approved volunteers are shown, and only a Super Admin can approve, reject or remove applications.</ReadOnlyNotice>}
             {/* HEADER */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -213,7 +225,7 @@ export default function ManageVolunteersPage() {
                                                     <button onClick={() => setViewVolunteer(vol)} className="p-2 text-gray-400 hover:text-brand-brown-dark hover:bg-gray-100 rounded-lg transition-colors" title="View Details">
                                                         <Eye className="w-4 h-4" />
                                                     </button>
-                                                    {vol.status !== 'Approved' && vol.status !== 'Rejected' && (
+                                                    {canWrite && vol.status !== 'Approved' && vol.status !== 'Rejected' && (
                                                         <>
                                                             <button onClick={() => confirmAction('update', vol, 'Approved')} className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="Approve">
                                                                 <CheckCircle className="w-4 h-4" />
@@ -223,14 +235,16 @@ export default function ManageVolunteersPage() {
                                                             </button>
                                                         </>
                                                     )}
-                                                    {vol.status !== 'Pending' && (
+                                                    {canWrite && vol.status !== 'Pending' && (
                                                         <button onClick={() => confirmAction('resend', vol)} className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="Resend Email">
                                                             <RefreshCcw className="w-4 h-4" />
                                                         </button>
                                                     )}
+                                                    {canWrite && (
                                                     <button onClick={() => confirmAction('delete', vol)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
                                                         <Trash2 className="w-4 h-4" />
                                                     </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -279,6 +293,7 @@ export default function ManageVolunteersPage() {
                         </div>
 
                         {/* Footer Fixed */}
+                        {canWrite && (
                         <div className="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-2 flex-wrap flex-shrink-0">
                             <button onClick={() => confirmAction('delete', viewVolunteer)} className="px-3 py-2 text-red-600 font-bold text-xs hover:bg-red-50 rounded-lg transition-colors">Delete</button>
 
@@ -291,6 +306,7 @@ export default function ManageVolunteersPage() {
 
                             {viewVolunteer.status !== 'Pending' && <button onClick={() => confirmAction('resend', viewVolunteer)} className="px-3 py-2 bg-purple-600 text-white font-bold text-xs rounded-lg hover:bg-purple-700 transition-colors shadow-sm">Resend Email</button>}
                         </div>
+                        )}
                     </div>
                 </div>
             )}

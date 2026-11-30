@@ -6,12 +6,15 @@ import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Firebase
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where } from 'firebase/firestore';
+import { updateDoc, writeBatch } from '@/lib/adminWrites';
+import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 
+import { safeFileName } from '@/lib/adminUpload';
 import { 
     ArrowLeft, 
     Save, 
@@ -25,7 +28,7 @@ export default function EditSeriesPage() {
     const router = useRouter();
     const params = useParams();
     const id = params?.id;
-    const { showSuccess } = useModal(); 
+    const { showSuccess, showError } = useModal(); 
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -78,7 +81,7 @@ export default function EditSeriesPage() {
                     setOriginalTitle(data.title);
                     if (data.cover) setImagePreview(data.cover);
                 } else {
-                    alert("Series not found");
+                    showError("Series not found");
                     router.push('/admin/audios');
                 }
             } catch (error) {
@@ -104,7 +107,7 @@ export default function EditSeriesPage() {
         const file = e.target.files[0];
         if (file) {
             if (file.size > 5 * 1024 * 1024) { 
-                alert("Image size must be less than 5MB");
+                showError("Image size must be less than 5MB");
                 return;
             }
             setImageFile(file);
@@ -122,7 +125,7 @@ export default function EditSeriesPage() {
         e.preventDefault();
 
         if (!formData.title) {
-            alert("Please enter a Series Title.");
+            showError("Please enter a Series Title.");
             return;
         }
 
@@ -133,7 +136,7 @@ export default function EditSeriesPage() {
 
             // 1. Upload NEW Cover (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `series_covers/${Date.now()}_${imageFile.name}`);
+                const storageRef = ref(storage, `series_covers/${Date.now()}_${safeFileName(imageFile.name)}`);
                 const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
                 await new Promise((resolve, reject) => {
@@ -187,7 +190,7 @@ export default function EditSeriesPage() {
 
         } catch (error) {
             console.error("Error updating series:", error);
-            alert("Failed to update series.");
+            showError("Failed to update series.");
         } finally {
             setIsSubmitting(false);
         }

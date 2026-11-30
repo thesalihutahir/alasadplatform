@@ -2,6 +2,7 @@ import "./globals.css";
 // Context Imports
 import { AuthContextProvider } from "@/context/AuthContext"; 
 import { ModalProvider } from "@/context/ModalContext"; 
+import SiteExtras from "@/components/SiteExtras";
 
 export const metadata = {
   title: "Al-Asad Education Foundation",
@@ -20,7 +21,7 @@ export default function RootLayout({ children }) {
                 var isActive = /eruda=true/.test(window.location) || localStorage.getItem('active-eruda') === 'true';
                 if (isActive) {
                   var script = document.createElement('script');
-                  script.src = "//cdn.jsdelivr.net/npm/eruda";
+                  script.src = "//cdn.jsdelivr.net/npm/eruda@3.4.3";
                   script.onload = function() { eruda.init(); };
                   document.head.appendChild(script);
                 }
@@ -34,6 +35,7 @@ export default function RootLayout({ children }) {
         <AuthContextProvider>
           <ModalProvider> 
             {children}
+            <SiteExtras />
           </ModalProvider>
         </AuthContextProvider>
       </body>

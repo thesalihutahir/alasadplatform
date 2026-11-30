@@ -6,7 +6,9 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { deleteDoc } from '@/lib/adminWrites';
+import { onSnapshot } from '@/lib/adminReads';
 // Context
 import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal'; 
@@ -68,7 +70,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, class
 };
 
 export default function ManageProgramsPage() {
-    const { showSuccess, showConfirm } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal(); 
 
     // --- STATE ---
     const [programs, setPrograms] = useState([]);
@@ -125,7 +127,7 @@ export default function ManageProgramsPage() {
             if (viewProgram) setViewProgram(null); 
         } catch (error) {
             console.error("Error deleting program:", error);
-            alert("Failed to delete program.");
+            showError("Failed to delete program.");
         } finally {
             setIsDeleting(false);
         }
@@ -364,7 +366,7 @@ return (
                             </div>
                             <h3 className="font-agency text-2xl text-brand-brown-dark mb-2">Delete Program?</h3>
                             <p className="text-gray-500 font-lato text-sm mb-6">
-                                This action cannot be undone. It will be removed from the public website immediately.
+                                It will be removed from the public website immediately and moved to the Trash, where it can be restored for 30 days.
                             </p>
                             <div className="flex gap-3 w-full">
                                 <button onClick={() => setDeleteConfig(null)} className="flex-1 py-2.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>

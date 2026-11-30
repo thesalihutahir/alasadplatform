@@ -8,7 +8,8 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, getDocs, limit } from 'firebase/firestore';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { getDocs } from '@/lib/publicReads';
 import { Play, ListVideo, Clock, Filter, Loader2, ArrowUpDown, Search, X, ChevronRight, Calendar, ArrowRight, Film, ChevronDown, ChevronUp } from 'lucide-react';
 
 export default function VideosPage() {

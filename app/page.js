@@ -8,7 +8,8 @@ import Footer from '@/components/Footer';
 import LogoReveal from '@/components/logo-reveal';
 // Firebase Imports
 import { db } from '@/lib/firebase';
-import { collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit, doc } from 'firebase/firestore';
+import { getDocs, getDoc } from '@/lib/publicReads';
 
 import { 
     Play, ArrowRight, Calendar, Clock, Download, ChevronRight,
@@ -29,6 +30,8 @@ export default function HomePage() {
     const [featuredProgram, setFeaturedProgram] = useState(null);
     const [upcomingEvents, setUpcomingEvents] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [home, setHome] = useState(null); // Homepage settings managed in Admin → Homepage
+    const show = (key) => home?.sections?.[key] !== false;
 
     // --- 1. Smart Splash Logic ---
     useEffect(() => {
@@ -80,14 +83,21 @@ export default function HomePage() {
     useEffect(() => {
         const fetchData = async () => {
             try {
+                // Homepage settings from the admin panel (hero, announcement, sections, featured items)
+                let cfg = null;
+                try {
+                    const homeSnap = await getDoc(doc(db, 'general_settings', 'homepage'));
+                    if (homeSnap.exists()) { cfg = homeSnap.data(); setHome(cfg); }
+                } catch { /* fall back to the built-in homepage */ }
+
                 // A) Updates (Articles & News)
                 const articlesQuery = query(collection(db, 'articles'), where('status', '==', 'Published'), orderBy('createdAt', 'desc'), limit(3));
                 const newsQuery = query(collection(db, 'news'), where('status', '==', 'Published'), orderBy('createdAt', 'desc'), limit(3));
                 
                 // B) Media 
-                const videosQuery = query(collection(db, 'videos'), orderBy('createdAt', 'desc'), limit(1));
-                const podcastsQuery = query(collection(db, 'podcasts'), orderBy('createdAt', 'desc'), limit(1));
-                const audiosQuery = query(collection(db, 'audios'), orderBy('createdAt', 'desc'), limit(3));
+                const videosQuery = query(collection(db, 'videos'), orderBy('createdAt', 'desc'), limit(6));
+                const podcastsQuery = query(collection(db, 'podcasts'), orderBy('createdAt', 'desc'), limit(6));
+                const audiosQuery = query(collection(db, 'audios'), orderBy('createdAt', 'desc'), limit(9));
 
                 // C) Programs (Active)
                 const programQuery = query(collection(db, 'programs'), where('status', '==', 'Active'), orderBy('createdAt', 'desc'), limit(1));
@@ -130,12 +140,32 @@ export default function HomePage() {
                 const combinedUpdates = [...articlesData, ...newsData]
                     .sort((a, b) => (b.date?.seconds || 0) - (a.date?.seconds || 0))
                     .slice(0, 3);
-                setLatestUpdates(combinedUpdates);
+                let updates = combinedUpdates;
+                if (cfg?.featured?.articleId) {
+                    try {
+                        let fs = await getDoc(doc(db, 'articles', cfg.featured.articleId));
+                        let type = 'article';
+                        if (!fs.exists()) { fs = await getDoc(doc(db, 'news', cfg.featured.articleId)); type = 'news'; }
+                        if (fs.exists() && fs.data().status === 'Published') {
+                            const d = fs.data();
+                            const featured = { id: fs.id, type, displayCategory: type === 'news' ? 'News' : 'Article', image: d.featuredImage, date: d.createdAt, ...d, ...(type === 'news' ? { title: d.headline, excerpt: d.shortDescription } : {}) };
+                            updates = [featured, ...combinedUpdates.filter(u => u.id !== featured.id)].slice(0, 3);
+                        }
+                    } catch { /* optional */ }
+                }
+                setLatestUpdates(updates);
 
                 // --- PROCESS MEDIA ---
                 if (!videosSnap.empty) setLatestVideo({ id: videosSnap.docs[0].id, ...videosSnap.docs[0].data() });
                 if (!podcastsSnap.empty) setLatestPodcast({ id: podcastsSnap.docs[0].id, ...podcastsSnap.docs[0].data() });
-                setLatestAudios(audiosSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                let audioList = audiosSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if (cfg?.featured?.audioId) {
+                    try {
+                        const fa = await getDoc(doc(db, 'audios', cfg.featured.audioId));
+                        if (fa.exists()) audioList = [{ id: fa.id, ...fa.data() }, ...audioList.filter(a => a.id !== fa.id)];
+                    } catch { /* optional */ }
+                }
+                setLatestAudios(audioList.slice(0, 3));
 
                 // --- PROCESS PROGRAM ---
                 if (!programSnap.empty) setFeaturedProgram({ id: programSnap.docs[0].id, ...programSnap.docs[0].data() });
@@ -204,17 +234,24 @@ export default function HomePage() {
             )}
             <Header />
             <main className="flex-grow">
-                {/* 1. HERO SECTION (Static) */}
+                {home?.ticker?.enabled && home.ticker.text && (
+                    <div role="region" aria-label="Announcement" className="bg-brand-brown-dark text-white text-center text-sm py-2.5 px-4">
+                        {home.ticker.link
+                            ? <Link href={home.ticker.link} className="font-bold hover:text-brand-gold transition-colors">{home.ticker.text} <span aria-hidden="true">→</span></Link>
+                            : <span className="font-bold">{home.ticker.text}</span>}
+                    </div>
+                )}
+                {/* 1. HERO SECTION */}
                 <section className="w-full relative bg-white h-[60vh] md:h-[80vh] min-h-[500px]">
                     <div className="relative w-full h-full">
-                        <Image src="/images/heroes/home-main-hero.webp" alt="Al-Asad Education Foundation" fill className="object-cover object-top" priority />
+                        <Image src={home?.hero?.image || "/images/heroes/home-main-hero.webp"} alt={home?.hero?.imageAlt || "Al-Asad Education Foundation"} fill className="object-cover object-top" priority />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent md:bg-gradient-to-r md:from-black/90 md:via-black/50 md:to-transparent"></div>
                         <div className="absolute inset-0 flex items-end md:items-center justify-center md:justify-start px-6 md:px-16 lg:px-24 pb-12 md:pb-0 z-10">
                             <div className="text-center md:text-left max-w-3xl">
-                                <p className="font-lato text-white md:text-brand-gold text-sm md:text-xl font-bold uppercase tracking-widest mb-2 drop-shadow-md">Welcome to <br /> Al-Asad Education Foundation</p>
-                                <h1 className="font-agency text-4xl md:text-7xl lg:text-8xl text-brand-gold md:text-white leading-none drop-shadow-md mb-6">Where Education <br /><span className="text-brand-gold md:text-brand-gold">Creates Impact</span></h1>
+                                <p className="font-lato text-white md:text-brand-gold text-sm md:text-xl font-bold uppercase tracking-widest mb-2 drop-shadow-md">{home?.hero?.subtext ? home.hero.subtext : <>Welcome to <br /> Al-Asad Education Foundation</>}</p>
+                                <h1 className="font-agency text-4xl md:text-7xl lg:text-8xl text-brand-gold md:text-white leading-none drop-shadow-md mb-6">{home?.hero?.headline ? home.hero.headline : <>Where Education <br /><span className="text-brand-gold md:text-brand-gold">Creates Impact</span></>}</h1>
                                 <div className="hidden md:flex gap-4 mt-6">
-                                    <Link href="/get-involved/donate" className="px-8 py-3 bg-brand-gold text-white font-agency text-xl rounded-full shadow-lg hover:bg-white hover:text-brand-brown-dark transition-all">Donate Now</Link>
+                                    <Link href={home?.hero?.primaryButtonLink || "/get-involved/donate"} className="px-8 py-3 bg-brand-gold text-white font-agency text-xl rounded-full shadow-lg hover:bg-white hover:text-brand-brown-dark transition-all">{home?.hero?.primaryButtonText || "Donate Now"}</Link>
                                     <Link href="/about" className="px-8 py-3 bg-white/10 backdrop-blur-md border border-white text-white font-agency text-xl rounded-full hover:bg-white hover:text-brand-brown-dark transition-all">Learn More</Link>
                                 </div>
                             </div>
@@ -239,6 +276,7 @@ export default function HomePage() {
                 </section>
 
                 {/* 4. LATEST UPDATES */}
+                {show('showUpdates') && (
                 <section className="py-12 md:py-20 px-6 bg-brand-sand/30">
                     <div className="max-w-7xl mx-auto">
                         <div className="mb-8 border-b border-brand-brown-dark/5 pb-4">
@@ -307,6 +345,8 @@ export default function HomePage() {
                         </Link>
                     </div>
                 </section>
+                )}
+
                 {/* 5. LATEST PROGRAM (Heading Update Only) */}
                 <section className="py-12 px-6 bg-white border-b border-gray-50">
                     <div className="max-w-7xl mx-auto">
@@ -348,6 +388,7 @@ export default function HomePage() {
                 </section>
 
                 {/* 6. MEDIA PREVIEWS */}
+                {(show('showLectures') || show('showAudios')) && (
                 <section className="py-12 md:py-20 px-6 bg-white">
                     <div className="max-w-7xl mx-auto">
                         <div className="mb-8 border-b border-brand-brown-dark/5 pb-4">
@@ -357,7 +398,7 @@ export default function HomePage() {
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             
                             {/* LEFT: Video & Podcast Cards */}
-                            <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {show('showLectures') && <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {/* 1. Video Card */}
                                 <div className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden flex flex-col h-full group">
                                     {latestVideo ? (
@@ -429,10 +470,10 @@ export default function HomePage() {
                                         <div className="h-full flex items-center justify-center bg-gray-50 text-gray-400 p-8">No podcasts yet</div>
                                     )}
                                 </div>
-                            </div>
+                            </div>}
 
                             {/* RIGHT: Audio List */}
-                            <div className="lg:col-span-1 flex flex-col h-full">
+                            {show('showAudios') && <div className={`${show('showLectures') ? 'lg:col-span-1' : 'lg:col-span-3'} flex flex-col h-full`}>
                                 <div className="bg-brand-sand/30 rounded-2xl p-6 border border-brand-gold/10 h-full flex flex-col">
                                     <h3 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                                         <div className="w-2 h-2 bg-brand-gold rounded-full"></div> Latest Audios
@@ -493,7 +534,7 @@ export default function HomePage() {
                                         Open Audio Library
                                     </Link>
                                 </div>
-                            </div>
+                            </div>}
                         </div>
 
                         {/* Full Width Media View All */}
@@ -502,8 +543,10 @@ export default function HomePage() {
                         </Link>
                     </div>
                 </section>
+                )}
 
                 {/* 7. UPCOMING EVENTS (REDESIGNED) */}
+                {show('showEvents') && (
                 <section className="py-20 px-6 bg-brand-sand/30 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-96 h-96 bg-brand-gold/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
                     <div className="absolute bottom-0 left-0 w-64 h-64 bg-brand-brown-dark/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none"></div>
@@ -577,6 +620,8 @@ export default function HomePage() {
                         </div>
                     </div>
                 </section>
+                )}
+
                 {/* 8. VISION AND MISSION (Glassmorphic + Fluid Icons Fixed Row) */}
                 <section className="relative py-20 px-6 bg-brand-gold overflow-hidden">
                     <div className="absolute inset-0 mix-blend-overlay">

@@ -54,8 +54,25 @@ export function ModalProvider({ children }) {
         });
     };
 
+    // 3. Error / notice dialog (replaces the browser's alert())
+    const showError = (input) => {
+        const cfg = typeof input === 'string' ? { message: input } : (input || {});
+        setModalConfig({
+            isOpen: true,
+            type: 'error',
+            title: cfg.title || 'Something went wrong',
+            message: cfg.message || 'Please try again.',
+            confirmText: cfg.confirmText || 'OK',
+            cancelText: null,
+            onConfirm: () => {
+                if (cfg.onConfirm) cfg.onConfirm();
+                closeModal();
+            }
+        });
+    };
+
     return (
-        <ModalContext.Provider value={{ showSuccess, showConfirm }}>
+        <ModalContext.Provider value={{ showSuccess, showConfirm, showError }}>
             {children}
             <SuccessModal 
                 isOpen={modalConfig.isOpen}
