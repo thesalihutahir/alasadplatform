@@ -32,7 +32,7 @@ export default function SuccessModal({
 
     return (
         // 1. BACKDROP: Slightly darker, stronger blur for focus
-        <div role={isError || isDanger ? 'alertdialog' : 'dialog'} aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message" className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-brown-dark/40 backdrop-blur-md p-4 animate-in fade-in duration-300">
+        <div role={isError || isDanger ? 'alertdialog' : 'dialog'} aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message" className="fixed inset-0 z-[500] flex items-center justify-center bg-brand-brown-dark/40 backdrop-blur-md p-4 animate-in fade-in duration-300">
             
             {/* 2. MODAL BOX: Compact, Rounded, clean white */}
             <div className="bg-white w-[90%] max-w-[340px] rounded-3xl shadow-2xl shadow-brand-brown-dark/20 transform animate-in zoom-in-95 slide-in-from-bottom-2 duration-300 overflow-hidden">

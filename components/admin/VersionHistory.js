@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { History, X, RotateCcw, Loader2, Clock } from 'lucide-react';
 import { getRevisions, writeOps } from '@/lib/adminApi';
 import { useModal } from '@/context/ModalContext';
+import Overlay from '@/components/admin/Overlay';
 
 const when = (ms) => (ms ? new Date(ms).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }) : '');
 const ACTION = { update: 'Edited', trash: 'Moved to Trash', restore: 'Restored a version' };
@@ -47,8 +48,8 @@ export default function VersionHistory({ path }) {
                 <History className="h-4 w-4" aria-hidden="true" /> Version history
             </button>
             {open && (
-                <div className="fixed inset-0 z-[90] flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label="Version history" onClick={() => setOpen(false)}>
-                    <div className="h-full w-full max-w-sm overflow-y-auto bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <Overlay layer="drawer" label="Version history" onClose={() => setOpen(false)}>
+                    <div className="h-full w-full max-w-sm overflow-y-auto overscroll-contain bg-white p-5 shadow-2xl sm:p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="font-agency text-2xl text-[#432e16]">Version history</h2>
                             <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"><X className="h-5 w-5" /></button>
@@ -71,7 +72,7 @@ export default function VersionHistory({ path }) {
                             ))}
                         </ul>
                     </div>
-                </div>
+                </Overlay>
             )}
         </>
     );

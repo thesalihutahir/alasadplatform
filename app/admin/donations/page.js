@@ -8,9 +8,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useModal } from '@/context/ModalContext'; 
 import CustomSelect from '@/components/CustomSelect';
 import { generateTransactionReport, generateReceipt } from '@/lib/pdfGenerator';
+import ExportMenu from '@/components/admin/ExportMenu';
+import { downloadCsv } from '@/lib/exportDocs';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { updateDoc, deleteDoc, serverTimestamp } from '@/lib/adminWrites';
 import { onSnapshot } from '@/lib/adminReads';
+import CustomDatePicker from '@/components/CustomDatePicker';
 import { 
     Search, Plus, TrendingUp, Users, Clock, 
     CreditCard, Landmark, CheckCircle, X, 
@@ -145,6 +148,16 @@ export default function AdminDonationsPage() {
     const copyToClipboard = (text) => { navigator.clipboard.writeText(text); showError("Copied!"); };
 
     // FIXED: Added missing handler
+    const donationsCsv = (list, title) => downloadCsv({
+        title,
+        headers: ['Date', 'Reference', 'Donor', 'Email', 'Fund', 'Method', 'Status', 'Amount (NGN)'],
+        rows: list.map((t) => [
+            t.createdAt?.seconds ? new Date(t.createdAt.seconds * 1000).toLocaleDateString('en-NG') : '',
+            t.reference || '', t.donorName || 'Anonymous', t.donorEmail || '', t.fundTitle || 'General', t.method || '', t.status || '', Number(t.amount) || 0,
+        ]),
+    });
+    const exportDonations = (list, period, title) => (format) => (format === 'pdf' ? generateTransactionReport(list, period, title) : donationsCsv(list, title));
+
     const handleDownloadReport = () => {
         generateTransactionReport(filteredDonations, `${startDate || 'Start'} - ${endDate || 'End'}`, "Custom Transaction Report");
     };
@@ -397,14 +410,12 @@ export default function AdminDonationsPage() {
                             <div className="flex flex-col sm:flex-row items-center gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
                                 <span className="text-xs font-bold text-gray-500 uppercase flex-shrink-0">Filter Date Range:</span>
                                 <div className="flex flex-1 gap-2 w-full">
-                                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-gold/20" />
+                                    <CustomDatePicker className="w-full" value={startDate} onChange={setStartDate} />
                                     <span className="text-gray-400 self-center">-</span>
-                                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-gold/20" />
+                                    <CustomDatePicker className="w-full" value={endDate} onChange={setEndDate} />
                                 </div>
                                 {/* FIXED: Calling handleDownloadReport now works */}
-                                <button onClick={handleDownloadReport} className="w-full sm:w-auto px-6 py-2 bg-brand-brown-dark text-white rounded-lg text-sm font-bold shadow-md hover:bg-brand-gold transition-colors flex items-center justify-center gap-2">
-                                    <Download className="w-4 h-4" /> Download PDF Report
-                                </button>
+                                <ExportMenu variant="dark" label="Download report" className="w-full sm:w-auto" onExport={exportDonations(filteredDonations, `${startDate || 'Start'} - ${endDate || 'End'}`, "Custom Transaction Report")} />
                             </div>
                         </div>
 
@@ -453,7 +464,7 @@ export default function AdminDonationsPage() {
                     <div className="p-6">
                         <div className="bg-brand-brown-dark text-white p-8 rounded-2xl mb-8 flex flex-col md:flex-row items-center justify-between gap-6 bg-[url('/pattern.png')] bg-cover bg-blend-overlay">
                             <div><h2 className="text-2xl font-agency mb-2">Financial Statements</h2><p className="text-white/70 text-sm max-w-md">Comprehensive breakdown of all inflows grouped by period.</p></div>
-                            <button onClick={() => generateTransactionReport(donations, "All Time", "Full Account Statement")} className="bg-brand-gold text-brand-brown-dark px-6 py-3 rounded-xl font-bold text-sm shadow-lg flex items-center gap-2 hover:bg-white transition-colors"><Download className="w-4 h-4" /> Export All as PDF</button>
+                            <ExportMenu variant="dark" label="Download statement" onExport={exportDonations(donations, "All Time", "Full Account Statement")} />
                         </div>
                         <div className="space-y-4">
                             {getMonthlyStatements().map((stat, idx) => (

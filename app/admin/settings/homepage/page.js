@@ -10,6 +10,7 @@ import { getDocs } from '@/lib/adminReads';
 import { uploadFile, checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
 import { liveOnly } from '@/lib/visibility';
 import { useModal } from '@/context/ModalContext';
+import CustomSelect from '@/components/CustomSelect';
 import { 
     ArrowLeft, Save, Loader2, UploadCloud, LayoutTemplate, 
     Type, Megaphone, MonitorPlay, FileText, Calendar, 
@@ -178,13 +179,14 @@ export default function HomepageEditorPage() {
 
                 {/* 1. ANNOUNCEMENT TICKER */}
                 <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                         <h2 className="font-agency text-xl text-brand-brown-dark flex items-center gap-2">
                             <Megaphone className="w-5 h-5 text-brand-gold" /> Announcement Bar
                         </h2>
                         <button 
+                            type="button" aria-pressed={config.ticker.enabled}
                             onClick={() => updateConfig('ticker', 'enabled', !config.ticker.enabled)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all ${config.ticker.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                            className={`flex flex-shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${config.ticker.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
                         >
                             {config.ticker.enabled ? <ToggleRight className="w-5 h-5" /> : <ToggleLeft className="w-5 h-5" />}
                             {config.ticker.enabled ? 'Enabled' : 'Disabled'}
@@ -335,16 +337,7 @@ export default function HomepageEditorPage() {
                                 <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
                                     <FileText className="w-3 h-3" /> Featured Article
                                 </label>
-                                <select 
-                                    value={config.featured.articleId} 
-                                    onChange={(e) => updateConfig('featured', 'articleId', e.target.value)}
-                                    className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm font-bold text-gray-700 focus:bg-white focus:border-brand-gold outline-none"
-                                >
-                                    <option value="">-- Select Article to Feature --</option>
-                                    {articles.map(a => (
-                                        <option key={a.id} value={a.id}>{a.title}</option>
-                                    ))}
-                                </select>
+                                <CustomSelect value={config.featured.articleId} onChange={(v) => updateConfig('featured', 'articleId', v)} placeholder="-- Select Article to Feature --" options={[{ value: '', label: 'None (show the latest)' }, ...articles.map(a => ({ value: a.id, label: a.title }))]} />
                             </div>
 
                             {/* Featured Audio */}
@@ -352,16 +345,7 @@ export default function HomepageEditorPage() {
                                 <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
                                     <MonitorPlay className="w-3 h-3" /> Featured Audio Lecture
                                 </label>
-                                <select 
-                                    value={config.featured.audioId} 
-                                    onChange={(e) => updateConfig('featured', 'audioId', e.target.value)}
-                                    className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm font-bold text-gray-700 focus:bg-white focus:border-brand-gold outline-none"
-                                >
-                                    <option value="">-- Select Audio to Feature --</option>
-                                    {audios.map(a => (
-                                        <option key={a.id} value={a.id}>{a.title}</option>
-                                    ))}
-                                </select>
+                                <CustomSelect value={config.featured.audioId} onChange={(v) => updateConfig('featured', 'audioId', v)} placeholder="-- Select Audio to Feature --" options={[{ value: '', label: 'None (show the latest)' }, ...audios.map(a => ({ value: a.id, label: a.title }))]} />
                             </div>
                         </div>
                         <p className="text-[10px] text-gray-400 mt-4 italic">

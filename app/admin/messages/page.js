@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useModal } from '@/context/ModalContext';
 import PageHeader from '@/components/admin/PageHeader';
 import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
+import Overlay from '@/components/admin/Overlay';
 import { Mail, Search, X, Trash2, Reply, Archive, MailOpen, Inbox } from 'lucide-react';
 
 const STATUSES = ['New', 'Read', 'Replied', 'Archived'];
@@ -97,8 +98,8 @@ export default function MessagesPage() {
             </div>
 
             {open && (
-                <div className="fixed inset-0 z-[90] flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label="Message" onClick={() => setOpen(null)}>
-                    <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <Overlay layer="drawer" label="Message" onClose={() => setOpen(null)}>
+                    <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
                         <div className="flex items-start justify-between border-b border-gray-100 p-6">
                             <div className="min-w-0"><h2 className="truncate font-agency text-2xl text-[#432e16]">{open.subject || '(no subject)'}</h2><p className="text-xs text-gray-500">{when(open.createdAt)}</p></div>
                             <button onClick={() => setOpen(null)} aria-label="Close" className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"><X className="h-5 w-5" /></button>
@@ -124,7 +125,7 @@ export default function MessagesPage() {
                             )}
                         </div>
                     </div>
-                </div>
+                </Overlay>
             )}
         </div>
     );

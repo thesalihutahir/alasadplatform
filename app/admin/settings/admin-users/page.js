@@ -9,6 +9,7 @@ import { useModal } from '@/context/ModalContext';
 import { usersAction, adminPost } from '@/lib/adminApi';
 import { LIMITS, ROLE, STATUS, SEAT_STATUSES, PRIMARY_ADMIN_UID } from '@/lib/roles';
 import PageHeader from '@/components/admin/PageHeader';
+import Overlay from '@/components/admin/Overlay';
 import {
     UserPlus, ShieldCheck, Shield, Lock, Mail, RefreshCw, Ban, RotateCcw, UserX, Loader2, X, Copy, Check, Database,
 } from 'lucide-react';
@@ -228,8 +229,8 @@ export default function AdminUsersPage() {
 
             {/* Invite dialog */}
             {showInvite && (
-                <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-                    <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+                <Overlay label="Invite administrator" onClose={() => (busy === 'invite' ? null : setShowInvite(false))}>
+                    <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 id="invite-title" className="font-agency text-2xl text-[#432e16]">Invite administrator</h2>
                             <button onClick={() => setShowInvite(false)} aria-label="Close" className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"><X className="h-5 w-5" /></button>
@@ -273,7 +274,7 @@ export default function AdminUsersPage() {
                             </form>
                         )}
                     </div>
-                </div>
+                </Overlay>
             )}
         </div>
     );

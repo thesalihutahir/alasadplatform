@@ -118,12 +118,12 @@ export default function DashboardPage() {
             <section aria-label="Content overview">
                 <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">Content overview</h2>
                 {statsError && <p role="alert" className="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">Statistics could not be loaded: {statsError}</p>}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
                     {TYPES.map((t) => {
                         const s = stats?.[t.key];
                         const live = s ? s.total - (s.trashed || 0) : null;
                         return (
-                            <Link key={t.key} href={t.href} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:border-[#d17600]/40 hover:shadow-md">
+                            <Link key={t.key} href={t.href} className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:border-[#d17600]/40 hover:shadow-md sm:p-5">
                                 <div className="mb-3 flex items-center justify-between"><t.icon className="h-5 w-5 text-[#d17600]" aria-hidden="true" /><span className="text-[11px] font-bold text-gray-400">{t.label}</span></div>
                                 {s ? (
                                     <>
@@ -140,8 +140,8 @@ export default function DashboardPage() {
                 </div>
             </section>
 
-            <div className="grid gap-6 lg:grid-cols-3">
-                <section aria-label="Recent activity" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm lg:col-span-2">
+            <div className="flex flex-col gap-6 lg:grid lg:grid-cols-3">
+                <section aria-label="Recent activity" className="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="flex items-center gap-2 font-agency text-xl text-[#432e16]"><Activity className="h-5 w-5 text-[#d17600]" aria-hidden="true" />Recent activity</h2>
                         <Link href="/admin/audit" className="text-xs font-bold text-[#d17600] hover:underline">View all</Link>
@@ -156,7 +156,7 @@ export default function DashboardPage() {
                             </li>))}</ul>}
                 </section>
 
-                <div className="space-y-6">
+                <div className="flex min-w-0 flex-col gap-6">
                     {isSuper && (
                         <section aria-label="Administrators" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
                             <h2 className="mb-2 flex items-center gap-2 font-agency text-xl text-[#432e16]"><ShieldCheck className="h-5 w-5 text-[#d17600]" aria-hidden="true" />Administrators</h2>

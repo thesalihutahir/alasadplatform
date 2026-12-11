@@ -33,7 +33,7 @@ import {
 export default function UploadAudioPage() {
     const [pub, setPub] = useState({ status: 'Published', publishAt: '' });
     const router = useRouter();
-    const { showSuccess, showError } = useModal();
+    const { showSuccess, showError, showConfirm } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
@@ -175,11 +175,17 @@ export default function UploadAudioPage() {
     };
 
     const removeFile = () => {
-        if(confirm("Are you sure you want to remove this audio?")) {
-            setAudioFile(null);
-            setAudioPreviewUrl(null);
-            setUploadProgress(0);
-        }
+        showConfirm({
+            title: 'Remove this audio?',
+            message: 'The selected file will be cleared. You can choose another one.',
+            type: 'danger',
+            confirmText: 'Remove',
+            onConfirm: () => {
+                setAudioFile(null);
+                setAudioPreviewUrl(null);
+                setUploadProgress(0);
+            }
+        });
     };
 
     const handleSubmit = async (e) => {

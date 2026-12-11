@@ -13,6 +13,7 @@ import { collection, addDoc, serverTimestamp, query, orderBy, doc } from 'fireba
 import { getDocs, getDoc } from '@/lib/publicReads';
 import { MapPin, Phone, Mail, Globe, Facebook, Youtube, Instagram, Twitter, MessageCircle, Loader2, Send, Info, BadgeCheck } from 'lucide-react';
 
+import TikTokIcon from '@/components/TikTokIcon';
 export default function ContactPage() {
     const { showSuccess } = useModal();
 
@@ -27,7 +28,7 @@ export default function ContactPage() {
         address: 'Loading address...',
         email: 'Loading email...',
         phone: 'Loading phone...',
-        facebook: '', twitter: '', instagram: '', youtube: '', whatsapp: '', telegram: '',
+        facebook: '', twitter: '', instagram: '', youtube: '', tiktok: 'https://www.tiktok.com/@alasad_tv', telegram: '',
         mapLatitude: '12.970758', 
         mapLongitude: '7.636398' 
     });
@@ -130,7 +131,7 @@ export default function ContactPage() {
         { icon: Twitter, href: contactInfo.twitter },
         { icon: Instagram, href: contactInfo.instagram },
         { icon: Youtube, href: contactInfo.youtube },
-        { icon: MessageCircle, href: contactInfo.whatsapp },
+        { icon: TikTokIcon, href: contactInfo.tiktok },
         { icon: Send, href: contactInfo.telegram },
     ].filter(link => link.href && link.href.length > 2); 
 

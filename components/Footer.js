@@ -7,6 +7,7 @@ import Image from "next/image";
 import { db } from '@/lib/firebase';
 import { doc } from 'firebase/firestore';
 import { getDoc } from '@/lib/publicReads';
+import TikTokIcon from '@/components/TikTokIcon';
 import { 
     Lock, 
     Facebook, 
@@ -26,7 +27,7 @@ export default function Footer() {
         instagram: "",
         telegram: "",
         twitter: "",
-        whatsapp: ""
+        tiktok: "https://www.tiktok.com/@alasad_tv"
     });
 
     useEffect(() => {
@@ -35,7 +36,7 @@ export default function Footer() {
                 const docRef = doc(db, "general_settings", "contact_info");
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
-                    setSocialUrls(docSnap.data());
+                    setSocialUrls((prev) => ({ ...prev, ...docSnap.data(), tiktok: docSnap.data().tiktok || prev.tiktok }));
                 }
             } catch (error) {
                 console.error("Error fetching footer socials:", error);
@@ -51,7 +52,7 @@ export default function Footer() {
         { name: "Instagram", icon: Instagram, href: socialUrls.instagram },
         { name: "Telegram", icon: Send, href: socialUrls.telegram },
         { name: "X", icon: Twitter, href: socialUrls.twitter },
-        { name: "WhatsApp", icon: MessageCircle, href: socialUrls.whatsapp },
+        { name: "TikTok", icon: TikTokIcon, href: socialUrls.tiktok },
     ].filter(link => link.href && link.href.length > 5);
 
     // Navigation Links (Static)

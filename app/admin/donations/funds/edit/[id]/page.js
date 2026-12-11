@@ -12,60 +12,13 @@ import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 // Context
 import { useModal } from '@/context/ModalContext';
 import { safeFileName } from '@/lib/adminUpload';
+import CustomSelect from '@/components/CustomSelect';
 // Icons
 import { 
     ArrowLeft, Save, Loader2, UploadCloud, 
     LayoutTemplate, Image as ImageIcon, 
     Landmark, Hash, CreditCard, Eye, ChevronDown, Check, Globe, Lock, Trash2
 } from 'lucide-react';
-
-// --- CUSTOM SELECT COMPONENT ---
-const CustomSelect = ({ options, value, onChange, icon: Icon }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
-    const selectedLabel = options.find(opt => opt.value === value)?.label;
-
-    return (
-        <div className="relative w-full" ref={dropdownRef}>
-            <div 
-                onClick={() => setIsOpen(!isOpen)}
-                className={`w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm font-bold flex items-center justify-between cursor-pointer transition-all hover:border-brand-gold/50 ${isOpen ? 'ring-2 ring-brand-gold/20 border-brand-gold bg-white' : ''}`}
-            >
-                <div className="flex items-center gap-2 text-brand-brown-dark">
-                    {Icon && <Icon className="w-4 h-4 text-brand-gold" />}
-                    <span>{selectedLabel}</span>
-                </div>
-                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-            </div>
-
-            {isOpen && (
-                <div className="absolute z-50 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-                    {options.map((opt) => (
-                        <div 
-                            key={opt.value}
-                            onClick={() => { onChange(opt.value); setIsOpen(false); }}
-                            className={`px-4 py-3 text-xs font-medium flex justify-between items-center cursor-pointer hover:bg-brand-sand/10 text-gray-600 ${value === opt.value ? 'bg-brand-sand/20 text-brand-brown-dark font-bold' : ''}`}
-                        >
-                            <span>{opt.label}</span>
-                            {value === opt.value && <Check className="w-3 h-3 text-brand-gold" />}
-                        </div>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-};
 
 export default function EditFundPage() {
     const router = useRouter();

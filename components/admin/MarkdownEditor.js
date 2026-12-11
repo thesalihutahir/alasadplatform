@@ -30,11 +30,15 @@ export default function MarkdownEditor({ value, onChange, rows = 15, placeholder
         });
     };
 
-    const link = () => {
-        const url = window.prompt('Paste the web address (https://…)');
-        if (!url) return;
-        if (!/^https?:\/\//i.test(url)) { window.alert('The address must start with https://'); return; }
-        apply('[', `](${url})`, 'link text');
+    const [linkOpen, setLinkOpen] = useState(false);
+    const [linkUrl, setLinkUrl] = useState('');
+    const [linkError, setLinkError] = useState('');
+    const link = () => { setLinkUrl(''); setLinkError(''); setLinkOpen(true); };
+    const insertLink = (e) => {
+        e.preventDefault();
+        if (!/^https?:\/\/\S+$/i.test(linkUrl.trim())) { setLinkError('The address must start with https://'); return; }
+        apply('[', `](${linkUrl.trim()})`, 'link text');
+        setLinkOpen(false);
     };
 
     const TOOLS = [
@@ -68,6 +72,15 @@ export default function MarkdownEditor({ value, onChange, rows = 15, placeholder
                     {preview ? <><Pencil className="h-3.5 w-3.5" aria-hidden="true" />Edit</> : <><Eye className="h-3.5 w-3.5" aria-hidden="true" />Preview</>}
                 </button>
             </div>
+            {linkOpen && (
+                <form onSubmit={insertLink} className="flex flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-3 py-2">
+                    <label htmlFor={`${id}-link`} className="sr-only">Web address</label>
+                    <input id={`${id}-link`} autoFocus value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/40" />
+                    <button type="submit" className="rounded-lg bg-brand-brown-dark px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-gold">Add link</button>
+                    <button type="button" onClick={() => setLinkOpen(false)} className="rounded-lg px-3 py-1.5 text-xs font-bold text-gray-500 hover:bg-gray-100">Cancel</button>
+                    {linkError && <p role="alert" className="w-full text-xs font-bold text-red-600">{linkError}</p>}
+                </form>
+            )}
             {preview ? (
                 <div dir={isRTL ? 'rtl' : 'ltr'} className="prose prose-sm max-w-none p-4 min-h-[12rem]">
                     {value.trim() ? <ReactMarkdown>{value}</ReactMarkdown> : <p className="text-gray-400">Nothing to preview yet.</p>}

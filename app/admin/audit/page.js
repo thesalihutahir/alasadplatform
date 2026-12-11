@@ -4,6 +4,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { getAudit } from '@/lib/adminApi';
 import PageHeader from '@/components/admin/PageHeader';
+import CustomSelect from '@/components/CustomSelect';
+import Overlay from '@/components/admin/Overlay';
+import ExportMenu from '@/components/admin/ExportMenu';
+import { downloadCsv, downloadPdf } from '@/lib/exportDocs';
 import {
     Activity, LogIn, FileText, Image as ImageIcon, ShieldCheck, Settings, Wallet, ShieldAlert, Cpu, Search,
     Loader2, X, Download, CheckCircle2, XCircle, AlertTriangle, ChevronRight,
@@ -71,21 +75,19 @@ export default function ActivityLogPage() {
 
     useEffect(() => { load(null); }, [load]);
 
-    const exportCsv = () => {
-        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const rows = [['Time (WAT)', 'Person', 'Role', 'Action', 'Item', 'Outcome', 'Details', 'IP'],
-            ...entries.map((e) => [abs(e.createdAt), e.actorName, ROLE_LABEL[e.actorRole] || e.actorRole, e.action, e.entityTitle, e.outcome, e.summary, e.ip])];
-        const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = `activity-log-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
-        URL.revokeObjectURL(a.href);
+    const exportLog = async (format) => {
+        const headers = ['Time (WAT)', 'Person', 'Role', 'Action', 'Item', 'Outcome', 'Details'];
+        const rows = entries.map((e) => [abs(e.createdAt), e.actorName, ROLE_LABEL[e.actorRole] || e.actorRole, e.action, e.entityTitle, e.outcome, e.summary]);
+        const meta = { title: 'Activity Log', headers, rows, filename: `activity-log-${new Date().toISOString().slice(0, 10)}` };
+        if (format === 'csv') downloadCsv({ ...meta, headers: [...headers, 'IP'], rows: entries.map((e, i) => [...rows[i], e.ip]) });
+        else await downloadPdf({ ...meta, landscape: true, subtitle: `${entries.length} entries shown`, summary: [`Filters: ${[filters.category && CATEGORIES[filters.category]?.label, filters.outcome && OUTCOMES[filters.outcome]?.label, filters.range !== 'all' && RANGES.find((r) => r.id === filters.range)?.label, debouncedQ && `"${debouncedQ}"`].filter(Boolean).join(' · ') || 'None'}`] });
     };
 
     return (
         <div className="space-y-6 pb-20">
             <PageHeader title="Activity Log"
-                description={isAll ? 'A tamper-resistant record of what administrators did, when, and the outcome. Entries are written by the server and cannot be edited or deleted.' : 'Your own recent activity. Super Admins can see everyone\u2019s activity.'}>
-                {isAll && <button onClick={exportCsv} disabled={!entries.length} className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-40"><Download className="h-4 w-4" aria-hidden="true" />Export CSV</button>}
+                description="A tamper-resistant record of what administrators did, when, and the outcome. Visible to every administrator; entries are written by the server and cannot be edited or deleted.">
+                <ExportMenu onExport={exportLog} disabled={!entries.length} />
             </PageHeader>
 
             <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm lg:flex-row lg:items-center">
@@ -95,18 +97,14 @@ export default function ActivityLogPage() {
                     <input id="audit-search" placeholder="Search by person, item or action…" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })}
                         className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#d17600]/40" />
                 </div>
-                {[['category', 'All categories', Object.entries(CATEGORIES).map(([k, v]) => [k, v.label])],
-                  ['outcome', 'Any outcome', Object.entries(OUTCOMES).map(([k, v]) => [k, v.label])],
-                  ['range', null, RANGES.map((r) => [r.id, r.label])]].map(([key, all, opts]) => (
-                    <div key={key}>
-                        <label htmlFor={`f-${key}`} className="sr-only">{key}</label>
-                        <select id={`f-${key}`} value={filters[key]} onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
-                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#d17600]/40 lg:w-auto">
-                            {all && <option value="">{all}</option>}
-                            {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                        </select>
-                    </div>
-                ))}
+                <CustomSelect compact className="lg:w-44" placeholder="All categories" value={filters.category}
+                    options={[{ value: '', label: 'All categories' }, ...Object.entries(CATEGORIES).map(([k, v]) => ({ value: k, label: v.label }))]}
+                    onChange={(v) => setFilters({ ...filters, category: v })} />
+                <CustomSelect compact className="lg:w-36" placeholder="Any outcome" value={filters.outcome}
+                    options={[{ value: '', label: 'Any outcome' }, ...Object.entries(OUTCOMES).map(([k, v]) => ({ value: k, label: v.label }))]}
+                    onChange={(v) => setFilters({ ...filters, outcome: v })} />
+                <CustomSelect compact className="lg:w-40" value={filters.range} options={RANGES.map((r) => ({ value: r.id, label: r.label }))}
+                    onChange={(v) => setFilters({ ...filters, range: v })} />
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
@@ -150,8 +148,8 @@ export default function ActivityLogPage() {
             <p className="text-center text-[11px] text-gray-400">Times are shown in West Africa Time (WAT).</p>
 
             {open && (
-                <div className="fixed inset-0 z-[90] flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label="Activity details" onClick={() => setOpen(null)}>
-                    <div className="h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-2xl" onClick={(ev) => ev.stopPropagation()}>
+                <Overlay layer="drawer" label="Activity details" onClose={() => setOpen(null)}>
+                    <div className="h-full w-full max-w-md overflow-y-auto overscroll-contain bg-white p-5 shadow-2xl sm:p-6">
                         <div className="mb-5 flex items-center justify-between">
                             <h2 className="font-agency text-2xl text-[#432e16]">Activity details</h2>
                             <button onClick={() => setOpen(null)} aria-label="Close" className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"><X className="h-5 w-5" /></button>
@@ -179,7 +177,7 @@ export default function ActivityLogPage() {
                             </div>
                         )}
                     </div>
-                </div>
+                </Overlay>
             )}
         </div>
     );

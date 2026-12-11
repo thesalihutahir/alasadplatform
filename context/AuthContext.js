@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { adminPost, setReauthHandler, usersAction } from "@/lib/adminApi";
 import { can as canDo, isSuper as isSuperUser } from "@/lib/permissions";
 import { Lock, Loader2, X } from "lucide-react";
+import Overlay from "@/components/admin/Overlay";
 
 const AuthContext = createContext({});
 export const useAuth = () => useContext(AuthContext);
@@ -151,7 +152,7 @@ function ReauthDialog({ email, onDone }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="reauth-title">
+    <Overlay zIndex={1000} label="Confirm your password" onClose={() => onDone(false)} closeOnBackdrop={false}>
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-4 flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -172,6 +173,6 @@ function ReauthDialog({ email, onDone }) {
           </button>
         </div>
       </form>
-    </div>
+    </Overlay>
   );
 }

@@ -208,26 +208,17 @@ export default function PartnerPage() {
                                 {/* Phone with Code */}
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Phone Number *</label>
-                                    <div className="flex bg-white border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-brand-gold/20 focus-within:border-brand-gold transition-all">
-                                        <select 
-                                            value={phoneCode} 
-                                            onChange={(e) => setPhoneCode(e.target.value)} 
-                                            className="bg-gray-50 text-gray-700 text-sm px-2 py-3 border-r border-gray-200 focus:outline-none cursor-pointer w-[90px]"
-                                        >
-                                            {COUNTRIES.map((c) => (
-                                                <option key={c.code} value={c.dial}>{c.flag} {c.dial}</option>
-                                            ))}
-                                        </select>
-                                        <div className="relative flex-grow">
-                                            <input 
-                                                type="tel" 
-                                                value={phoneNumber} 
-                                                onChange={(e) => setPhoneNumber(e.target.value)} 
-                                                required 
-                                                className="w-full h-full pl-3 pr-4 text-sm focus:outline-none" 
-                                                placeholder="806 716 8669" 
-                                            />
-                                        </div>
+                                    <div className="flex gap-2">
+                                        <CustomSelect compact className="w-[112px] flex-shrink-0" value={phoneCode} onChange={setPhoneCode}
+                                            options={COUNTRIES.map((c) => ({ value: c.dial, label: `${c.flag} ${c.dial}` }))} />
+                                        <input
+                                            type="tel"
+                                            value={phoneNumber}
+                                            onChange={(e) => setPhoneNumber(e.target.value)}
+                                            required
+                                            className="min-w-0 flex-1 px-3 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20 focus:border-brand-gold"
+                                            placeholder="806 716 8669"
+                                        />
                                     </div>
                                     <p className="text-[10px] text-gray-400 mt-1.5 flex items-center gap-1">
                                         <MessageCircle className="w-3 h-3 text-green-500" /> 

@@ -58,7 +58,7 @@ export default function AdminShell({ children }) {
 
     if (loading) {
         return (
-            <div className="h-screen w-full flex items-center justify-center bg-white">
+            <div className="h-dvh w-full flex items-center justify-center bg-white">
                 <div className="w-full max-w-sm px-10"><LogoReveal /></div>
             </div>
         );
@@ -85,7 +85,7 @@ export default function AdminShell({ children }) {
 
             <aside
                 aria-label="Admin navigation"
-                className={`fixed lg:sticky top-0 left-0 h-screen w-72 bg-[#432e16] text-white z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-2xl ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+                className={`fixed lg:sticky top-0 left-0 h-dvh w-72 bg-[#432e16] text-white z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-2xl ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
             >
                 <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#3a2813]">
                     <div className="flex items-center gap-3">
@@ -97,7 +97,7 @@ export default function AdminShell({ children }) {
                     <button onClick={() => setIsSidebarOpen(false)} aria-label="Close menu" className="lg:hidden text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
                 </div>
 
-                <nav className="flex-grow p-4 overflow-y-auto scrollbar-thin scrollbar-thumb-white/20">
+                <nav className="flex-grow min-h-0 p-4 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-white/20">
                     {NAV_GROUPS.map((group) => (
                         <div key={group.label} className="mb-4">
                             <p className="px-4 py-1 text-[10px] font-bold text-white/40 uppercase tracking-widest">{group.label}</p>
@@ -131,7 +131,7 @@ export default function AdminShell({ children }) {
                     ))}
                 </nav>
 
-                <div className="p-4 border-t border-white/10 bg-[#3a2813]">
+                <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/10 bg-[#3a2813] flex-shrink-0">
                     <Link href="/admin/profile" className="flex items-center gap-3 p-2 rounded-lg mb-3 hover:bg-white/5 transition-colors group">
                         <div className="relative w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white font-bold border-2 border-white/20 overflow-hidden group-hover:border-[#d17600]">
                             {user?.photoURL ? <Image src={user.photoURL} alt="" fill className="object-cover" /> : <span>{getInitials(user?.displayName)}</span>}
@@ -150,13 +150,18 @@ export default function AdminShell({ children }) {
                 </div>
             </aside>
 
-            <div className="flex-grow flex flex-col min-w-0 h-screen overflow-y-auto bg-gray-50">
+            <div className="flex-grow flex flex-col min-w-0 h-dvh overflow-y-auto bg-gray-50">
                 <header className="lg:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
                     <div className="flex items-center gap-3">
                         <button onClick={() => setIsSidebarOpen(true)} aria-label="Open menu" className="p-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200"><Menu className="w-6 h-6" /></button>
                         <span className="font-agency text-xl text-[#432e16] pt-1">{pageTitle}</span>
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-[#432e16] text-white flex items-center justify-center text-sm font-bold" aria-hidden="true">{getInitials(user?.displayName)}</div>
+                    <div className="flex items-center gap-2">
+                        <button onClick={() => logout()} aria-label="Sign out" title="Sign out" className="p-2 rounded-lg text-red-500 hover:bg-red-50"><LogOut className="w-5 h-5" /></button>
+                        <Link href="/admin/profile" aria-label="My profile" className="relative w-9 h-9 rounded-full bg-[#432e16] text-white flex items-center justify-center text-sm font-bold overflow-hidden ring-2 ring-[#d17600]/30">
+                            {user?.photoURL ? <Image src={user.photoURL} alt="" fill sizes="36px" className="object-cover" /> : <span>{getInitials(user?.displayName)}</span>}
+                        </Link>
+                    </div>
                 </header>
                 <main id="admin-main" className="flex-grow p-6 md:p-10 max-w-7xl mx-auto w-full">
                     {allowed ? children : <AccessRestricted role={roleLabel} message={RESTRICTED_MESSAGE} />}

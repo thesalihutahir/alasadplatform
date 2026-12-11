@@ -6,6 +6,7 @@ import CustomSelect from '@/components/CustomSelect';
 import CustomDatePicker from '@/components/CustomDatePicker';
 import { ArrowLeft, Save, Loader2, Calendar, MapPin, Clock, AlignLeft, Type } from 'lucide-react';
 
+import CustomTimePicker from '@/components/CustomTimePicker';
 const CATEGORIES = [
     { value: 'Islamic', label: 'Islamic / Religious' },
     { value: 'Community', label: 'Community Gathering' },
@@ -87,14 +88,7 @@ export default function EventForm({ heading, subheading, initial = EMPTY_EVENT, 
                         <CustomSelect label="Category" options={CATEGORIES} value={formData.category} onChange={(v) => set('category', v)} />
                         <CustomSelect label="Status" options={STATUSES} value={formData.status} onChange={(v) => set('status', v)} />
                         <CustomDatePicker label="Event Date" value={formData.date} onChange={(v) => set('date', v)} icon={Calendar} />
-                        <div>
-                            <label htmlFor="ev-time" className="block text-xs font-bold text-gray-500 uppercase mb-2">Time</label>
-                            <div className="relative">
-                                <Clock className="absolute left-3 top-3.5 w-4 h-4 text-gray-400" aria-hidden="true" />
-                                <input id="ev-time" type="time" name="time" value={formData.time} onChange={handleChange}
-                                    className="w-full pl-10 p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
-                            </div>
-                        </div>
+                        <CustomTimePicker id="ev-time" label="Time" value={formData.time} onChange={(v) => set('time', v)} />
                     </div>
                 </div>
             </div>

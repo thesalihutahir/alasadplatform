@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { setDoc, serverTimestamp } from '@/lib/adminWrites';
+import TikTokIcon from '@/components/TikTokIcon';
 import { useModal } from '@/context/ModalContext'; // Custom Modal Context
 import { 
     Save, 
@@ -41,7 +42,7 @@ export default function ContactSettingsPage() {
         twitter: '',
         instagram: '',
         youtube: '',
-        whatsapp: '',
+        tiktok: 'https://www.tiktok.com/@alasad_tv',
         telegram: ''
     });
 
@@ -66,7 +67,7 @@ export default function ContactSettingsPage() {
                         twitter: savedData.twitter || '',
                         instagram: savedData.instagram || '',
                         youtube: savedData.youtube || '',
-                        whatsapp: savedData.whatsapp || '',
+                        tiktok: savedData.tiktok || 'https://www.tiktok.com/@alasad_tv',
                         telegram: savedData.telegram || ''
                     });
                 }
@@ -293,17 +294,17 @@ export default function ContactSettingsPage() {
                             </div>
                         </div>
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-2">WhatsApp Channel</label>
+                            <label className="block text-xs font-bold text-gray-500 uppercase mb-2">TikTok</label>
                             <div className="relative">
                                 <input 
                                     type="url" 
-                                    name="whatsapp" 
-                                    value={data.whatsapp || ''} 
+                                    name="tiktok" 
+                                    value={data.tiktok || ''} 
                                     onChange={handleChange} 
                                     className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-gold/50" 
-                                    placeholder="https://wa.me/..." 
+                                    placeholder="https://www.tiktok.com/@alasad_tv" 
                                 />
-                                <MessageCircle className="absolute left-3 top-3.5 w-4 h-4 text-gray-400" />
+                                <TikTokIcon className="absolute left-3 top-3.5 w-4 h-4 text-gray-400" />
                             </div>
                         </div>
                         <div>

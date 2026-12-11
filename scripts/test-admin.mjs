@@ -270,14 +270,14 @@ await t('scheduling needs a future time; non-scheduled clears publishAt', () => 
 });
 
 console.log('\nAudit access');
-await t('regular Admin sees only their own activity; Super sees everything and can filter', async () => {
+await t('every administrator can see everyone\u2019s activity and filter it', async () => {
   const f = world(); addAdmin(f, 'adm', 'admin'); addAdmin(f, 'adm2', 'admin');
-  const a = await as(f, 'T-adm'); const b = await as(f, 'T-adm2'); const p = await as(f, 'T-primary');
+  const a = await as(f, 'T-adm'); const b = await as(f, 'T-adm2');
   await executeWrite(f.deps, a, [{ op: 'create', path: 'articles', data: art }], ctx);
   await executeWrite(f.deps, b, [{ op: 'create', path: 'articles', data: art }], ctx);
-  const own = await listAudit(f.deps, a, {}); assert.ok(own.entries.every((e) => e.actorUid === 'adm')); assert.equal(own.scope, 'own');
-  const all = await listAudit(f.deps, p, {}); assert.ok(all.entries.some((e) => e.actorUid === 'adm2')); assert.equal(all.scope, 'all');
-  const filtered = await listAudit(f.deps, p, { actor: 'adm2' }); assert.ok(filtered.entries.length >= 1 && filtered.entries.every((e) => e.actorUid === 'adm2'));
+  const seen = await listAudit(f.deps, a, {}); assert.equal(seen.scope, 'all');
+  assert.ok(seen.entries.some((e) => e.actorUid === 'adm2') && seen.entries.some((e) => e.actorUid === 'adm'));
+  const filtered = await listAudit(f.deps, a, { actor: 'adm2' }); assert.ok(filtered.entries.length >= 1 && filtered.entries.every((e) => e.actorUid === 'adm2'));
 });
 
 console.log('\nMaintenance + moderation');

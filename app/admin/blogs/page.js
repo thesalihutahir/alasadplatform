@@ -13,62 +13,13 @@ import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal';
 
 import StatusBadge from '@/components/admin/StatusBadge';
+import CustomSelect from '@/components/CustomSelect';
 import { 
     PlusCircle, Search, Edit, Trash2, 
     FileText, Bell, BookOpen, 
     Filter, X, ArrowUpDown, Calendar,
     Globe, ChevronDown, Check, Eye, User, Layers
 } from 'lucide-react';
-
-// --- CUSTOM DROPDOWN COMPONENT ---
-const CustomSelect = ({ options, value, onChange, placeholder, icon: Icon, className }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
-    const selectedOption = options.find(opt => opt.value === value);
-
-    return (
-        <div className={`relative ${className || ''}`} ref={dropdownRef}>
-            <div 
-                onClick={() => setIsOpen(!isOpen)}
-                className={`w-full pl-3 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm flex justify-between items-center cursor-pointer transition-all hover:border-brand-gold/50 ${isOpen ? 'ring-2 ring-brand-gold/20 border-brand-gold' : ''}`}
-            >
-                <div className="flex items-center gap-2 overflow-hidden">
-                    {Icon && <Icon className="w-4 h-4 text-brand-gold flex-shrink-0" />}
-                    <span className={`truncate ${!selectedOption ? 'text-gray-500' : 'text-gray-700 font-medium'}`}>
-                        {selectedOption ? selectedOption.label : placeholder}
-                    </span>
-                </div>
-                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
-            </div>
-
-            {isOpen && (
-                <div className="absolute z-20 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-xl max-h-60 overflow-y-auto animate-in fade-in zoom-in-95 duration-100 min-w-[140px]">
-                    {options.map((opt) => (
-                        <div 
-                            key={opt.value}
-                            onClick={() => { onChange(opt.value); setIsOpen(false); }}
-                            className={`px-4 py-3 text-sm cursor-pointer hover:bg-brand-sand/10 flex justify-between items-center ${value === opt.value ? 'bg-brand-sand/20 text-brand-brown-dark font-bold' : 'text-gray-600'}`}
-                        >
-                            {opt.label}
-                            {value === opt.value && <Check className="w-3 h-3 text-brand-gold" />}
-                        </div>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-};
 
 export default function ManageBlogsPage() {
     const router = useRouter();
@@ -253,11 +204,8 @@ return (
                                 placeholder="Language"
                             />
                         </div>
-                        <label htmlFor="status-filter" className="sr-only">Filter by status</label>
-                        <select id="status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setVisible(20); }}
-                            className="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-gold/40">
-                            <option value="All">All status</option><option value="Published">Published</option><option value="Draft">Draft</option><option value="Scheduled">Scheduled</option>
-                        </select>
+                        <CustomSelect compact className="w-36" value={statusFilter} onChange={(v) => { setStatusFilter(v); setVisible(20); }}
+                            options={[{ value: 'All', label: 'All status' }, 'Published', 'Draft', 'Scheduled']} />
                         <button onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')} className="flex items-center justify-center px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-100 transition-colors">
                             <ArrowUpDown className="w-4 h-4" />
                         </button>

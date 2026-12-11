@@ -15,6 +15,7 @@ import CustomSelect from '@/components/CustomSelect';
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
 import PublishPanel, { publishFields, toLocalInput } from '@/components/admin/PublishPanel';
+import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 import { 
     ArrowLeft, 
     Save, 
@@ -375,13 +376,7 @@ export default function EditVideoPage() {
                             <div className="relative w-full aspect-video group">
                                 {isValid && youtubeId ? (
                                     isPlayingPreview ? (
-                                        <iframe 
-                                            src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1`} 
-                                            title="Preview"
-                                            className="absolute inset-0 w-full h-full"
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                            allowFullScreen
-                                        ></iframe>
+                                        <div className="absolute inset-0"><CustomVideoPlayer videoId={youtubeId} autoPlay resume={false} /></div>
                                     ) : (
                                         <div 
                                             className="relative w-full h-full cursor-pointer"
