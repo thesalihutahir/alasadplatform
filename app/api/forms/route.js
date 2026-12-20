@@ -5,7 +5,7 @@ import { submitForm } from '@/lib/forms/submit';
 import { verifyTurnstile, rateLimit, clientIp } from '@/lib/forms/protect';
 import { sendEmail } from '@/lib/email/send';
 import { unsubscribeToken } from '@/lib/email/tokens';
-import { emailConfig } from '@/lib/email/config';
+import { staffRecipients } from '@/lib/email/recipients';
 
 export const runtime = 'nodejs';
 
@@ -20,14 +20,15 @@ export async function POST(request) {
     return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 });
   }
   try {
+    const db = getAdminDb();
     const deps = {
-      db: getAdminDb(),
+      db,
       serverTimestamp: () => FieldValue.serverTimestamp(),
       sendEmail,
       verifyTurnstile,
       rateLimit,
       unsubscribeToken,
-      staff: emailConfig().staff,
+      staff: () => staffRecipients(db),
     };
     const { status, body } = await submitForm(deps, {
       form: String(payload?.form || ''),
