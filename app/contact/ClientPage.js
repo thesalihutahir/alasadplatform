@@ -9,7 +9,9 @@ import CustomSelect from '@/components/CustomSelect';
 import { useModal } from '@/context/ModalContext'; 
 // Firebase
 import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, query, orderBy, doc } from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
+import { useFormGuard } from '@/components/FormGuard';
 import { getDocs, getDoc } from '@/lib/publicReads';
 import { MapPin, Phone, Mail, Globe, Facebook, Youtube, Instagram, Twitter, MessageCircle, Loader2, Send, Info, BadgeCheck } from 'lucide-react';
 
@@ -35,6 +37,7 @@ export default function ContactPage() {
 
     // Form State
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const guard = useFormGuard();
     const [formData, setFormData] = useState({
         fullName: '',
         email: '',
@@ -104,16 +107,17 @@ export default function ContactPage() {
         setIsSubmitting(true);
 
         try {
-            await addDoc(collection(db, "contact_messages"), {
-                ...formData,
-                status: "New",
-                createdAt: serverTimestamp()
-            });
+            const result = await submitPublicForm('contact', formData, guard.extras());
+            if (!result.ok) { showError(formErrorMessage(result)); return; }
+            const emailed = result.emailed;
+            guard.reset();
 
             setFormData({ fullName: '', email: '', subject: '', message: '' });
             showSuccess({
                 title: "Message Sent!",
-                message: "Thank you for reaching out. Our team will get back to you shortly.",
+                message: emailed
+                    ? "Thank you for reaching out. We've emailed you a copy, and our team will get back to you shortly."
+                    : "Thank you for reaching out. Our team will get back to you shortly.",
                 confirmText: "Close"
             });
 
@@ -221,7 +225,8 @@ export default function ContactPage() {
                         {/* RIGHT: Contact Form */}
                         <div className="flex-1 bg-white rounded-3xl shadow-2xl p-8 md:p-12 border-t-8 border-brand-gold h-fit relative">
                             <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark mb-6">Send us a Message</h2>
-                            <form onSubmit={handleFormSubmit} className="space-y-6">
+                            <form onSubmit={handleFormSubmit} className="space-y-6 relative">
+                                {guard.element}
                                 <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Full Name</label><input type="text" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold" placeholder="Enter your name" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} required /></div>
                                 <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email Address</label><input type="email" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold" placeholder="Enter your email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
                                 <CustomSelect label="Subject" options={subjects} value={formData.subject} onChange={(val) => setFormData({...formData, subject: val})} placeholder="Select Subject" />

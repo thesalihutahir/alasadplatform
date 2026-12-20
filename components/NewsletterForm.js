@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from 'react';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
+import { useFormGuard } from '@/components/FormGuard';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /**
- * Newsletter sign-up. Saves the email to Firestore (newsletter_subscribers);
+ * Newsletter sign-up. Posts to /api/forms, which saves the email (newsletter_subscribers)
+ * and sends a welcome email with an unsubscribe link;
  * administrators see the list under Admin → Subscribers.
  * `variant="hero"` = homepage band, `variant="sidebar"` = Articles page widget.
  */
@@ -15,6 +16,7 @@ export default function NewsletterForm({ source, variant = 'hero' }) {
     const [email, setEmail] = useState('');
     const [state, setState] = useState('idle'); // idle | sending | done | error
     const [message, setMessage] = useState('');
+    const guard = useFormGuard();
 
     const onSubmit = async (e) => {
         e.preventDefault();
@@ -26,16 +28,15 @@ export default function NewsletterForm({ source, variant = 'hero' }) {
         }
         setState('sending');
         setMessage('');
-        try {
-            await addDoc(collection(db, 'newsletter_subscribers'), {
-                email: value, source, status: 'Subscribed', createdAt: serverTimestamp(),
-            });
+        const result = await submitPublicForm('newsletter', { email: value, source }, guard.extras());
+        if (result.ok) {
+            guard.reset();
             setState('done');
             setEmail('');
-            setMessage('Jazakumullahu khairan! You are subscribed.');
-        } catch {
+            setMessage(result.already ? 'You are already subscribed. Jazakumullahu khairan!' : `Jazakumullahu khairan! You are subscribed.${result.emailed ? ' Check your inbox for a welcome email.' : ''}`);
+        } else {
             setState('error');
-            setMessage('We could not subscribe you right now. Please try again later.');
+            setMessage(formErrorMessage(result));
         }
     };
 
@@ -46,7 +47,8 @@ export default function NewsletterForm({ source, variant = 'hero' }) {
 
     if (variant === 'sidebar') {
         return (
-            <form onSubmit={onSubmit} noValidate>
+            <form onSubmit={onSubmit} noValidate className="relative">
+                {guard.element}
                 <label htmlFor={id} className="sr-only">Email address</label>
                 <input
                     id={id} type="email" autoComplete="email" required value={email}
@@ -63,7 +65,8 @@ export default function NewsletterForm({ source, variant = 'hero' }) {
 
     return (
         <div className="max-w-lg mx-auto">
-            <form onSubmit={onSubmit} noValidate className="flex flex-col sm:flex-row gap-4">
+            <form onSubmit={onSubmit} noValidate className="relative flex flex-col sm:flex-row gap-4">
+                {guard.element}
                 <label htmlFor={id} className="sr-only">Email address</label>
                 <input
                     id={id} type="email" autoComplete="email" required value={email}
