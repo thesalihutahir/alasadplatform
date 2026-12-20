@@ -642,7 +642,7 @@ export default function HomePage() {
                                 <h2 className="font-agency text-3xl text-white mb-4 flex items-center gap-3">
                                     <span className="w-8 h-1 bg-white/50 rounded-full"></span> Vision
                                 </h2>
-                                <p className="font-lato text-lg leading-relaxed text-white/90">
+                                <p className="font-lato text-base md:text-lg leading-relaxed text-white/90">
                                     To be a leading force in transforming education through Qur'an values, excellence in learning, and empowerment of communities.
                                 </p>
                             </div>
@@ -652,7 +652,7 @@ export default function HomePage() {
                                 <h2 className="font-agency text-3xl text-white mb-4 flex items-center gap-3">
                                     <span className="w-8 h-1 bg-white/50 rounded-full"></span> Mission
                                 </h2>
-                                <p className="font-lato text-lg leading-relaxed text-white/90">
+                                <p className="font-lato text-base md:text-lg leading-relaxed text-white/90">
                                     Expanding access to knowledge through Qur'an-centered and community driven education that nurtures both mind and soul.
                                 </p>
                             </div>

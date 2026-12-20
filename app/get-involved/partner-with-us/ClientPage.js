@@ -140,7 +140,7 @@ export default function PartnerPage() {
                 {/* 2. VALUE PROPOSITION */}
                 <section className="px-6 md:px-12 lg:px-24 mb-16 md:mb-24 max-w-7xl mx-auto">
                     <div className="text-center mb-10 md:mb-16">
-                        <h2 className="font-agency text-3xl md:text-4xl text-brand-brown-dark mb-4">Why Partner With Us?</h2>
+                        <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark mb-4">Why Partner With Us?</h2>
                         <p className="font-lato text-sm md:text-lg text-brand-brown max-w-3xl mx-auto leading-relaxed">We offer a trusted platform for organizations to fulfill their Corporate Social Responsibility (CSR) and community engagement goals.</p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">

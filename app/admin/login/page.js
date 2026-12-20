@@ -80,7 +80,7 @@ function LoginContent() {
     };
 
     return (
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 md:p-10 relative z-10 border border-[#d17600]/20">
+        <div className="w-full max-w-md bg-white/15 backdrop-blur-xl rounded-3xl shadow-xl p-6 sm:p-8 md:p-10 relative z-10 border border-white/50">
 
             <div className="flex justify-center mb-8">
                 <div className="relative w-40 h-16">
@@ -89,8 +89,8 @@ function LoginContent() {
             </div>
 
             <div className="text-center mb-8">
-                <h1 className="font-agency text-3xl text-[#432e16] mb-1">Admin Portal</h1>
-                <p className="font-lato text-sm text-gray-500">Secure access for authorized staff only.</p>
+                <h1 className="font-agency text-2xl sm:text-3xl text-[#432e16] mb-1">Admin Portal</h1>
+                <p className="font-lato text-sm text-gray-600">Secure access for authorized staff only.</p>
             </div>
 
             {notice && (
@@ -112,7 +112,7 @@ function LoginContent() {
                     <div className="relative">
                         <input 
                             id="login-email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
-                            className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#d17600]/50 focus:bg-white transition-all text-[#432e16]"
+                            className="w-full pl-10 pr-4 py-3 bg-white/60 border border-white/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#d17600]/50 focus:bg-white transition-all text-[#432e16]"
                             placeholder="name@alasadfoundation.org"
                         />
                         <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -124,7 +124,7 @@ function LoginContent() {
                     <div className="relative">
                         <input 
                             id="login-password" type={showPassword ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
-                            className="w-full pl-10 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#d17600]/50 focus:bg-white transition-all text-[#432e16]"
+                            className="w-full pl-10 pr-12 py-3 bg-white/60 border border-white/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#d17600]/50 focus:bg-white transition-all text-[#432e16]"
                             placeholder="••••••••"
                         />
                         <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -146,8 +146,8 @@ function LoginContent() {
                 </div>
             </form>
 
-            <div className="mt-8 text-center border-t border-gray-100 pt-6">
-                <Link href="/" className="text-xs text-gray-400 hover:text-[#d17600] transition-colors flex items-center justify-center gap-1">
+            <div className="mt-8 text-center border-t border-white/40 pt-6">
+                <Link href="/" className="text-xs text-gray-600 hover:text-[#d17600] transition-colors flex items-center justify-center gap-1">
                     <ArrowLeft className="w-3 h-3" /> Back to Website
                 </Link>
             </div>
@@ -161,7 +161,7 @@ export default function AdminLoginPage() {
         <div className="min-h-screen flex flex-col items-center justify-center bg-[#f8f5f0] relative overflow-hidden px-4">
             
             {/* Background Pattern */}
-            <div className="absolute inset-0 z-0 opacity-25">
+            <div className="absolute inset-0 z-0 opacity-40">
                 <Image src="/images/chairman/sheikh1.webp" alt="Pattern" fill className="object-cover" />
             </div>
 
@@ -174,8 +174,8 @@ export default function AdminLoginPage() {
                 <LoginContent />
             </Suspense>
 
-            <p className="mt-6 text-[10px] text-gray-400 font-mono z-10 opacity-60">
-                Authorised staff only • Access is logged
+            <p className="mt-6 text-[10px] text-gray-600 font-mono z-10 opacity-70">
+                System v2.2 • Authorised staff only
             </p>
         </div>
     );

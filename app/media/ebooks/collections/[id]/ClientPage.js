@@ -153,7 +153,7 @@ export default function ViewCollectionPage() {
                                     </span>
                                 </div>
 
-                                <h1 className={`text-4xl md:text-6xl font-bold mb-4 leading-tight ${isArabic ? 'font-tajawal' : 'font-agency'}`}>
+                                <h1 className={`text-3xl md:text-5xl lg:text-6xl font-bold mb-4 leading-tight ${isArabic ? 'font-tajawal' : 'font-agency'}`}>
                                     {colData.title}
                                 </h1>
 

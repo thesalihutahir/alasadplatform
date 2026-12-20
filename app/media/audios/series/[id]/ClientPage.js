@@ -241,7 +241,7 @@ const handleDownload = async (e, audioItem) => {
                                     <ListMusic className="w-3 h-3" /> Audio Series
                                 </div>
 
-                                <h1 className={`text-3xl md:text-4xl lg:text-4xl xl:text-5xl font-bold text-brand-brown-dark mb-4 leading-tight ${dir === 'rtl' ? 'font-tajawal' : 'font-agency'}`}>
+                                <h1 className={`text-2xl md:text-4xl lg:text-4xl xl:text-5xl font-bold text-brand-brown-dark mb-4 leading-tight ${dir === 'rtl' ? 'font-tajawal' : 'font-agency'}`}>
                                     {series.title}
                                 </h1>
 

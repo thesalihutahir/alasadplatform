@@ -84,7 +84,7 @@ export default function TrainingInnovationPage() {
                 <section className="px-6 md:px-12 lg:px-24 mb-24 md:mb-32">
                     <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
                         <div className="space-y-8">
-                            <h2 className="font-agency text-4xl md:text-6xl text-brand-brown-dark leading-[0.9]">
+                            <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark leading-[0.9]">
                                 Empowering Minds,<br />
                                 <span className="text-brand-gold">Building Futures.</span>
                             </h2>
@@ -204,7 +204,7 @@ export default function TrainingInnovationPage() {
                     <section className="px-6 md:px-12 lg:px-24 mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-20">
                         <div className="text-center mb-16">
                             <span className="text-gray-400 text-xs font-bold tracking-[0.2em] uppercase mb-3 block">Workshops & Seminars</span>
-                            <h3 className="font-agency text-3xl md:text-4xl text-brand-brown-dark">
+                            <h3 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">
                                 Upcoming & Past Projects
                             </h3>
                         </div>
@@ -237,13 +237,13 @@ export default function TrainingInnovationPage() {
                 <section className="py-24 bg-brand-sand/30 border-y border-brand-gold/10">
                     <div className="max-w-4xl mx-auto px-6 grid grid-cols-2 gap-12 text-center divide-x divide-brand-brown-dark/10">
                         <div className="p-4">
-                            <h3 className="font-agency text-5xl md:text-7xl text-brand-gold mb-2">150+</h3>
+                            <h3 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-gold mb-2">150+</h3>
                             <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
                                 Youths Trained
                             </p>
                         </div>
                         <div className="p-4">
-                            <h3 className="font-agency text-5xl md:text-7xl text-brand-gold mb-2">10+</h3>
+                            <h3 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-gold mb-2">10+</h3>
                             <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
                                 Workshops Held
                             </p>
@@ -259,7 +259,7 @@ export default function TrainingInnovationPage() {
 
                         <Laptop className="w-16 h-16 text-brand-gold mx-auto mb-8 animate-bounce-slow" />
 
-                        <h3 className="font-agency text-4xl md:text-6xl mb-6 relative z-10">Partner for Impact</h3>
+                        <h3 className="font-agency text-3xl md:text-5xl lg:text-6xl mb-6 relative z-10">Partner for Impact</h3>
                         <p className="font-lato text-lg md:text-xl text-white/80 mb-10 relative z-10 italic max-w-2xl mx-auto leading-relaxed">
                             "Do you have skills to share or resources to support our vocational training programs?"
                         </p>

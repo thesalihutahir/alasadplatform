@@ -147,7 +147,7 @@ const CommentsSection = ({ postId, collectionName, isArabic }) => {
 
     return (
         <div className={`bg-brand-sand/20 rounded-2xl p-6 md:p-8 mt-12 border border-brand-brown/5 ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
-            <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
+            <h3 className={`font-agency text-xl md:text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5" /> {isArabic ? `التعليقات (${comments.length})` : `Discussion (${comments.length})`}
             </h3>
             <form onSubmit={handlePostComment} className="mb-8 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
@@ -205,7 +205,7 @@ const ArticleLayout = ({ post, collectionName }) => {
                     <span className="font-agency text-xl text-brand-brown-dark/20 uppercase tracking-[0.2em] hidden md:block">Journal & Insights</span>
                 </div>
 
-                <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/50">
+                <div className="bg-white rounded-3xl md:rounded-[2rem] shadow-sm md:shadow-lg overflow-hidden border border-gray-100">
                     {/* Hero Image */}
                     <div className="relative w-full aspect-video md:aspect-[2.5/1]">
                         <Image src={post.featuredImage || "/fallback.webp"} alt={post.imageAlt || post.title} fill className="object-cover" />
@@ -216,9 +216,9 @@ const ArticleLayout = ({ post, collectionName }) => {
                         </div>
                     </div>
 
-                    <div className="px-6 py-8 md:px-12 md:py-12" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+                    <div className="px-5 py-7 md:px-12 md:py-12" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         {/* Meta */}
-                        <div className={`flex flex-wrap items-center gap-4 text-xs md:text-sm text-gray-500 mb-8 pb-6 border-b border-gray-100 ${isArabic ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-xs md:text-sm text-gray-500 mb-6 md:mb-8 pb-5 md:pb-6 border-b border-gray-100 ${isArabic ? 'justify-end' : 'justify-start'}`}>
                             <div className="flex items-center gap-2" dir="ltr">
                                 <User className="w-4 h-4 text-brand-gold" />
                                 <span className="font-bold text-brand-brown-dark">{post.author || "Salihu Tahir"}</span>
@@ -235,14 +235,15 @@ const ArticleLayout = ({ post, collectionName }) => {
                             </div>
                         </div>
 
-                        <h1 className={`text-4xl md:text-5xl lg:text-6xl text-brand-brown-dark leading-[1.2] mb-6 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-agency text-left'}`}>
+                        <h1 className={`text-[1.75rem] sm:text-4xl lg:text-5xl text-brand-brown-dark leading-tight mb-5 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-agency text-left'}`}>
                             {post.title}
                         </h1>
 
-                        <div className={`w-24 h-1.5 bg-brand-gold rounded-full mb-10 ${isArabic ? 'ml-auto mr-0' : 'mr-auto ml-0'}`}></div>
+                        <div className={`w-16 h-1 bg-brand-gold rounded-full mb-8 ${isArabic ? 'ml-auto mr-0' : 'mr-auto ml-0'}`}></div>
 
-                        <article className={`prose prose-lg md:prose-xl prose-stone max-w-none leading-loose text-gray-700 
-                            prose-headings:text-brand-brown-dark prose-headings:font-bold
+                        <article className={`prose prose-base md:prose-lg prose-stone max-w-none leading-relaxed md:leading-loose text-gray-700 
+                            prose-headings:text-brand-brown-dark prose-headings:font-semibold
+                            prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl
                             prose-a:text-brand-gold hover:prose-a:text-brand-brown-dark 
                             prose-img:rounded-2xl prose-img:shadow-md 
                             ${isArabic 
@@ -280,16 +281,16 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
              <div className="absolute top-0 left-0 w-full h-64 bg-gradient-to-b from-white to-brand-sand pointer-events-none"></div>
             <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
                 <div className="lg:col-span-8">
-                    <div className="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-gray-100">
+                    <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
                         <div className="relative h-64 md:h-96 w-full">
                             <Image src={post.featuredImage || "/fallback.webp"} alt={post.imageAlt || post.headline} fill className="object-cover" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
                             <div className={`absolute bottom-6 ${isArabic ? 'right-6 text-right' : 'left-6 text-left'} right-6`}>
                                 <span className="bg-brand-gold text-white text-xs font-bold px-3 py-1 rounded uppercase tracking-widest mb-3 inline-block">News Update</span>
-                                <h1 className={`text-3xl md:text-5xl text-white leading-tight drop-shadow-md ${isArabic ? 'font-tajawal font-bold' : 'font-agency'}`}>{post.headline}</h1>
+                                <h1 className={`text-2xl sm:text-3xl md:text-4xl text-white leading-tight drop-shadow-md ${isArabic ? 'font-tajawal font-bold' : 'font-agency'}`}>{post.headline}</h1>
                             </div>
                         </div>
-                        <div className="p-8 md:p-10" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+                        <div className="p-5 sm:p-8 md:p-10" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                             <div className={`flex flex-col md:flex-row md:items-center gap-4 mb-8 border-b border-gray-100 pb-4 ${isArabic ? 'md:flex-row-reverse' : 'md:justify-between'}`}>
                                 <div className="flex items-center gap-2 text-sm font-bold text-gray-500" dir="ltr"><Calendar className="w-4 h-4 text-brand-gold" /> {formatDate(eventDate)}</div>
                                 <div className="flex items-center gap-4">
@@ -298,10 +299,10 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
                                 </div>
                             </div>
                             {/* Short Description Highlight */}
-                            <div className="bg-gray-50 p-6 rounded-xl border-l-4 border-brand-gold mb-8 italic text-gray-600">
+                            <div className="bg-gray-50 p-4 md:p-6 rounded-xl border-l-4 border-brand-gold mb-8 italic text-gray-600 text-sm md:text-base">
                                 {post.shortDescription}
                             </div>
-                            <article className={`prose prose-lg max-w-none text-gray-700 leading-loose ${isArabic ? 'font-arabic text-right prose-headings:font-tajawal' : 'font-lato prose-headings:font-agency'}`}>
+                            <article className={`prose prose-base md:prose-lg max-w-none text-gray-700 leading-relaxed md:leading-loose prose-headings:font-semibold ${isArabic ? 'font-arabic text-right prose-headings:font-tajawal' : 'font-lato prose-headings:font-agency'}`}>
                                 <ReactMarkdown>{post.body || "No additional content."}</ReactMarkdown>
                             </article>
                             <CommentsSection postId={post.id} collectionName={collectionName} isArabic={isArabic} />
@@ -311,7 +312,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
                 <div className="lg:col-span-4 space-y-6">
                     <div className="bg-brand-brown-dark rounded-3xl p-8 text-white shadow-lg relative overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         <div className="absolute top-0 right-0 w-40 h-40 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-10 -mt-10"></div>
-                        <h3 className={`text-2xl mb-6 relative z-10 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-agency'}`}>{isArabic ? 'أحدث الأخبار' : 'Latest Updates'}</h3>
+                        <h3 className={`text-xl md:text-2xl mb-6 relative z-10 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-agency'}`}>{isArabic ? 'أحدث الأخبار' : 'Latest Updates'}</h3>
                         <div className="space-y-6 relative z-10">
                             {relatedPosts.map(item => (
                                 <Link key={item.id} href={`/blogs/read/${item.id}`} className="flex gap-4 group items-start">
@@ -355,12 +356,12 @@ const ResearchLayout = ({ post, collectionName }) => {
                     {post.doi && <a href={post.doi} target="_blank" rel="noopener noreferrer" className="block w-full py-4 bg-white border border-gray-300 text-gray-700 font-bold text-center rounded-xl shadow-sm hover:bg-gray-50 transition-colors flex justify-center items-center gap-2"><LinkIcon className="w-4 h-4" /> DOI Link</a>}
                 </div>
                 <div className="lg:col-span-9 order-1 lg:order-2">
-                    <div className="bg-white p-8 md:p-12 rounded-[2rem] shadow-xl border border-gray-200" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+                    <div className="bg-white p-5 sm:p-8 md:p-12 rounded-3xl shadow-sm border border-gray-200" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         <div className={`flex gap-3 mb-6 ${isArabic ? 'justify-start' : ''}`}>
                             <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border border-blue-100">{post.status || "Published"}</span>
                             <span className="bg-gray-50 text-gray-600 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border border-gray-200">{post.language}</span>
                         </div>
-                        <h1 className={`text-3xl md:text-5xl text-gray-900 leading-tight mb-8 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-serif'}`}>{post.researchTitle}</h1>
+                        <h1 className={`text-2xl sm:text-3xl md:text-4xl text-gray-900 leading-tight mb-6 md:mb-8 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-serif'}`}>{post.researchTitle}</h1>
                         {post.abstract && (
                             <div className={`bg-gray-50 p-6 rounded-2xl border-blue-600 mb-10 ${isArabic ? 'border-r-4 text-right' : 'border-l-4 text-left'}`}>
                                 <h3 className="font-bold text-gray-900 text-sm uppercase tracking-widest mb-2">{isArabic ? 'الملخص' : 'Abstract'}</h3>

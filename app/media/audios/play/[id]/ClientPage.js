@@ -1,19 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
+import WaveformAudioPlayer from '@/components/WaveformAudioPlayer';
 // Firebase
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment, collection, query, where, orderBy, limit, addDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { getDoc, getDocs } from '@/lib/publicReads';
 import {
     Play,
-    Pause,
     Calendar,
     User,
     Download,
@@ -221,10 +221,7 @@ export default function AudioPlayPage() {
     const [loading, setLoading] = useState(true);
 
     const [isPlaying, setIsPlaying] = useState(false);
-    const [progress, setProgress] = useState(0);
-    const [duration, setDuration] = useState(0);
     const [expandedIds, setExpandedIds] = useState(new Set());
-    const audioRef = useRef(null);
 
     useEffect(() => {
         const fetchAudioData = async () => {
@@ -290,39 +287,6 @@ export default function AudioPlayPage() {
 
         fetchAudioData();
     }, [id, router]);
-
-    const togglePlay = () => {
-        if (!audioRef.current) return;
-        if (isPlaying) {
-            audioRef.current.pause();
-        } else {
-            audioRef.current.play();
-        }
-        setIsPlaying(!isPlaying);
-    };
-
-    const handleTimeUpdate = () => {
-        if (audioRef.current) setProgress(audioRef.current.currentTime);
-    };
-
-    const handleLoadedMetadata = () => {
-        if (audioRef.current) setDuration(audioRef.current.duration);
-    };
-
-    const handleSeek = (e) => {
-        const time = Number(e.target.value);
-        if (audioRef.current) {
-            audioRef.current.currentTime = time;
-            setProgress(time);
-        }
-    };
-
-    const formatTime = (time) => {
-        if (isNaN(time)) return '00:00';
-        const minutes = Math.floor(time / 60);
-        const seconds = Math.floor(time % 60);
-        return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-    };
 
     const buildForcedDownloadUrl = (url, filename) => {
   if (!url) return url;
@@ -439,37 +403,18 @@ const handleDownload = async (e, audioUrl, filename) => {
                                             </p>
                                         </div>
 
-                                        <audio
-                                            ref={audioRef}
-                                            src={audio.audioUrl}
-                                            onTimeUpdate={handleTimeUpdate}
-                                            onLoadedMetadata={handleLoadedMetadata}
-                                            onEnded={() => setIsPlaying(false)}
-                                        />
-
-                                        <div className="mb-5" dir="ltr">
-                                            <input
-                                                type="range"
-                                                min="0"
-                                                max={duration || 0}
-                                                value={progress}
-                                                onChange={handleSeek}
-                                                className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-gold"
+                                        <div className="mb-5">
+                                            <WaveformAudioPlayer
+                                                id={audio.id}
+                                                src={audio.audioUrl}
+                                                title={audio.title}
+                                                artist={audio.speaker}
+                                                artwork={typeof coverImage === 'string' ? coverImage : undefined}
+                                                onPlayingChange={setIsPlaying}
                                             />
-                                            <div className="flex justify-between text-[11px] font-mono text-gray-400 mt-2">
-                                                <span>{formatTime(progress)}</span>
-                                                <span>{formatTime(duration)}</span>
-                                            </div>
                                         </div>
 
                                         <div className="flex items-center justify-center md:justify-start gap-3" dir="ltr">
-                                            <button
-                                                onClick={togglePlay}
-                                                className="w-14 h-14 bg-brand-brown-dark text-white rounded-full flex items-center justify-center hover:bg-brand-gold transition-all shadow-lg"
-                                                aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
-                                            >
-                                                {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
-                                            </button>
 
                                             <button
                                                 onClick={(e) => handleDownload(e, audio.audioUrl, audio.fileName || `${audio.title}.mp3`)}

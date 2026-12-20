@@ -177,7 +177,7 @@ export default function FundDonationWizard({ fundId }) {
                         <Image src={fund.coverImage || "/fallback.webp"} alt={fund.title} fill className="object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-8 text-white">
                             <h1 className="font-agency text-4xl md:text-5xl font-bold mb-2">{fund.title}</h1>
-                            {fund.tagline && <p className="text-white/80 font-lato text-lg">{fund.tagline}</p>}
+                            {fund.tagline && <p className="text-white/80 font-lato text-base md:text-lg">{fund.tagline}</p>}
                         </div>
                     </div>
                     <div className="prose prose-lg text-gray-600 leading-relaxed font-lato">

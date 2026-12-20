@@ -84,7 +84,7 @@ export default function EducationalSupportPage() {
                 <section className="px-6 md:px-12 lg:px-24 mb-24 md:mb-32">
                     <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
                         <div className="space-y-8">
-                            <h2 className="font-agency text-4xl md:text-6xl text-brand-brown-dark leading-[0.9]">
+                            <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark leading-[0.9]">
                                 Cultivating Minds,<br />
                                 <span className="text-brand-gold">Nurturing Souls.</span>
                             </h2>
@@ -204,7 +204,7 @@ export default function EducationalSupportPage() {
                     <section className="px-6 md:px-12 lg:px-24 mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-20">
                         <div className="text-center mb-16">
                             <span className="text-gray-400 text-xs font-bold tracking-[0.2em] uppercase mb-3 block">Archive & Planning</span>
-                            <h3 className="font-agency text-3xl md:text-4xl text-brand-brown-dark">
+                            <h3 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">
                                 Upcoming & Past Projects
                             </h3>
                         </div>

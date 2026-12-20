@@ -206,7 +206,7 @@ export default function VolunteerPage() {
                             <div className="relative z-10">
                                 <div className="flex items-center gap-3 mb-2">
                                     <div className="p-2 bg-brand-gold/10 rounded-lg text-brand-brown-dark"><HeartHandshake className="w-6 h-6" /></div>
-                                    <h2 className="font-agency text-3xl md:text-4xl text-brand-brown-dark">Volunteer Application</h2>
+                                    <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">Volunteer Application</h2>
                                 </div>
                                 <p className="font-lato text-sm text-gray-500 mb-8 pl-1">Fill out this form to join the team.</p>
 

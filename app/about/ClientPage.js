@@ -80,7 +80,7 @@ export default function AboutPage() {
                         
                         {/* Left: Text Content */}
                         <div className="relative">
-                            <h2 className="font-agency text-4xl md:text-6xl text-brand-brown-dark mb-8 leading-[0.9]">
+                            <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark mb-8 leading-[0.9]">
                                 We Are More Than <br/> Just A Foundation.
                             </h2>
                             {/* FIXED: Changed alignment to text-left to remove awkward spacing rivers */}
@@ -112,7 +112,7 @@ export default function AboutPage() {
                                     </div>
                                     <h3 className="font-agency text-3xl text-brand-brown-dark">Our Mission</h3>
                                 </div>
-                                <p className="text-brand-brown leading-relaxed text-lg">
+                                <p className="text-brand-brown leading-relaxed text-base md:text-lg">
                                     Expanding access to knowledge through Qur'an-centered and community driven education that nurtures both mind and soul.
                                 </p>
                             </div>
@@ -125,7 +125,7 @@ export default function AboutPage() {
                                     </div>
                                     <h3 className="font-agency text-3xl text-brand-brown-dark">Our Vision</h3>
                                 </div>
-                                <p className="text-gray-600 leading-relaxed text-lg">
+                                <p className="text-gray-600 leading-relaxed text-base md:text-lg">
                                     To be a leading force in transforming education through Qur'an values, excellence in learning, and empowerment of communities.
                                 </p>
                             </div>
@@ -147,7 +147,7 @@ export default function AboutPage() {
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent lg:bg-gradient-to-r"></div>
                             <div className="absolute bottom-8 left-8 text-white z-10 pr-8">
-                                <p className="font-agency text-3xl md:text-4xl leading-none mb-2">Sheikh Goni Dr. Muneer</p>
+                                <p className="font-agency text-2xl md:text-4xl leading-none mb-2">Sheikh Goni Dr. Muneer</p>
                                 <p className="font-lato text-xs uppercase tracking-widest text-brand-gold font-bold">Chairman, Al-Asad Foundation</p>
                             </div>
                         </div>
@@ -184,7 +184,7 @@ export default function AboutPage() {
                     <div className="max-w-7xl mx-auto">
                         <div className="text-center mb-16">
                             <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-4 block">Our DNA</span>
-                            <h2 className="font-agency text-4xl md:text-6xl">The Values We Live By</h2>
+                            <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl">The Values We Live By</h2>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -207,7 +207,7 @@ export default function AboutPage() {
                 {/* 5. DYNAMIC LEADERSHIP TEAM */}
                 <section className="py-20 md:py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
                     <div className="text-center mb-16">
-                        <h2 className="font-agency text-4xl md:text-6xl text-brand-brown-dark mb-6">
+                        <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark mb-6">
                             Our Leadership
                         </h2>
                         <p className="font-lato text-gray-500 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">

@@ -113,7 +113,7 @@ export default function GetInvolvedPage() {
                         <div className="absolute top-0 left-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl -ml-20 -mt-20"></div>
                         <div className="absolute bottom-0 right-0 w-64 h-64 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-20 -mb-20"></div>
 
-                        <h2 className="font-agency text-3xl md:text-4xl mb-8 relative z-10">
+                        <h2 className="font-agency text-2xl md:text-4xl mb-8 relative z-10">
                             Why Support Al-Asad?
                         </h2>
 
