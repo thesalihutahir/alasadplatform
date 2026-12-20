@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import LogoReveal from '@/components/logo-reveal';
+import NewsletterForm from '@/components/NewsletterForm';
 // Firebase Imports
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy, limit, doc } from 'firebase/firestore';
@@ -34,46 +35,43 @@ export default function HomePage() {
     const show = (key) => home?.sections?.[key] !== false;
 
     // --- 1. Smart Splash Logic ---
+    // Shows the logo splash on the first visit in a tab, or after 5 minutes of inactivity.
     useEffect(() => {
-        const checkSplashLogic = () => {
-            if (typeof window === 'undefined') return;
-
-            const lastActive = localStorage.getItem('lastActiveTime');
-            const sessionActive = sessionStorage.getItem('sessionActive');
+        if (typeof window === 'undefined') return;
+        const INACTIVITY_LIMIT = 5 * 60 * 1000; // 5 minutes
+        const timers = [];
+        let shouldShow = false;
+        try {
+            const lastActive = Number(localStorage.getItem('lastActiveTime') || 0);
             const now = Date.now();
-            const INACTIVITY_LIMIT = 5 * 60 * 1000; // 5 minutes
-
-            let shouldShow = false;
-
-            // Scenario A: First time in this tab session
-            if (!sessionActive) {
+            if (!sessionStorage.getItem('sessionActive')) {
                 shouldShow = true;
                 sessionStorage.setItem('sessionActive', 'true');
-            } 
-            // Scenario B: Inactivity timeout exceeded
-            else if (lastActive && (now - parseInt(lastActive) > INACTIVITY_LIMIT)) {
+            } else if (lastActive && now - lastActive > INACTIVITY_LIMIT) {
                 shouldShow = true;
             }
+            localStorage.setItem('lastActiveTime', String(now));
+        } catch { /* storage unavailable: skip the splash */ }
 
-            // Update activity timestamp
-            localStorage.setItem('lastActiveTime', now.toString());
+        if (shouldShow) {
+            setShowSplash(true);
+            timers.push(setTimeout(() => setFadeOut(true), 3500));
+            timers.push(setTimeout(() => setShowSplash(false), 4200));
+        }
 
-            if (shouldShow) {
-                setShowSplash(true);
-                const timer1 = setTimeout(() => setFadeOut(true), 3500);
-                const timer2 = setTimeout(() => setShowSplash(false), 4200);
-                return () => { clearTimeout(timer1); clearTimeout(timer2); };
-            }
+        // Record activity at most once every 30 seconds instead of on every scroll event.
+        let lastWrite = 0;
+        const updateActivity = () => {
+            const now = Date.now();
+            if (now - lastWrite < 30_000) return;
+            lastWrite = now;
+            try { localStorage.setItem('lastActiveTime', String(now)); } catch { /* ignore */ }
         };
+        window.addEventListener('click', updateActivity, { passive: true });
+        window.addEventListener('scroll', updateActivity, { passive: true });
 
-        checkSplashLogic();
-
-        // Activity Listener
-        const updateActivity = () => localStorage.setItem('lastActiveTime', Date.now().toString());
-        window.addEventListener('click', updateActivity);
-        window.addEventListener('scroll', updateActivity);
-        
         return () => {
+            timers.forEach(clearTimeout);
             window.removeEventListener('click', updateActivity);
             window.removeEventListener('scroll', updateActivity);
         };
@@ -316,11 +314,11 @@ export default function HomePage() {
                                                         <span>{dateObj.day} {dateObj.month}</span>
                                                     </div>
                                                     
-                                                    <h3 className={`text-xl font-bold text-brand-brown-dark mb-3 leading-tight group-hover:text-brand-gold transition-colors ${titleDir === 'rtl' ? 'font-tajawal text-right' : 'font-agency text-left'}`} dir={titleDir}>
+                                                    <h3 className={`text-xl font-bold text-brand-brown-dark mb-3 leading-tight group-hover:text-brand-gold transition-colors ${titleDir === 'rtl' ? 'font-tajawal text-right' : 'font-agency text-left'}`} dir={titleDir} lang={(titleDir) === 'rtl' ? 'ar' : undefined}>
                                                         {item.title}
                                                     </h3>
                                                     
-                                                    <p className={`text-sm text-gray-600 line-clamp-3 leading-relaxed mb-4 flex-grow ${excerptDir === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={excerptDir}>
+                                                    <p className={`text-sm text-gray-600 line-clamp-3 leading-relaxed mb-4 flex-grow ${excerptDir === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={excerptDir} lang={(excerptDir) === 'rtl' ? 'ar' : undefined}>
                                                         {item.excerpt || "Click to read more details..."}
                                                     </p>
                                                     
@@ -365,10 +363,10 @@ export default function HomePage() {
                                     <span className="inline-block px-3 py-1 bg-brand-gold text-white text-[10px] md:text-xs font-bold uppercase rounded shadow-sm w-fit mb-4">
                                         {featuredProgram.category}
                                     </span>
-                                    <h3 className={`text-3xl md:text-5xl text-white mb-4 leading-tight ${getDir(featuredProgram.title) === 'rtl' ? 'font-tajawal font-bold text-right' : 'font-agency text-left'}`} dir={getDir(featuredProgram.title)}>
+                                    <h3 className={`text-3xl md:text-5xl text-white mb-4 leading-tight ${getDir(featuredProgram.title) === 'rtl' ? 'font-tajawal font-bold text-right' : 'font-agency text-left'}`} dir={getDir(featuredProgram.title)} lang={(getDir(featuredProgram.title)) === 'rtl' ? 'ar' : undefined}>
                                         {featuredProgram.title}
                                     </h3>
-                                    <p className={`text-white/90 text-sm md:text-lg mb-8 leading-relaxed max-w-xl ${getDir(featuredProgram.excerpt) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(featuredProgram.excerpt)}>
+                                    <p className={`text-white/90 text-sm md:text-lg mb-8 leading-relaxed max-w-xl ${getDir(featuredProgram.excerpt) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(featuredProgram.excerpt)} lang={(getDir(featuredProgram.excerpt)) === 'rtl' ? 'ar' : undefined}>
                                         {featuredProgram.excerpt}
                                     </p>
                                     <Link href={`/programs/${featuredProgram.id}`} className="px-8 py-3 bg-white text-brand-brown-dark font-bold rounded-full hover:bg-brand-gold hover:text-white transition-all w-fit">
@@ -421,17 +419,21 @@ export default function HomePage() {
                                                 </Link>
                                             </div>
                                             <div className="p-6 flex flex-col flex-grow">
-                                                <h3 className={`text-xl font-bold text-brand-brown-dark mb-3 leading-tight ${getDir(latestVideo.title) === 'rtl' ? 'font-tajawal text-right' : 'font-agency text-left'}`} dir={getDir(latestVideo.title)}>
+                                                <h3 className={`text-xl font-bold text-brand-brown-dark mb-3 leading-tight ${getDir(latestVideo.title) === 'rtl' ? 'font-tajawal text-right' : 'font-agency text-left'}`} dir={getDir(latestVideo.title)} lang={(getDir(latestVideo.title)) === 'rtl' ? 'ar' : undefined}>
                                                     {latestVideo.title}
                                                 </h3>
-                                                <p className={`text-sm text-gray-600 line-clamp-2 mb-4 flex-grow ${getDir(latestVideo.description) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(latestVideo.description)}>
+                                                <p className={`text-sm text-gray-600 line-clamp-2 mb-4 flex-grow ${getDir(latestVideo.description) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(latestVideo.description)} lang={(getDir(latestVideo.description)) === 'rtl' ? 'ar' : undefined}>
                                                     {latestVideo.description}
                                                 </p>
                                                 <Link href={`/media/videos/${latestVideo.id}`} className="text-xs font-bold text-brand-gold uppercase tracking-widest hover:underline flex items-center gap-1 mt-auto">Watch Now <ChevronRight className="w-3 h-3"/></Link>
                                             </div>
                                         </>
                                     ) : (
+                                        loading ? (
+                                        <div className="h-full min-h-[16rem] bg-gray-100 animate-pulse" aria-hidden="true" />
+                                    ) : (
                                         <div className="h-full flex items-center justify-center bg-gray-50 text-gray-400 p-8">No videos yet</div>
+                                    )
                                     )}
                                 </div>
 
@@ -457,17 +459,21 @@ export default function HomePage() {
                                                 </Link>
                                             </div>
                                             <div className="p-6 flex flex-col flex-grow">
-                                                <h3 className={`text-xl font-bold text-brand-brown-dark mb-3 leading-tight ${getDir(latestPodcast.title) === 'rtl' ? 'font-tajawal text-right' : 'font-agency text-left'}`} dir={getDir(latestPodcast.title)}>
+                                                <h3 className={`text-xl font-bold text-brand-brown-dark mb-3 leading-tight ${getDir(latestPodcast.title) === 'rtl' ? 'font-tajawal text-right' : 'font-agency text-left'}`} dir={getDir(latestPodcast.title)} lang={(getDir(latestPodcast.title)) === 'rtl' ? 'ar' : undefined}>
                                                     {latestPodcast.title}
                                                 </h3>
-                                                <p className={`text-sm text-gray-600 line-clamp-2 mb-4 flex-grow ${getDir(latestPodcast.description) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(latestPodcast.description)}>
+                                                <p className={`text-sm text-gray-600 line-clamp-2 mb-4 flex-grow ${getDir(latestPodcast.description) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(latestPodcast.description)} lang={(getDir(latestPodcast.description)) === 'rtl' ? 'ar' : undefined}>
                                                     {latestPodcast.description}
                                                 </p>
                                                 <Link href={`/media/podcasts/play/${latestPodcast.id}`} className="text-xs font-bold text-brand-gold uppercase tracking-widest hover:underline flex items-center gap-1 mt-auto">Listen Now <ChevronRight className="w-3 h-3"/></Link>
                                             </div>
                                         </>
                                     ) : (
+                                        loading ? (
+                                        <div className="h-full min-h-[16rem] bg-gray-100 animate-pulse" aria-hidden="true" />
+                                    ) : (
                                         <div className="h-full flex items-center justify-center bg-gray-50 text-gray-400 p-8">No podcasts yet</div>
+                                    )
                                     )}
                                 </div>
                             </div>}
@@ -504,7 +510,7 @@ export default function HomePage() {
                                                             </div>
                                                         </div>
 
-                                                        <div className="flex-grow min-w-0 py-0.5" dir={dir}>
+                                                        <div className="flex-grow min-w-0 py-0.5" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                                             <div className="flex flex-wrap items-center gap-1.5 mb-1.5" dir="ltr">
                                                                 <span className="text-[9px] font-bold text-brand-gold border border-brand-gold/20 px-1.5 py-0.5 rounded uppercase tracking-wider">
                                                                     {audio.category || "Audio"}
@@ -582,10 +588,10 @@ export default function HomePage() {
                                                 </div>
 
                                                 <div className="mb-6 flex-grow">
-                                                    <h3 className={`text-2xl text-brand-brown-dark mb-3 leading-tight group-hover:text-brand-gold transition-colors duration-300 ${getDir(event.title) === 'rtl' ? 'font-tajawal font-bold text-right' : 'font-agency text-left'}`} dir={getDir(event.title)}>
+                                                    <h3 className={`text-2xl text-brand-brown-dark mb-3 leading-tight group-hover:text-brand-gold transition-colors duration-300 ${getDir(event.title) === 'rtl' ? 'font-tajawal font-bold text-right' : 'font-agency text-left'}`} dir={getDir(event.title)} lang={(getDir(event.title)) === 'rtl' ? 'ar' : undefined}>
                                                         {event.title}
                                                     </h3>
-                                                    <p className={`text-sm text-gray-500 leading-relaxed line-clamp-3 ${getDir(event.description) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(event.description)}>
+                                                    <p className={`text-sm text-gray-500 leading-relaxed line-clamp-3 ${getDir(event.description) === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(event.description)} lang={(getDir(event.description)) === 'rtl' ? 'ar' : undefined}>
                                                         {event.description}
                                                     </p>
                                                 </div>
@@ -636,7 +642,7 @@ export default function HomePage() {
                                 <h2 className="font-agency text-3xl text-white mb-4 flex items-center gap-3">
                                     <span className="w-8 h-1 bg-white/50 rounded-full"></span> Vision
                                 </h2>
-                                <p className="font-lato text-lg leading-relaxed text-white/90">
+                                <p className="font-lato text-base md:text-lg leading-relaxed text-white/90">
                                     To be a leading force in transforming education through Qur'an values, excellence in learning, and empowerment of communities.
                                 </p>
                             </div>
@@ -646,7 +652,7 @@ export default function HomePage() {
                                 <h2 className="font-agency text-3xl text-white mb-4 flex items-center gap-3">
                                     <span className="w-8 h-1 bg-white/50 rounded-full"></span> Mission
                                 </h2>
-                                <p className="font-lato text-lg leading-relaxed text-white/90">
+                                <p className="font-lato text-base md:text-lg leading-relaxed text-white/90">
                                     Expanding access to knowledge through Qur'an-centered and community driven education that nurtures both mind and soul.
                                 </p>
                             </div>
@@ -683,7 +689,7 @@ export default function HomePage() {
                         <div className="absolute top-6 left-6 text-6xl text-brand-sand/60 font-serif leading-none">“</div>
                         <div className="absolute bottom-6 right-6 text-6xl text-brand-sand/60 font-serif leading-none">”</div>
                         <div className="relative z-10">
-                            <h2 className="font-arabic text-3xl md:text-5xl text-brand-gold leading-relaxed mb-6 drop-shadow-sm dir-rtl">
+                            <h2 lang="ar" dir="rtl" className="font-arabic text-3xl md:text-5xl text-brand-gold leading-relaxed mb-6 drop-shadow-sm dir-rtl">
                                 قل هل يستوي الذين يعلمون والذين لا يعلمون
                             </h2>
                             <p className="font-agency text-lg md:text-2xl text-brand-brown-dark/90 uppercase tracking-wider mb-3">"Say, 'Are those who know equal to those who do not know?'"</p>
@@ -703,10 +709,7 @@ export default function HomePage() {
                         </div>
                         <h2 className="font-agency text-3xl md:text-5xl mb-4">Stay Connected</h2>
                         <p className="font-lato text-white/80 text-sm md:text-lg mb-10 leading-relaxed max-w-xl mx-auto">Subscribe to our newsletter to receive updates on lectures, community programs, and opportunities to get involved.</p>
-                        <form className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
-                            <input type="email" placeholder="Enter your email address" className="flex-grow px-6 py-4 rounded-full bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-brand-gold focus:bg-white/20 transition-all text-sm md:text-base" />
-                            <button type="button" className="px-10 py-4 rounded-full bg-brand-gold text-white font-bold text-sm md:text-base uppercase tracking-wider hover:bg-white hover:text-brand-brown-dark transition-colors shadow-lg whitespace-nowrap">Subscribe</button>
-                        </form>
+                        <NewsletterForm source="homepage" />
                         <p className="text-[10px] text-white/40 mt-6">We respect your privacy. No spam, ever.</p>
                     </div>
                 </section>

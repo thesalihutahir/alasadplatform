@@ -15,8 +15,10 @@ import {
     ArrowLeft, Search, ImageIcon, Calendar, X, 
     Download, Share2, MapPin, Grid 
 } from 'lucide-react';
+import { useModal } from '@/context/ModalContext';
 
 export default function ViewAlbumPage() {
+    const { showSuccess } = useModal();
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
@@ -119,7 +121,7 @@ export default function ViewAlbumPage() {
             }).catch(console.error);
         } else {
             navigator.clipboard.writeText(window.location.href);
-            alert("Link copied to clipboard!");
+            showSuccess({ title: 'Link copied', message: 'The share link is on your clipboard.', confirmText: 'OK' });
         }
     };
 
@@ -183,7 +185,7 @@ export default function ViewAlbumPage() {
                                     </span>
                                 </div>
 
-                                <h1 className="font-agency text-4xl md:text-6xl font-bold mb-4 leading-tight">
+                                <h1 className="font-agency text-3xl md:text-5xl lg:text-6xl font-bold mb-4 leading-tight">
                                     {album.title}
                                 </h1>
 

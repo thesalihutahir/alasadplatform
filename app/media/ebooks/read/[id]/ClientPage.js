@@ -129,7 +129,7 @@ const CommentsSection = ({ bookId, isArabic }) => {
     };
 
     return (
-        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'}>
+        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
             <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5" /> {isArabic ? 'التعليقات' : 'Discussion'}
             </h3>
@@ -325,7 +325,7 @@ export default function BookReadPage() {
                             </div>
 
                             {/* Details */}
-                            <div className="flex-grow flex flex-col justify-center h-full pt-2 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
+                            <div className="flex-grow flex flex-col justify-center h-full pt-2 text-white" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                                 <div className={`flex flex-wrap items-center gap-3 mb-4 justify-center ${isArabic ? 'md:justify-end' : 'md:justify-start'}`} dir="ltr">
                                     <span className="px-3 py-1 bg-brand-gold text-white rounded-md text-[10px] font-bold uppercase tracking-widest shadow-sm flex items-center gap-1">
                                         <Globe className="w-3 h-3" /> {book.language}
@@ -381,7 +381,7 @@ export default function BookReadPage() {
                     {/* LEFT: INFO & COMMENTS */}
                     <div className="lg:col-span-8">
                         {/* Meta Bar */}
-                        <div className="flex justify-between items-start border-b border-gray-100 pb-6 mb-8" dir={isArabic ? 'rtl' : 'ltr'}>
+                        <div className="flex justify-between items-start border-b border-gray-100 pb-6 mb-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                             <div className="flex gap-6 text-sm text-gray-500 font-bold uppercase tracking-wider">
                                 <div className="flex items-center gap-2"><Calendar className="w-4 h-4 text-brand-gold" /> {formatDate(book.createdAt)}</div>
                                 <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-brand-gold" /> {book.fileSize}</div>
@@ -393,7 +393,7 @@ export default function BookReadPage() {
                         </div>
 
                         {/* Description */}
-                        <div className="prose prose-stone max-w-none text-gray-600 leading-loose font-lato" dir={isArabic ? 'rtl' : 'ltr'}>
+                        <div className="prose prose-stone max-w-none text-gray-600 leading-loose font-lato" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                             <h3 className={`text-xl font-bold text-brand-brown-dark mb-4 ${isArabic ? 'font-tajawal' : 'font-agency'}`}>
                                 {isArabic ? 'حول الكتاب' : 'About this Book'}
                             </h3>

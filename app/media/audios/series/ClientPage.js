@@ -180,7 +180,7 @@ export default function AllSeriesPage() {
                                                         </div>
                                                     </div>
 
-                                                    <div className="p-2.5 md:p-3.5 flex flex-col flex-grow" dir={dir}>
+                                                    <div className="p-2.5 md:p-3.5 flex flex-col flex-grow" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                                         <h3 className={`text-base md:text-lg font-bold text-brand-brown-dark leading-snug mb-2 group-hover:text-brand-gold transition-colors ${dir === 'rtl' ? 'font-tajawal' : 'font-agency'}`}>
                                                             {series.title}
                                                         </h3>

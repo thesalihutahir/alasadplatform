@@ -389,7 +389,7 @@ return (
                                                     <td className="px-6 py-4 text-right">
                                                         <div className="flex justify-end gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
                                                             <button onClick={() => handleQuickView(book)} className="p-2 text-gray-400 hover:text-brand-brown-dark bg-gray-100 rounded-lg md:hidden"><Info className="w-4 h-4" /></button>
-                                                            <a href={book.fileUrl || book.pdfUrl} target="_blank" download className="p-2 text-gray-400 hover:text-green-600 bg-gray-100 rounded-lg"><Download className="w-4 h-4" /></a>
+                                                            <a href={book.fileUrl || book.pdfUrl} target="_blank" rel="noopener noreferrer" download className="p-2 text-gray-400 hover:text-green-600 bg-gray-100 rounded-lg"><Download className="w-4 h-4" /></a>
                                                             <button onClick={() => handleEdit(book.id, 'book')} className="p-2 text-gray-400 hover:text-brand-gold bg-gray-100 rounded-lg"><Edit className="w-4 h-4" /></button>
                                                             <button onClick={() => handleDelete(book.id, 'book')} className="p-2 text-gray-400 hover:text-red-600 bg-gray-100 rounded-lg"><Trash2 className="w-4 h-4" /></button>
                                                         </div>

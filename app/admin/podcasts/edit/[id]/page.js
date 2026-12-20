@@ -334,7 +334,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                                 <div className="text-xs">
                                     <p className="font-bold text-green-700">Audio File Exists</p>
                                     <p className="text-green-600">Upload new file below to replace it.</p>
-                                    <a href={existingAudioUrl} target="_blank" className="text-blue-500 underline mt-1 block">Test Link</a>
+                                    <a href={existingAudioUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline mt-1 block">Test Link</a>
                                 </div>
                             </div>
                         )}

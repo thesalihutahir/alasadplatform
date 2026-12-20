@@ -355,7 +355,7 @@ export default function AdminDonationsPage() {
                                                     <span className="capitalize font-bold text-gray-700">{selectedWorkItem.method}</span>
                                                 </div>
                                                 {selectedWorkItem.bankProofUrl ? (
-                                                    <a href={selectedWorkItem.bankProofUrl} target="_blank" className="text-xs text-blue-600 underline hover:text-blue-800 flex items-center gap-1"><FileText className="w-3 h-3" /> View Receipt</a>
+                                                    <a href={selectedWorkItem.bankProofUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 underline hover:text-blue-800 flex items-center gap-1"><FileText className="w-3 h-3" /> View Receipt</a>
                                                 ) : <span className="text-xs text-gray-400 italic">No receipt uploaded</span>}
                                             </div>
                                     </div>

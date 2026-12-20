@@ -191,7 +191,7 @@ export default function ResearchPage() {
                                     </div>
 
                                     {/* Content Side */}
-                                    <div className="p-8 md:p-12 lg:w-3/5 flex flex-col justify-center" dir={getDir(featuredPaper.researchTitle)}>
+                                    <div className="p-8 md:p-12 lg:w-3/5 flex flex-col justify-center" dir={getDir(featuredPaper.researchTitle)} lang={(getDir(featuredPaper.researchTitle)) === 'rtl' ? 'ar' : undefined}>
                                         <div className="flex items-center gap-3 mb-4" dir="ltr">
                                             <span className="text-[10px] md:text-xs font-bold text-white bg-brand-gold px-3 py-1 rounded-full uppercase tracking-wider">
                                                 {featuredPaper.researchType}

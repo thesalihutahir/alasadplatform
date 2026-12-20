@@ -1,4 +1,5 @@
 import AdminShell from './AdminShell';
+import { AuthContextProvider } from '@/context/AuthContext';
 
 // Server layout: keeps the whole admin area out of search engines and
 // gives every page a "<Page> | Admin" title.
@@ -8,5 +9,9 @@ export const metadata = {
 };
 
 export default function AdminLayout({ children }) {
-  return <AdminShell>{children}</AdminShell>;
+  return (
+    <AuthContextProvider>
+      <AdminShell>{children}</AdminShell>
+    </AuthContextProvider>
+  );
 }

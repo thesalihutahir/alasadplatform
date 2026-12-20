@@ -213,7 +213,7 @@ const handleDownload = async (e, audioItem) => {
                                             </div>
                                             <h3
                                                 className={`font-bold text-sm text-brand-brown-dark leading-tight line-clamp-2 group-hover:text-brand-gold transition-colors ${getDir(item.title) === 'rtl' ? 'font-tajawal' : ''}`}
-                                                dir={getDir(item.title)}
+                                                dir={getDir(item.title)} lang={(getDir(item.title)) === 'rtl' ? 'ar' : undefined}
                                             >
                                                 {item.title}
                                             </h3>
@@ -310,7 +310,7 @@ const handleDownload = async (e, audioItem) => {
                                                         
                                                     </div>
 
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={dir}>
+                                                    <div className="flex-grow min-w-0 py-0.5" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                                         <div className="flex items-center gap-2 mb-1 whitespace-nowrap overflow-hidden" dir="ltr">
                                                             <span className="text-[9px] font-bold text-brand-gold border border-brand-gold/20 px-1.5 py-0.5 rounded uppercase tracking-wider">
                                                                 {audio.category}

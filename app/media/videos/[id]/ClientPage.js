@@ -14,8 +14,10 @@ import { db } from '@/lib/firebase';
 import { doc, collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { getDoc, getDocs } from '@/lib/publicReads';
 import { Play, Calendar, Share2, ListVideo, ArrowRight, ChevronDown, ChevronUp, Film } from 'lucide-react';
+import { useModal } from '@/context/ModalContext';
 
 export default function WatchVideoPage() {
+    const { showSuccess } = useModal();
     const { id } = useParams();
     const [video, setVideo] = useState(null);
     const [relatedVideos, setRelatedVideos] = useState([]);
@@ -100,7 +102,7 @@ export default function WatchVideoPage() {
         if (navigator.share) {
             navigator.share({ title: video?.title, url: window.location.href }).catch(console.error);
         } else {
-            alert("Share URL copied to clipboard!");
+            showSuccess({ title: 'Link copied', message: 'The share link is on your clipboard.', confirmText: 'OK' });
             navigator.clipboard.writeText(window.location.href);
         }
     };
@@ -208,7 +210,7 @@ export default function WatchVideoPage() {
 
                         {/* LEFT: VIDEO INFO */}
                         <div className="lg:col-span-8">
-                            <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm h-full" dir={dir}>
+                            <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm h-full" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                 {/* Control Strip */}
                                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-6" dir="ltr">
                                     <div className="flex items-center gap-3">
@@ -331,7 +333,7 @@ export default function WatchVideoPage() {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={getDir(rel.title)}>
+                                                    <div className="flex-grow min-w-0 py-0.5" dir={getDir(rel.title)} lang={(getDir(rel.title)) === 'rtl' ? 'ar' : undefined}>
                                                         <div className="relative pr-6">
                                                             <h4 className={`text-sm font-bold text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${getDir(rel.title) === 'rtl' ? 'font-tajawal' : 'font-lato'}`}>
                                                                 {rel.title}

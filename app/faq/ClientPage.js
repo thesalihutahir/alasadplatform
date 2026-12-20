@@ -67,7 +67,7 @@ export default function FAQPage() {
                     <div className="inline-flex items-center justify-center p-3 bg-brand-sand/50 rounded-full mb-4 text-brand-brown-dark">
                         <HelpCircle className="w-6 h-6" />
                     </div>
-                    <h1 className="font-agency text-4xl md:text-6xl text-brand-brown-dark mb-4">Frequently Asked Questions</h1>
+                    <h1 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark mb-4">Frequently Asked Questions</h1>
                     <p className="font-lato text-brand-brown text-base md:text-xl max-w-2xl mx-auto">
                         Everything you need to know about our mission, programs, and how you can be part of the change.
                     </p>

@@ -198,7 +198,7 @@ export default function MediaPage() {
                         <div className="mb-8 flex items-end justify-between border-b border-gray-100 pb-4">
                             <div>
                                 <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-1 block">Fresh Content</span>
-                                <h2 className="font-agency text-3xl md:text-4xl text-brand-brown-dark">
+                                <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">
                                     Latest Releases
                                 </h2>
                             </div>

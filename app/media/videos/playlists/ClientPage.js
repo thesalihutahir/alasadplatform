@@ -200,7 +200,7 @@ export default function PlaylistsPage() {
                                                             </div>
                                                         </div>
 
-                                                        <div className="p-2.5 md:p-3.5 flex flex-col flex-grow" dir={dir}>
+                                                        <div className="p-2.5 md:p-3.5 flex flex-col flex-grow" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                                             <div className="relative pr-6 mb-2">
                                                                 <h3 className={`text-base md:text-lg font-bold text-brand-brown-dark leading-snug group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${dir === 'rtl' ? 'font-tajawal' : 'font-agency'}`}>
                                                                     {playlist.title}

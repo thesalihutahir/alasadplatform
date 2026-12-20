@@ -12,8 +12,10 @@ import {
     ArrowLeft, ArrowRight, CreditCard, Landmark, CheckCircle, 
     Copy, User, Mail, Phone, ChevronRight, Lock, Loader2, AlertCircle
 } from 'lucide-react';
+import { useModal } from '@/context/ModalContext';
 
 export default function FundDonationWizard({ fundId }) {
+    const { showError } = useModal();
     const router = useRouter();
 
     const [fund, setFund] = useState(null);
@@ -92,15 +94,15 @@ export default function FundDonationWizard({ fundId }) {
             return newRef;
         } catch (error) {
             console.error("Error creating record:", error);
-            alert("Could not initialize donation. Please try again.");
+            showError('We could not start your donation. Please try again.');
             setProcessing(false);
             return null;
         }
     };
 
     const handleNextStep = () => {
-        if (step === 1 && amount < 100) return alert("Minimum donation is ₦100");
-        if (step === 2 && !donor.email) return alert("Please provide an email address.");
+        if (step === 1 && amount < 100) return showError({ title: 'Amount too low', message: 'The minimum donation is ₦100.' });
+        if (step === 2 && !donor.email) return showError({ title: 'Email needed', message: 'Please provide an email address so we can send your receipt.' });
         setStep(prev => prev + 1);
     };
 
@@ -124,7 +126,7 @@ export default function FundDonationWizard({ fundId }) {
                     if (data.success) {
                         setStep(4);
                     } else {
-                        alert("Payment verification failed. Please contact support.");
+                        showError({ title: 'Payment not confirmed', message: 'We could not confirm your payment yet. If you were charged, please contact us with your reference.' });
                     }
                 } catch (err) {
                     console.error("Verification error", err);
@@ -143,7 +145,7 @@ export default function FundDonationWizard({ fundId }) {
                     });
                     // We don't alert failure here, as the user knowingly closed it.
                     // Just update the DB silently.
-                    alert("Transaction ended.");
+                    showError({ title: 'Payment window closed', message: 'Your payment was not completed. You can try again at any time.' });
                 } catch (error) {
                     console.error("Error verifying on close:", error);
                 } finally {
@@ -175,7 +177,7 @@ export default function FundDonationWizard({ fundId }) {
                         <Image src={fund.coverImage || "/fallback.webp"} alt={fund.title} fill className="object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-8 text-white">
                             <h1 className="font-agency text-4xl md:text-5xl font-bold mb-2">{fund.title}</h1>
-                            {fund.tagline && <p className="text-white/80 font-lato text-lg">{fund.tagline}</p>}
+                            {fund.tagline && <p className="text-white/80 font-lato text-base md:text-lg">{fund.tagline}</p>}
                         </div>
                     </div>
                     <div className="prose prose-lg text-gray-600 leading-relaxed font-lato">

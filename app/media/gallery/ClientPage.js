@@ -14,8 +14,10 @@ import {
     Image as ImageIcon, FolderOpen, MapPin, Calendar, 
     Loader2, X, Download, Share2, ChevronRight 
 } from 'lucide-react';
+import { useModal } from '@/context/ModalContext';
 
 export default function GalleryPage() {
+    const { showSuccess } = useModal();
 
     // --- STATE ---
     const [albums, setAlbums] = useState([]);
@@ -98,7 +100,7 @@ export default function GalleryPage() {
             }).catch(console.error);
         } else {
             navigator.clipboard.writeText(window.location.href);
-            alert("Link copied to clipboard!");
+            showSuccess({ title: 'Link copied', message: 'The share link is on your clipboard.', confirmText: 'OK' });
         }
     };
 
@@ -232,7 +234,7 @@ export default function GalleryPage() {
                                                     <div className="absolute inset-0 bg-brand-brown-dark/0 group-hover:bg-brand-brown-dark/60 transition-colors duration-300"></div>
 
                                                     <div className="absolute inset-0 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-4 group-hover:translate-y-0">
-                                                        <p className="text-white font-agency text-lg leading-none mb-1 line-clamp-2">
+                                                        <p className="text-white font-agency text-base md:text-lg leading-none mb-1 line-clamp-2">
                                                             {getAlbumName(photo.albumId)}
                                                         </p>
                                                         <div className="flex items-center gap-1 text-white/70 text-[10px]">
