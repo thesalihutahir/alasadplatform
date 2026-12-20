@@ -16,14 +16,14 @@ import { getDoc, getDocs } from '@/lib/publicReads';
 import { Play, Calendar, Share2, ListVideo, ArrowRight, ChevronDown, ChevronUp, Film } from 'lucide-react';
 import { useModal } from '@/context/ModalContext';
 
-export default function WatchVideoPage() {
+export default function WatchVideoPage({ initial = null }) {
     const { showSuccess } = useModal();
     const { id } = useParams();
-    const [video, setVideo] = useState(null);
+    const [video, setVideo] = useState(initial); // loaded on the server for search engines
     const [relatedVideos, setRelatedVideos] = useState([]);
     const [nextVideo, setNextVideo] = useState(null); 
     const [playlistId, setPlaylistId] = useState(null); // Added state to hold the playlist ID
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!initial);
 
     const [expandedIds, setExpandedIds] = useState(new Set());
 
@@ -31,11 +31,11 @@ export default function WatchVideoPage() {
     useEffect(() => {
         const fetchVideoData = async () => {
             if (!id) return;
-            setLoading(true);
+            if (!(initial && initial.id === id)) setLoading(true);
 
             try {
                 const docRef = doc(db, "videos", id);
-                const docSnap = await getDoc(docRef);
+                const docSnap = (initial && initial.id === id) ? { id, exists: () => true, data: () => initial } : await getDoc(docRef);
 
                 if (docSnap.exists()) {
                     const videoData = { id: docSnap.id, ...docSnap.data() };
@@ -84,12 +84,12 @@ export default function WatchVideoPage() {
             }
         };
         fetchVideoData();
-    }, [id]);
+    }, [id, initial]);
 
     const formatDate = (dateString) => {
         if (!dateString) return '';
         const date = new Date(dateString);
-        return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' });
     };
 
     const getDir = (text) => {

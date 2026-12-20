@@ -3,6 +3,7 @@ import AllSeriesClientPage from './ClientPage';
 export const runtime = 'nodejs';
 
 export const metadata = {
+  alternates: { canonical: 'https://www.alasadfoundation.org/media/audios/series' },
   title: 'Audio Series | Al-Asad Education Foundation',
   description:
     'Browse all audio series from Al-Asad Education Foundation, including Tafsir, lectures, and structured learning playlists.',

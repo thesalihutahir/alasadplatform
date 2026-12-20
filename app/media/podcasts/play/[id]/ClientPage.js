@@ -26,7 +26,7 @@ import {
 const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' });
 };
 
 const getDir = (text) => {
@@ -228,16 +228,16 @@ const CommentsSection = ({ postId, isArabic }) => {
 // ==========================================
 // MAIN PAGE COMPONENT
 // ==========================================
-export default function PodcastPlayPage() {
+export default function PodcastPlayPage({ initial = null }) {
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
 
-    const [episode, setEpisode] = useState(null);
+    const [episode, setEpisode] = useState(initial); // loaded on the server for search engines
     const [relatedEpisodes, setRelatedEpisodes] = useState([]);
     const [nextEpisode, setNextEpisode] = useState(null);
     const [playlistId, setPlaylistId] = useState(null); 
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!initial);
     const [fileSize, setFileSize] = useState(''); // Holds computed audio file size
 
     const [expandedIds, setExpandedIds] = useState(new Set());
@@ -248,7 +248,7 @@ export default function PodcastPlayPage() {
             try {
                 // 1. Get Episode
                 const docRef = doc(db, "podcasts", id);
-                const docSnap = await getDoc(docRef);
+                const docSnap = (initial && initial.id === id) ? { id, exists: () => true, data: () => initial } : await getDoc(docRef);
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
@@ -329,7 +329,7 @@ export default function PodcastPlayPage() {
         };
 
         fetchEpisodeData();
-    }, [id, router]);
+    }, [id, router, initial]);
 
     // UPDATED: Direct Download Logic via Proxy
     const handleDownload = (e, audioUrl, title) => {

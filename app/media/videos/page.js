@@ -3,6 +3,7 @@ import VideosClientPage from './ClientPage';
 export const runtime = 'nodejs';
 
 export const metadata = {
+  alternates: { canonical: 'https://www.alasadfoundation.org/media/videos' },
   title: 'Video Library | Al-Asad Education Foundation',
   description:
     'Browse the Al-Asad Education Foundation video library. Watch lectures, sermons, and educational recordings in English, Hausa, and Arabic.',

@@ -7,6 +7,7 @@ export async function generateMetadata() {
   const imageUrl = 'https://www.alasadfoundation.org/fallback.webp';
 
   return {
+    alternates: { canonical: 'https://www.alasadfoundation.org/media/videos/playlists' },
     title: 'Video Playlists | Al-Asad Education Foundation',
     description:
       'Browse curated video series including Tafsir, lectures, seminars, and educational collections from Al-Asad Education Foundation.',
