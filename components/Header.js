@@ -91,7 +91,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white font-lato shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+        <div className="flex justify-between items-center h-16 lg:h-20">
 
           {/* =========================================
               LEFT SIDE: Navigation (Desktop) & Menu Trigger (Mobile)
@@ -101,10 +101,10 @@ export default function Header() {
             {/* Mobile Menu Trigger (Visible lg:hidden) */}
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className={`lg:hidden p-3 rounded-full ${ICON_BG_COLOR} text-white focus:outline-none hover:bg-[#d17600] transition-colors mr-4`}
+              className={`lg:hidden p-2.5 rounded-full ${ICON_BG_COLOR} text-white focus:outline-none hover:bg-[#d17600] transition-colors mr-4`}
               aria-expanded={isSidebarOpen}
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
 
             {/* Desktop Navigation (Hidden lg:flex) */}
@@ -160,8 +160,7 @@ export default function Header() {
             <Image 
               src="/headerlogo.svg" 
               alt="Al-Asad Education Foundation Logo" 
-              // Changed size from h-20 to h-12 for better balance on desktop
-              className="h-12 lg:h-14 w-auto object-contain max-h-full transition-all duration-300" 
+              className="h-9 lg:h-11 w-auto object-contain max-h-full transition-all duration-300" 
               width={200}
               height={80}
               priority 
