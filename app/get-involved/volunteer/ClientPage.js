@@ -6,14 +6,15 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CustomSelect from '@/components/CustomSelect'; 
 import { useModal } from '@/context/ModalContext'; 
-import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
+import { useFormGuard } from '@/components/FormGuard';
 import { BookOpen, Truck, Laptop, HeartHandshake, Calendar, User, Phone, Mail, MapPin, Loader2, Globe } from 'lucide-react';
 
 export default function VolunteerPage() {
     const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const guard = useFormGuard();
     const [isLoadingStates, setIsLoadingStates] = useState(false);
 
     // Form Data
@@ -104,7 +105,7 @@ export default function VolunteerPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!formData.fullName || !formData.phone || !formData.nationality) {
+        if (!formData.fullName || !formData.email || !formData.phone || !formData.nationality) {
             showError({ title: 'Missing details', message: 'Please fill in all required fields.' });
             return;
         }
@@ -112,11 +113,9 @@ export default function VolunteerPage() {
         setIsSubmitting(true);
 
         try {
-            await addDoc(collection(db, "volunteers"), {
-                ...formData,
-                status: "Pending",
-                submittedAt: serverTimestamp()
-            });
+            const result = await submitPublicForm('volunteer', formData, guard.extras());
+            if (!result.ok) { showError(formErrorMessage(result)); return; }
+            guard.reset();
 
             // Reset
             setFormData({
@@ -210,7 +209,8 @@ export default function VolunteerPage() {
                                 </div>
                                 <p className="font-lato text-sm text-gray-500 mb-8 pl-1">Fill out this form to join the team.</p>
 
-                                <form onSubmit={handleSubmit} className="space-y-8">
+                                <form onSubmit={handleSubmit} className="space-y-8 relative">
+                                    {guard.element}
                                     <div className="space-y-5">
                                         <h3 className="font-agency text-lg text-brand-brown-dark uppercase tracking-wider border-b border-gray-100 pb-2 flex items-center gap-2"><User className="w-4 h-4 text-brand-gold" /> Personal Details</h3>
                                         
@@ -225,8 +225,8 @@ export default function VolunteerPage() {
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Email</label>
-                                            <div className="relative"><input type="email" name="email" value={formData.email} onChange={handleChange} className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="you@example.com" /><Mail className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
+                                            <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Email *</label>
+                                            <div className="relative"><input type="email" name="email" required value={formData.email} onChange={handleChange} className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="you@example.com" /><Mail className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
                                         </div>
 
                                         {/* Dynamic Nationality & State */}

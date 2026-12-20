@@ -5,13 +5,13 @@
 // unexpected reports, rename the header to "Content-Security-Policy" to enforce it.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com https://js.paystack.co https://www.googletagmanager.com https://connect.facebook.net https://apis.google.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com https://js.paystack.co https://www.googletagmanager.com https://connect.facebook.net https://apis.google.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://paystack.com https://*.paystack.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "media-src 'self' blob: https://firebasestorage.googleapis.com https://storage.googleapis.com",
   "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://api.paystack.co https://countriesnow.space https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://unpkg.com",
-  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://checkout.paystack.com https://*.paystack.co https://*.paystack.com https://www.google.com https://maps.google.com https://*.firebaseapp.com",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://checkout.paystack.com https://*.paystack.co https://*.paystack.com https://www.google.com https://maps.google.com https://*.firebaseapp.com https://challenges.cloudflare.com",
   "worker-src 'self' blob: https://unpkg.com",
   "object-src 'none'",
   "base-uri 'self'",
