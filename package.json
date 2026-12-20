@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs"
+    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs"
   },
   "dependencies": {
     "firebase": "13.5.1",

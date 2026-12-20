@@ -39,7 +39,7 @@ export default function SubscribersPage() {
             const key = String(s.email || '').toLowerCase();
             if (!key || seen.has(key)) return false;
             seen.add(key);
-            return true;
+            return s.status !== 'Unsubscribed'; // people who used the unsubscribe link are hidden
         });
     }, [items]);
     const filtered = useMemo(() => unique.filter((s) => String(s.email).toLowerCase().includes(q.toLowerCase())), [unique, q]);
@@ -66,7 +66,7 @@ export default function SubscribersPage() {
 
     return (
         <div className="space-y-6 pb-20">
-            <PageHeader title="Subscribers" description="People who signed up for the newsletter on the website.">
+            <PageHeader title="Subscribers" description="People who signed up for the newsletter on the website. Anyone who unsubscribes from an email is removed from this list automatically.">
                 <ExportMenu onExport={onExport} disabled={!filtered.length} />
             </PageHeader>
             {!canWrite && <ReadOnlyNotice>You have view-only access. Only a Super Admin can remove subscribers.</ReadOnlyNotice>}

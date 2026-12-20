@@ -6,8 +6,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CustomSelect from '@/components/CustomSelect'; 
 import { useModal } from '@/context/ModalContext'; 
-import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
+import { useFormGuard } from '@/components/FormGuard';
 import { 
     ShieldCheck, Users, TrendingUp, Briefcase, Building2, Lightbulb, Handshake, 
     Mail, User, Building, Loader2, Target, Phone, Globe, Warehouse, MessageCircle 
@@ -41,6 +41,7 @@ const COUNTRIES = [
 export default function PartnerPage() {
     const { showSuccess, showError } = useModal();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const guard = useFormGuard();
 
     // Form State
     const [phoneCode, setPhoneCode] = useState("+234");
@@ -90,12 +91,9 @@ export default function PartnerPage() {
         setIsSubmitting(true);
 
         try {
-            await addDoc(collection(db, "partners"), {
-                ...formData,
-                phone: `${phoneCode} ${phoneNumber}`, // Combine Code + Number
-                status: "New",
-                submittedAt: serverTimestamp()
-            });
+            const result = await submitPublicForm('partner', { ...formData, phone: `${phoneCode} ${phoneNumber}` }, guard.extras());
+            if (!result.ok) { showError(formErrorMessage(result)); return; }
+            guard.reset();
 
             // Reset Form
             setFormData({
@@ -172,7 +170,8 @@ export default function PartnerPage() {
                             <p className="font-lato text-sm md:text-lg text-gray-500 max-w-lg mx-auto">Fill out the form below representing your organization. We will get back to you to schedule a meeting.</p>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-6 md:space-y-8">
+                        <form onSubmit={handleSubmit} className="space-y-6 md:space-y-8 relative">
+                            {guard.element}
                             
                             {/* Row 1 */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
