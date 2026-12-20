@@ -32,7 +32,7 @@ const PdfViewer = dynamic(() => import('@/components/PdfViewer'), {
 const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = dateString.toDate ? dateString.toDate() : new Date(dateString);
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' });
 };
 
 // --- COMPONENT: Social Share ---
@@ -190,15 +190,15 @@ const CommentsSection = ({ bookId, isArabic }) => {
 // ==========================================
 // MAIN PAGE COMPONENT
 // ==========================================
-export default function BookReadPage() {
+export default function BookReadPage({ initial = null }) {
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
 
     // --- STATE ---
-    const [book, setBook] = useState(null);
+    const [book, setBook] = useState(initial); // loaded on the server for search engines
     const [relatedBooks, setRelatedBooks] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!initial);
     const [isReading, setIsReading] = useState(false); 
 
     useEffect(() => {
@@ -207,7 +207,7 @@ export default function BookReadPage() {
             try {
                 // 1. Get Book Data
                 const docRef = doc(db, "ebooks", id);
-                const docSnap = await getDoc(docRef);
+                const docSnap = (initial && initial.id === id) ? { id, exists: () => true, data: () => initial } : await getDoc(docRef);
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
@@ -252,7 +252,7 @@ export default function BookReadPage() {
         };
 
         fetchBookData();
-    }, [id, router]);
+    }, [id, router, initial]);
 
     // Handle Download (and track it)
     const handleDownload = async () => {

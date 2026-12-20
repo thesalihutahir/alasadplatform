@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import PodcastPlayClientPage from './ClientPage';
-import { getDocForMeta, absoluteImage, SITE_URL } from '@/lib/seo';
+import { getDocForMeta, absoluteImage, SITE_URL, getInitialItem } from '@/lib/seo';
+
+import JsonLd from '@/components/JsonLd';
+import { podcastLd } from '@/lib/structuredData';
 
 export const runtime = 'nodejs';
 
@@ -33,6 +36,14 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function Page() {
-  return <PodcastPlayClientPage />;
+export default async function Page({ params }) {
+  const { id } = await params;
+  // Loaded on the server (shared with generateMetadata) so the content is in the HTML.
+  const initial = await getInitialItem('podcasts', id);
+  return (
+    <>
+      <JsonLd data={podcastLd(initial, id)} />
+      <PodcastPlayClientPage initial={initial} />
+    </>
+  );
 }

@@ -3,6 +3,7 @@ import AudiosClientPage from './ClientPage';
 export const runtime = 'nodejs';
 
 export const metadata = {
+  alternates: { canonical: 'https://www.alasadfoundation.org/media/audios' },
   title: 'Audio Library | Al-Asad Education Foundation',
   description:
     'Listen to sermons, tafsir, and educational audio series from Al-Asad Education Foundation, organized by language and topic.',

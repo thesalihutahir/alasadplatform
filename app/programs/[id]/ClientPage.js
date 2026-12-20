@@ -23,14 +23,14 @@ import {
     Check
 } from 'lucide-react';
 
-export default function ProgramDetailsPage() {
+export default function ProgramDetailsPage({ initial = null }) {
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
 
-    const [program, setProgram] = useState(null);
+    const [program, setProgram] = useState(initial); // loaded on the server for search engines
     const [relatedPrograms, setRelatedPrograms] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!initial);
 
     // Share State
     const [copied, setCopied] = useState(false);
@@ -38,8 +38,9 @@ export default function ProgramDetailsPage() {
     // Helper: Format Date
     const formatDate = (timestamp) => {
         if (!timestamp) return 'N/A';
-        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp.seconds * 1000);
-        return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        const date = timestamp.toDate ? timestamp.toDate() : (typeof timestamp.seconds === 'number' ? new Date(timestamp.seconds * 1000) : new Date(timestamp));
+        if (isNaN(date.getTime())) return 'N/A';
+        return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' });
     };
 
     // 1. Fetch Program Data
@@ -49,7 +50,7 @@ export default function ProgramDetailsPage() {
             try {
                 // A. Main Program
                 const docRef = doc(db, "programs", id);
-                const docSnap = await getDoc(docRef);
+                const docSnap = (initial && initial.id === id) ? { id, exists: () => true, data: () => initial } : await getDoc(docRef);
 
                 if (docSnap.exists()) {
                     const data = { id: docSnap.id, ...docSnap.data() };
@@ -79,7 +80,7 @@ export default function ProgramDetailsPage() {
         };
 
         fetchData();
-    }, [id, router]);
+    }, [id, router, initial]);
 
     // 2. Share Functionality
     const handleShare = async () => {

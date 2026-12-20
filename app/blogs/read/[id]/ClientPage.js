@@ -26,7 +26,7 @@ const formatDate = (dateString, locale = 'en-GB') => {
         // Handle Firestore Timestamp or string
         const date = dateString.toDate ? dateString.toDate() : new Date(dateString);
         return date.toLocaleDateString(locale, { 
-            day: 'numeric', month: 'long', year: 'numeric' 
+            day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos'
         });
     } catch (e) { return String(dateString); }
 };
@@ -382,18 +382,23 @@ const ResearchLayout = ({ post, collectionName }) => {
 // ==========================================
 // MAIN PAGE COMPONENT
 // ==========================================
-export default function BlogPostPage() {
+export default function BlogPostPage({ initial = null }) {
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
-    const [post, setPost] = useState(null);
-    const [collectionName, setCollectionName] = useState('articles'); // Default
+    // `initial` is the post loaded on the server, so the full text is in the HTML search engines see.
+    const [post, setPost] = useState(initial?.item || null);
+    const [collectionName, setCollectionName] = useState(initial?.collection || 'articles');
     const [relatedPosts, setRelatedPosts] = useState([]); // For News
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!initial);
 
     useEffect(() => {
         const fetchPostData = async () => {
             if (!id) return;
+            if (initial && initial.item?.id === id) {
+                if (initial.collection === 'news') await loadRelatedNews();
+                return;
+            }
             setLoading(true);
             try {
                 // 1. Try finding it in 'articles'
@@ -421,12 +426,7 @@ export default function BlogPostPage() {
                     setPost(postData);
 
                     // If it's News, fetch related news
-                    if (foundCollection === 'news') {
-                        const qRelated = query(collection(db, "news"), where("status", "==", "Published"), orderBy("createdAt", "desc"), limit(4));
-                        const relatedSnap = await getDocs(qRelated);
-                        const related = relatedSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.id !== id).slice(0, 3);
-                        setRelatedPosts(related);
-                    }
+                    if (foundCollection === 'news') await loadRelatedNews();
                 } else {
                     setPost(null);
                 }
@@ -436,8 +436,17 @@ export default function BlogPostPage() {
                 setLoading(false); 
             }
         };
+        const loadRelatedNews = async () => {
+            try {
+                const qRelated = query(collection(db, "news"), where("status", "==", "Published"), orderBy("createdAt", "desc"), limit(4));
+                const relatedSnap = await getDocs(qRelated);
+                setRelatedPosts(relatedSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.id !== id).slice(0, 3));
+            } catch (error) {
+                console.error("Error fetching related news:", error);
+            }
+        };
         fetchPostData();
-    }, [id]);
+    }, [id, initial]);
 
     if (loading) return <Loader size="lg" className="h-screen bg-brand-sand" />;
 

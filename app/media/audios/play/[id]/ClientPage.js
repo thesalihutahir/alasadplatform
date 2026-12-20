@@ -34,7 +34,7 @@ const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
     if (isNaN(date.getTime())) return '';
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' });
 };
 
 const getDir = (text) => {
@@ -209,16 +209,17 @@ const CommentsSection = ({ audioId, isArabic }) => {
     );
 };
 
-export default function AudioPlayPage() {
+export default function AudioPlayPage({ initial = null }) {
     const params = useParams();
     const router = useRouter();
     const id = params?.id;
 
-    const [audio, setAudio] = useState(null);
+    // `initial` is loaded on the server so the title and description are in the HTML for search engines.
+    const [audio, setAudio] = useState(initial);
     const [relatedAudios, setRelatedAudios] = useState([]);
     const [seriesImage, setSeriesImage] = useState(null);
     const [seriesId, setSeriesId] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!initial);
 
     const [isPlaying, setIsPlaying] = useState(false);
     const [expandedIds, setExpandedIds] = useState(new Set());
@@ -228,11 +229,16 @@ export default function AudioPlayPage() {
             if (!id) return;
             try {
                 const docRef = doc(db, 'audios', id);
-                const docSnap = await getDoc(docRef);
+                let data = null;
+                if (initial && initial.id === id) {
+                    data = initial;
+                } else {
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) data = docSnap.data();
+                }
 
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    setAudio({ id: docSnap.id, ...data });
+                if (data) {
+                    setAudio({ ...data, id });
                     try {
                         const playKey = `played_audio_${id}`;
                         if (typeof window !== 'undefined' && !window.sessionStorage.getItem(playKey)) {
@@ -286,7 +292,7 @@ export default function AudioPlayPage() {
         };
 
         fetchAudioData();
-    }, [id, router]);
+    }, [id, router, initial]);
 
     const buildForcedDownloadUrl = (url, filename) => {
   if (!url) return url;
