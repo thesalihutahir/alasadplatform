@@ -146,7 +146,7 @@ const CommentsSection = ({ postId, collectionName, isArabic }) => {
     };
 
     return (
-        <div className={`bg-brand-sand/20 rounded-2xl p-6 md:p-8 mt-12 border border-brand-brown/5 ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'}>
+        <div className={`bg-brand-sand/20 rounded-2xl p-6 md:p-8 mt-12 border border-brand-brown/5 ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
             <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5" /> {isArabic ? `التعليقات (${comments.length})` : `Discussion (${comments.length})`}
             </h3>
@@ -216,7 +216,7 @@ const ArticleLayout = ({ post, collectionName }) => {
                         </div>
                     </div>
 
-                    <div className="px-6 py-8 md:px-12 md:py-12" dir={isArabic ? 'rtl' : 'ltr'}>
+                    <div className="px-6 py-8 md:px-12 md:py-12" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         {/* Meta */}
                         <div className={`flex flex-wrap items-center gap-4 text-xs md:text-sm text-gray-500 mb-8 pb-6 border-b border-gray-100 ${isArabic ? 'justify-end' : 'justify-start'}`}>
                             <div className="flex items-center gap-2" dir="ltr">
@@ -289,7 +289,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
                                 <h1 className={`text-3xl md:text-5xl text-white leading-tight drop-shadow-md ${isArabic ? 'font-tajawal font-bold' : 'font-agency'}`}>{post.headline}</h1>
                             </div>
                         </div>
-                        <div className="p-8 md:p-10" dir={isArabic ? 'rtl' : 'ltr'}>
+                        <div className="p-8 md:p-10" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                             <div className={`flex flex-col md:flex-row md:items-center gap-4 mb-8 border-b border-gray-100 pb-4 ${isArabic ? 'md:flex-row-reverse' : 'md:justify-between'}`}>
                                 <div className="flex items-center gap-2 text-sm font-bold text-gray-500" dir="ltr"><Calendar className="w-4 h-4 text-brand-gold" /> {formatDate(eventDate)}</div>
                                 <div className="flex items-center gap-4">
@@ -309,7 +309,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
                     </div>
                 </div>
                 <div className="lg:col-span-4 space-y-6">
-                    <div className="bg-brand-brown-dark rounded-3xl p-8 text-white shadow-lg relative overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'}>
+                    <div className="bg-brand-brown-dark rounded-3xl p-8 text-white shadow-lg relative overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         <div className="absolute top-0 right-0 w-40 h-40 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-10 -mt-10"></div>
                         <h3 className={`text-2xl mb-6 relative z-10 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-agency'}`}>{isArabic ? 'أحدث الأخبار' : 'Latest Updates'}</h3>
                         <div className="space-y-6 relative z-10">
@@ -343,7 +343,7 @@ const ResearchLayout = ({ post, collectionName }) => {
         <div className="bg-[#f0f2f5] min-h-screen py-12 px-4 md:px-8 font-lato">
             <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div className="lg:col-span-3 order-2 lg:order-1 space-y-6">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200" dir={isArabic ? 'rtl' : 'ltr'}>
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         <h4 className={`text-xl text-gray-900 mb-4 flex items-center gap-2 ${isArabic ? 'font-tajawal font-bold' : 'font-agency'}`}><Layers className="w-5 h-5 text-blue-600" /> {isArabic ? 'تفاصيل البحث' : 'Details'}</h4>
                         <div className={`space-y-4 text-sm ${isArabic ? 'text-right' : 'text-left'}`}>
                             <div className="pb-3 border-b border-gray-100"><span className="block text-xs text-gray-400 uppercase font-bold">{isArabic ? 'تاريخ النشر' : 'Published'}</span> <span className="font-bold text-gray-700">{formatDate(publishDate)}</span></div>
@@ -351,11 +351,11 @@ const ResearchLayout = ({ post, collectionName }) => {
                             <div><span className="block text-xs text-gray-400 uppercase font-bold">{isArabic ? 'النوع' : 'Type'}</span> <span className="font-bold text-blue-600">{post.researchType}</span></div>
                         </div>
                     </div>
-                    {post.pdfUrl && <a href={post.pdfUrl} target="_blank" className="block w-full py-4 bg-blue-600 text-white font-bold text-center rounded-xl shadow-lg hover:bg-blue-700 transition-colors flex justify-center items-center gap-2"><Download className="w-5 h-5" /> {isArabic ? 'تحميل PDF' : 'Download PDF'}</a>}
-                    {post.doi && <a href={post.doi} target="_blank" className="block w-full py-4 bg-white border border-gray-300 text-gray-700 font-bold text-center rounded-xl shadow-sm hover:bg-gray-50 transition-colors flex justify-center items-center gap-2"><LinkIcon className="w-4 h-4" /> DOI Link</a>}
+                    {post.pdfUrl && <a href={post.pdfUrl} target="_blank" rel="noopener noreferrer" className="block w-full py-4 bg-blue-600 text-white font-bold text-center rounded-xl shadow-lg hover:bg-blue-700 transition-colors flex justify-center items-center gap-2"><Download className="w-5 h-5" /> {isArabic ? 'تحميل PDF' : 'Download PDF'}</a>}
+                    {post.doi && <a href={post.doi} target="_blank" rel="noopener noreferrer" className="block w-full py-4 bg-white border border-gray-300 text-gray-700 font-bold text-center rounded-xl shadow-sm hover:bg-gray-50 transition-colors flex justify-center items-center gap-2"><LinkIcon className="w-4 h-4" /> DOI Link</a>}
                 </div>
                 <div className="lg:col-span-9 order-1 lg:order-2">
-                    <div className="bg-white p-8 md:p-12 rounded-[2rem] shadow-xl border border-gray-200" dir={isArabic ? 'rtl' : 'ltr'}>
+                    <div className="bg-white p-8 md:p-12 rounded-[2rem] shadow-xl border border-gray-200" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         <div className={`flex gap-3 mb-6 ${isArabic ? 'justify-start' : ''}`}>
                             <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border border-blue-100">{post.status || "Published"}</span>
                             <span className="bg-gray-50 text-gray-600 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border border-gray-200">{post.language}</span>

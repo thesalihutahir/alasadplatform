@@ -138,7 +138,7 @@ export default function UpdatesPage() {
                                     </div>
 
                                     {/* Content Side */}
-                                    <div className="p-8 md:p-12 text-white flex flex-col justify-center md:w-1/2" dir={featured.language === 'Arabic' ? 'rtl' : 'ltr'}>
+                                    <div className="p-8 md:p-12 text-white flex flex-col justify-center md:w-1/2" dir={featured.language === 'Arabic' ? 'rtl' : 'ltr'} lang={(featured.language === 'Arabic' ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                                         <div className="flex items-center gap-2 mb-4 opacity-80" dir="ltr">
                                             <Calendar className="w-4 h-4" />
                                             <span className="text-sm font-bold">{getDateParts(featured.eventDate).full}</span>
@@ -210,7 +210,7 @@ export default function UpdatesPage() {
                                                 </div>
 
                                                 {/* Content */}
-                                                <div className="flex flex-col flex-grow w-full" dir={isArabic ? 'rtl' : 'ltr'}>
+                                                <div className="flex flex-col flex-grow w-full" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                                                     <span className="md:hidden text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">
                                                         {displayCat}
                                                     </span>

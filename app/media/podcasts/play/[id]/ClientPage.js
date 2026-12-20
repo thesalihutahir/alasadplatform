@@ -168,7 +168,7 @@ const CommentsSection = ({ postId, isArabic }) => {
     };
 
     return (
-        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'}>
+        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
             <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5 text-brand-gold" /> {isArabic ? 'التعليقات' : 'Discussion'}
             </h3>
@@ -436,7 +436,7 @@ export default function PodcastPlayPage() {
 
                         {/* LEFT: EPISODE INFO */}
                         <div className="lg:col-span-8">
-                            <div className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-sm h-full" dir={dir}>
+                            <div className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-sm h-full" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
 
                                 {/* Control Strip */}
                                 <div className="flex items-center justify-between gap-2 mb-6 border-b border-gray-50 pb-6 overflow-x-auto scrollbar-hide whitespace-nowrap" dir="ltr">
@@ -595,7 +595,7 @@ export default function PodcastPlayPage() {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={getDir(rel.title)}>
+                                                    <div className="flex-grow min-w-0 py-0.5" dir={getDir(rel.title)} lang={(getDir(rel.title)) === 'rtl' ? 'ar' : undefined}>
                                                         <div className="relative pr-6">
                                                             <h4 className={`text-sm font-bold text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${getDir(rel.title) === 'rtl' ? 'font-tajawal' : 'font-lato'}`}>
                                                                 {rel.title}

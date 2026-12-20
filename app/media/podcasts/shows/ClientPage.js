@@ -212,7 +212,7 @@ export default function AllShowsPage() {
                                                             </div>
                                                         </div>
 
-                                                        <div className="p-2.5 md:p-3.5 flex flex-col flex-grow" dir={dirTitle}>
+                                                        <div className="p-2.5 md:p-3.5 flex flex-col flex-grow" dir={dirTitle} lang={(dirTitle) === 'rtl' ? 'ar' : undefined}>
                                                             <div className="relative pr-6 mb-2">
                                                                 <h3 className={`text-base md:text-lg font-bold text-brand-brown-dark leading-snug group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${dirTitle === 'rtl' ? 'font-tajawal' : 'font-agency'}`}>
                                                                     {show.title}

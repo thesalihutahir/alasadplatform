@@ -172,7 +172,7 @@ export default function AboutPage() {
                             
                             <div className="mt-10 pt-8 border-t border-gray-100 flex items-center justify-between">
                                 <div>
-                                    <p className="font-arabic text-3xl text-brand-brown-dark opacity-80">الشيخ منير جعفر</p>
+                                    <p lang="ar" dir="rtl" className="font-arabic text-3xl text-brand-brown-dark opacity-80">الشيخ منير جعفر</p>
                                 </div>
                             </div>
                         </div>

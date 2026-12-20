@@ -149,7 +149,7 @@ const CommentsSection = ({ audioId, isArabic }) => {
     };
 
     return (
-        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'}>
+        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
             <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5 text-brand-gold" /> {isArabic ? 'التعليقات' : 'Discussion'}
             </h3>
@@ -420,7 +420,7 @@ const handleDownload = async (e, audioUrl, filename) => {
                 <div className="max-w-[1200px] mx-auto px-4 md:px-8 lg:px-12 relative z-20 -mt-24 lg:-mt-36">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                         <div className="lg:col-span-8 space-y-8">
-                            <div className="bg-white rounded-3xl p-5 md:p-8 border border-gray-100 shadow-sm" dir={dir}>
+                            <div className="bg-white rounded-3xl p-5 md:p-8 border border-gray-100 shadow-sm" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                 <div className="flex flex-col md:flex-row gap-6 items-center md:items-stretch mb-6">
                                     <div className="relative w-full md:w-[260px] aspect-square rounded-2xl overflow-hidden shadow-xl border border-gray-100 bg-gray-50 flex-shrink-0">
                                         <Image src={coverImage} alt={audio.title} fill className={`object-cover transition-transform duration-700 ${isPlaying ? 'scale-105' : 'scale-100'}`} />
@@ -540,7 +540,7 @@ const handleDownload = async (e, audioUrl, filename) => {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={itemDir}>
+                                                    <div className="flex-grow min-w-0 py-0.5" dir={itemDir} lang={(itemDir) === 'rtl' ? 'ar' : undefined}>
                                                         <div className="relative pr-6">
                                                             <h4 className={`text-sm font-bold text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${itemDir === 'rtl' ? 'font-tajawal' : 'font-lato'}`}>
                                                                 {item.title}

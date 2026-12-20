@@ -191,7 +191,7 @@ export default function ViewShowPage() {
                 </div>
 
                 <div className="max-w-[1400px] lg:max-w-[1000px] xl:max-w-[1100px] mx-auto px-4 relative z-20 -mt-24 lg:-mt-36 mb-12">
-                    <div className="bg-white rounded-[2rem] shadow-2xl border border-gray-100 p-6 md:p-10 lg:p-12 relative" dir={dir}>
+                    <div className="bg-white rounded-[2rem] shadow-2xl border border-gray-100 p-6 md:p-10 lg:p-12 relative" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                         <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none z-0">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-brand-sand/30 rounded-full blur-[80px]"></div>
                         </div>
@@ -232,7 +232,7 @@ export default function ViewShowPage() {
                                     )}
                                 </div>
 
-                                <p className={`text-gray-600 text-sm md:text-base lg:text-lg max-w-2xl leading-relaxed mb-8 w-full lg:text-center ${getDir(show.description || "") === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(show.description || "")}>
+                                <p className={`text-gray-600 text-sm md:text-base lg:text-lg max-w-2xl leading-relaxed mb-8 w-full lg:text-center ${getDir(show.description || "") === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(show.description || "")} lang={(getDir(show.description || "")) === 'rtl' ? 'ar' : undefined}>
                                     {show.description || "Browse all episodes in this show below. Episodes can be sorted newest or oldest."}
                                 </p>
 
@@ -283,7 +283,7 @@ export default function ViewShowPage() {
                                     }}
                                     placeholder={isArabic ? "بحث في الحلقات..." : "Search episodes..."}
                                     className={`w-full ${isArabic ? 'pr-10 pl-10 text-right font-arabic' : 'pl-10 pr-10'} py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-gold/50 transition-all shadow-sm`}
-                                    dir={isArabic ? 'rtl' : 'ltr'}
+                                    dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}
                                 />
                                 {searchTerm && (
                                     <button
@@ -348,7 +348,7 @@ export default function ViewShowPage() {
                                                 )}
                                             </div>
 
-                                            <div className="flex-grow min-w-0 py-0.5" dir={epDir}>
+                                            <div className="flex-grow min-w-0 py-0.5" dir={epDir} lang={(epDir) === 'rtl' ? 'ar' : undefined}>
                                                 <div className="flex flex-wrap items-center gap-2 mb-1" dir="ltr">
                                                     {ep.category && (
                                                         <span className="text-[9px] font-bold text-brand-gold border border-brand-gold/20 px-1.5 py-0.5 rounded uppercase tracking-wider">

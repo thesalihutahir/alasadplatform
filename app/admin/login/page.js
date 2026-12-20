@@ -175,7 +175,7 @@ export default function AdminLoginPage() {
             </Suspense>
 
             <p className="mt-6 text-[10px] text-gray-400 font-mono z-10 opacity-60">
-                System v1.0 • Protected by SecureGuard
+                Authorised staff only • Access is logged
             </p>
         </div>
     );

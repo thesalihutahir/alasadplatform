@@ -218,7 +218,7 @@ const handleDownload = async (e, audioItem) => {
                 </div>
 
                 <div className="max-w-[1400px] lg:max-w-[1000px] xl:max-w-[1100px] mx-auto px-4 relative z-20 -mt-24 lg:-mt-36 mb-12">
-                    <div className="bg-white rounded-[2rem] shadow-2xl border border-gray-100 p-6 md:p-10 lg:p-12 relative" dir={dir}>
+                    <div className="bg-white rounded-[2rem] shadow-2xl border border-gray-100 p-6 md:p-10 lg:p-12 relative" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                         <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none z-0">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-brand-sand/30 rounded-full blur-[80px]"></div>
                         </div>
@@ -254,7 +254,7 @@ const handleDownload = async (e, audioItem) => {
                                     </span>
                                 </div>
 
-                                <p className={`text-gray-600 text-sm md:text-base lg:text-lg max-w-2xl leading-relaxed mb-8 w-full lg:text-center ${getDir(series.description || '') === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(series.description || '')}>
+                                <p className={`text-gray-600 text-sm md:text-base lg:text-lg max-w-2xl leading-relaxed mb-8 w-full lg:text-center ${getDir(series.description || '') === 'rtl' ? 'font-arabic text-right' : 'font-lato text-left'}`} dir={getDir(series.description || '')} lang={(getDir(series.description || '')) === 'rtl' ? 'ar' : undefined}>
                                     {series.description || 'Browse all audio tracks in this series below. Use search and sort to quickly find what you need.'}
                                 </p>
 
@@ -300,7 +300,7 @@ const handleDownload = async (e, audioItem) => {
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder={isArabic ? 'بحث في السلسلة...' : 'Search tracks...'}
                                     className={`w-full ${isArabic ? 'pr-10 pl-10 text-right font-arabic' : 'pl-10 pr-10'} py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-gold/50 transition-all shadow-sm`}
-                                    dir={isArabic ? 'rtl' : 'ltr'}
+                                    dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}
                                 />
                                 {searchTerm && (
                                     <button
@@ -355,7 +355,7 @@ const handleDownload = async (e, audioItem) => {
                                             </div>
                                         </div>
 
-                                        <div className="flex-grow min-w-0 py-0.5" dir={audioDir}>
+                                        <div className="flex-grow min-w-0 py-0.5" dir={audioDir} lang={(audioDir) === 'rtl' ? 'ar' : undefined}>
                                             <div className="flex items-center gap-2 mb-1 whitespace-nowrap" dir="ltr">
                                                 <span className="text-[10px] text-gray-400 font-medium flex items-center gap-1 truncate">
                                                     <Calendar className="w-3 h-3" /> {formatDate(audio.date)}

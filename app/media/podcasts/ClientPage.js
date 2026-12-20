@@ -184,7 +184,7 @@ export default function PodcastsPage() {
                                                 </div>
                                                 <h3
                                                     className="font-bold text-sm text-brand-brown-dark leading-tight line-clamp-2 group-hover:text-brand-gold transition-colors"
-                                                    dir={getDir(show.title)}
+                                                    dir={getDir(show.title)} lang={(getDir(show.title)) === 'rtl' ? 'ar' : undefined}
                                                 >
                                                     {show.title}
                                                 </h3>
@@ -290,7 +290,7 @@ export default function PodcastsPage() {
                                                     </div>
 
                                                     {/* Info Stack */}
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={dir}>
+                                                    <div className="flex-grow min-w-0 py-0.5" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                                         <div className="flex flex-wrap items-center gap-2 mb-1" dir="ltr">
                                                             <span className="text-[9px] font-bold text-brand-gold border border-brand-gold/20 px-1.5 py-0.5 rounded uppercase tracking-wider">
                                                                 {ep.category || 'Podcast'}

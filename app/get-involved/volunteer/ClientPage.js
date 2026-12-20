@@ -11,7 +11,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { BookOpen, Truck, Laptop, HeartHandshake, Calendar, User, Phone, Mail, MapPin, Loader2, Globe } from 'lucide-react';
 
 export default function VolunteerPage() {
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoadingStates, setIsLoadingStates] = useState(false);
@@ -105,7 +105,7 @@ export default function VolunteerPage() {
         e.preventDefault();
 
         if (!formData.fullName || !formData.phone || !formData.nationality) {
-            alert("Please fill in all required fields.");
+            showError({ title: 'Missing details', message: 'Please fill in all required fields.' });
             return;
         }
 
@@ -133,7 +133,7 @@ export default function VolunteerPage() {
 
         } catch (error) {
             console.error("Error submitting:", error);
-            alert("Failed to submit. Please try again.");
+            showError('We could not submit your form. Please check your connection and try again.');
         } finally {
             setIsSubmitting(false);
         }

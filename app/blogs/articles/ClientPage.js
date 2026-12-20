@@ -11,6 +11,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy } from 'firebase/firestore';
 import { getDocs } from '@/lib/publicReads';
 import { Clock, User, Tag, ChevronRight, Search, Mail, Globe } from 'lucide-react';
+import NewsletterForm from '@/components/NewsletterForm';
 
 export default function ArticlesPage() {
 
@@ -248,14 +249,7 @@ export default function ArticlesPage() {
                             <Mail className="w-8 h-8 text-brand-gold mb-4" />
                             <h4 className="font-agency text-2xl mb-2">Weekly Wisdom</h4>
                             <p className="text-sm text-white/70 mb-6">Get the latest articles and reflections delivered to your inbox.</p>
-                            <input 
-                                type="email" 
-                                placeholder="Email Address" 
-                                className="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/40 mb-3 text-sm focus:outline-none focus:border-brand-gold"
-                            />
-                            <button className="w-full py-2 bg-brand-gold text-white font-bold text-sm rounded-lg uppercase tracking-wide hover:bg-white hover:text-brand-brown-dark transition-colors">
-                                Subscribe
-                            </button>
+                            <NewsletterForm source="articles" variant="sidebar" />
                         </div>
                     </aside>
 

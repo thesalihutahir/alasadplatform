@@ -14,8 +14,10 @@ import {
     Image as ImageIcon, FolderOpen, MapPin, Calendar, 
     Loader2, X, Download, Share2, ChevronRight 
 } from 'lucide-react';
+import { useModal } from '@/context/ModalContext';
 
 export default function GalleryPage() {
+    const { showSuccess } = useModal();
 
     // --- STATE ---
     const [albums, setAlbums] = useState([]);
@@ -98,7 +100,7 @@ export default function GalleryPage() {
             }).catch(console.error);
         } else {
             navigator.clipboard.writeText(window.location.href);
-            alert("Link copied to clipboard!");
+            showSuccess({ title: 'Link copied', message: 'The share link is on your clipboard.', confirmText: 'OK' });
         }
     };
 

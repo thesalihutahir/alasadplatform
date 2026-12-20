@@ -39,7 +39,7 @@ const COUNTRIES = [
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 export default function PartnerPage() {
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Form State
@@ -83,7 +83,7 @@ export default function PartnerPage() {
 
         // Validation
         if (!formData.organization || !formData.email || !formData.message || !phoneNumber || !formData.country || !formData.orgType) {
-            alert("Please fill in all required fields.");
+            showError({ title: 'Missing details', message: 'Please fill in all required fields.' });
             return;
         }
 
@@ -113,7 +113,7 @@ export default function PartnerPage() {
 
         } catch (error) {
             console.error("Error submitting:", error);
-            alert("Failed to submit inquiry.");
+            showError('We could not submit your inquiry. Please check your connection and try again.');
         } finally {
             setIsSubmitting(false);
         }

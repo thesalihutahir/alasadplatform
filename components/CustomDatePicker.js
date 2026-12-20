@@ -151,7 +151,7 @@ export default function CustomDatePicker({ label, value, onChange, dir }) {
             <div 
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-full p-3 bg-white border border-gray-200 rounded-xl text-sm flex justify-between items-center cursor-pointer transition-all hover:border-brand-gold/50 ${isOpen ? 'ring-2 ring-brand-gold/20 border-brand-gold' : ''}`}
-                dir={dir}
+                dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}
             >
                 <span className={`${!value ? 'text-gray-400' : 'text-gray-700 font-bold'}`}>{displayValue}</span>
                 <Calendar className="w-4 h-4 text-gray-400" />

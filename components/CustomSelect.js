@@ -75,7 +75,7 @@ export default function CustomSelect({
                 className={`w-full ${compact ? 'px-3 py-2 text-xs' : 'px-3 py-3 text-sm'} bg-white border rounded-xl flex justify-between items-center gap-2 transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/40
                 ${disabled ? 'bg-gray-100 cursor-not-allowed border-gray-200 opacity-60' : 'cursor-pointer border-gray-200 hover:border-brand-gold/50'}
                 ${isOpen && !disabled ? 'ring-2 ring-brand-gold/20 border-brand-gold' : ''}`}
-                dir={dir}
+                dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}
             >
                 <div className="flex items-center gap-2 overflow-hidden">
                     {Icon && <Icon className="w-4 h-4 text-brand-gold flex-shrink-0" aria-hidden="true" />}
@@ -103,7 +103,7 @@ export default function CustomSelect({
                                 className={`px-4 py-2.5 text-sm cursor-pointer flex justify-between items-center gap-2
                                 ${active === i ? 'bg-brand-sand/40' : ''}
                                 ${value === opt.value ? 'text-brand-brown-dark font-bold' : 'text-gray-600'}`}
-                                dir={dir}
+                                dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}
                             >
                                 <span className="truncate">{opt.label}</span>
                                 {value === opt.value && <Check className="w-3.5 h-3.5 text-brand-gold flex-shrink-0" aria-hidden="true" />}

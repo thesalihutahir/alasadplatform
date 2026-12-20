@@ -172,6 +172,20 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Newsletter sign-ups (homepage and Articles page). Email only; admins read them.
+    match /newsletter_subscribers/{docId} {
+      allow create: if
+        request.resource.data.keys().hasAll(['email', 'source', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['email', 'source', 'status', 'createdAt'])
+        && reqStr(request.resource.data, 'email', 200)
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && reqStr(request.resource.data, 'source', 40)
+        && request.resource.data.status == 'Subscribed'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isActiveAdmin();
+      allow update, delete: if false;
+    }
+
     /* =========================================================================
        6. DONATIONS (Super Admins only; payment status is set by the server)
        ========================================================================= */

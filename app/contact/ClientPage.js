@@ -15,7 +15,7 @@ import { MapPin, Phone, Mail, Globe, Facebook, Youtube, Instagram, Twitter, Mess
 
 import TikTokIcon from '@/components/TikTokIcon';
 export default function ContactPage() {
-    const { showSuccess } = useModal();
+    const { showSuccess, showError } = useModal();
 
     // --- STATE ---
     const [loading, setLoading] = useState(true);
@@ -97,7 +97,7 @@ export default function ContactPage() {
         e.preventDefault();
 
         if (!formData.fullName || !formData.email || !formData.message || !formData.subject) {
-            alert("Please fill in all required fields.");
+            showError({ title: 'Missing details', message: 'Please fill in all required fields.' });
             return;
         }
 
@@ -119,7 +119,7 @@ export default function ContactPage() {
 
         } catch (error) {
             console.error("Error sending message:", error);
-            alert("Failed to send message. Please try again.");
+            showError('We could not send your message. Please check your connection and try again.');
         } finally {
             setIsSubmitting(false);
         }
