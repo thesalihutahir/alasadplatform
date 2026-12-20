@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { submitForm, unsubscribe } from '../lib/forms/submit.js';
 import { validateForm } from '../lib/forms/schema.js';
 import { esc, contactAck } from '../lib/email/templates.js';
+import { staffRecipients, _resetRecipientsCache } from '../lib/email/recipients.js';
 
 let passed = 0; let failed = 0;
 async function t(name, fn) {
@@ -116,6 +117,29 @@ await t('newsletter: unsubscribe then re-subscribe reuses the record', async () 
 });
 await t('acknowledgement greets by first name', () => {
   assert.match(contactAck({ fullName: 'Aisha Bello', subject: 's', message: 'm' }).text, /^Thank you, Aisha\./);
+});
+
+await t('staff alerts go to active Super Admins only; override and fallback work', async () => {
+  const users = [
+    { role: 'super_admin', status: 'active', email: 'Owner@X.org' },
+    { role: 'super_admin', status: 'suspended', email: 'old@x.org' },
+    { role: 'super_admin', status: 'active', email: 'owner@x.org' },
+    { role: 'admin', status: 'active', email: 'editor@x.org' },
+  ];
+  const db = { collection: () => ({ where: (f, _o, v) => ({ get: async () => ({ docs: users.filter((u) => u[f] === v).map((u) => ({ data: () => u })) }) }) }) };
+  _resetRecipientsCache();
+  assert.deepEqual(await staffRecipients(db), ['owner@x.org']);
+  _resetRecipientsCache();
+  const broken = { collection: () => ({ where: () => ({ get: async () => { throw new Error('x'); } }) }) };
+  assert.deepEqual(await staffRecipients(broken), ['contact@alasadfoundation.org']);
+  process.env.STAFF_NOTIFY_EMAILS = 'a@x.org, b@x.org';
+  assert.deepEqual(await staffRecipients(broken), ['a@x.org', 'b@x.org']);
+  delete process.env.STAFF_NOTIFY_EMAILS;
+});
+await t('staff can be resolved lazily by the route', async () => {
+  const w = world({ staff: async () => ['sa@x.org'] });
+  await submitForm(w.deps, { form: 'contact', fields: contact });
+  assert.deepEqual(w.mails[1].to, ['sa@x.org']);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
