@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown'; 
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -16,8 +17,11 @@ import { getDoc, getDocs } from '@/lib/publicReads';
 import { 
     Calendar, User, Clock, Tag, Download, 
     ArrowLeft, Share2, Facebook, Twitter, Linkedin, Link as LinkIcon,
-    Quote, FileText, Layers, Heart, MessageCircle, Send, Check
+    Quote, FileText, Layers, Heart, MessageCircle, Send, Check, BookOpen
 } from 'lucide-react';
+
+// In-page reader for research PDFs (same reader as the eBooks).
+const PdfViewer = dynamic(() => import('@/components/PdfViewer'), { ssr: false });
 
 // --- HELPER: Date Formatter ---
 const formatDate = (dateString, locale = 'en-GB') => {
@@ -337,6 +341,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
 // LAYOUT 3: RESEARCH
 // ==========================================
 const ResearchLayout = ({ post, collectionName }) => {
+    const [reading, setReading] = useState(false);
     const isArabic = post.language === 'Arabic';
     const publishDate = post.createdAt?.toDate ? post.createdAt.toDate() : new Date();
 
@@ -352,6 +357,8 @@ const ResearchLayout = ({ post, collectionName }) => {
                             <div><span className="block text-xs text-gray-400 uppercase font-bold">{isArabic ? 'النوع' : 'Type'}</span> <span className="font-bold text-blue-600">{post.researchType}</span></div>
                         </div>
                     </div>
+                    {reading && post.pdfUrl && <PdfViewer url={post.pdfUrl} title={post.researchTitle || post.title} onClose={() => setReading(false)} />}
+                    {post.pdfUrl && <button type="button" onClick={() => setReading(true)} className="w-full py-4 bg-brand-brown-dark text-white font-bold text-center rounded-xl shadow-lg hover:bg-brand-gold transition-colors flex justify-center items-center gap-2"><BookOpen className="w-5 h-5" /> {isArabic ? 'اقرأ على الإنترنت' : 'Read Online'}</button>}
                     {post.pdfUrl && <a href={post.pdfUrl} target="_blank" rel="noopener noreferrer" className="block w-full py-4 bg-blue-600 text-white font-bold text-center rounded-xl shadow-lg hover:bg-blue-700 transition-colors flex justify-center items-center gap-2"><Download className="w-5 h-5" /> {isArabic ? 'تحميل PDF' : 'Download PDF'}</a>}
                     {post.doi && <a href={post.doi} target="_blank" rel="noopener noreferrer" className="block w-full py-4 bg-white border border-gray-300 text-gray-700 font-bold text-center rounded-xl shadow-sm hover:bg-gray-50 transition-colors flex justify-center items-center gap-2"><LinkIcon className="w-4 h-4" /> DOI Link</a>}
                 </div>

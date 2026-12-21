@@ -286,6 +286,7 @@ export default function BookReadPage({ initial = null }) {
             {isReading && (
                 <PdfViewer 
                     url={book.fileUrl} 
+                    title={book.title}
                     onClose={() => setIsReading(false)} 
                 />
             )}

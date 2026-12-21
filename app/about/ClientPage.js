@@ -179,6 +179,20 @@ export default function AboutPage() {
                     </div>
                 </section>
 
+                {/* 3b. QUR'AN VERSE (moved here from the homepage) */}
+                <section className="py-14 md:py-20 px-6 bg-white">
+                    <figure className="relative max-w-3xl mx-auto text-center rounded-3xl border border-brand-gold/20 bg-brand-sand/40 px-6 py-10 md:px-14 md:py-14 overflow-hidden">
+                        <span className="absolute top-3 left-5 text-6xl text-brand-gold/15 font-serif leading-none" aria-hidden="true">&ldquo;</span>
+                        <span className="absolute bottom-0 right-5 text-6xl text-brand-gold/15 font-serif leading-none" aria-hidden="true">&rdquo;</span>
+                        <blockquote>
+                            <p lang="ar" dir="rtl" className="font-arabic text-3xl md:text-5xl text-brand-gold leading-relaxed mb-5">قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ</p>
+                            <p className="font-agency text-lg md:text-2xl text-brand-brown-dark/90 tracking-wide">&ldquo;Say, &lsquo;Are those who know equal to those who do not know?&rsquo;&rdquo;</p>
+                        </blockquote>
+                        <div className="w-12 h-0.5 bg-brand-gold/40 mx-auto my-4" aria-hidden="true" />
+                        <figcaption className="font-lato text-brand-brown/70 text-xs md:text-sm italic">The Holy Qur&apos;an, Surah Az-Zumar (39:9)</figcaption>
+                    </figure>
+                </section>
+
                 {/* 4. CORE VALUES */}
                 <section className="py-20 md:py-32 bg-brand-brown-dark text-white px-6 md:px-12 lg:px-24">
                     <div className="max-w-7xl mx-auto">
