@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import NewsletterForm from '@/components/NewsletterForm';
+import { DarkHero } from '@/components/site/ui';
 // Firebase Imports
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy, limit, doc } from 'firebase/firestore';
@@ -14,7 +15,7 @@ import { getDocs, getDoc } from '@/lib/publicReads';
 import {
     ArrowRight, Clock, ChevronRight, ClipboardList, MonitorPlay, Newspaper, Users, MapPin,
     GraduationCap, HandHeart, Lightbulb, Mic, Headphones, PlayCircle, BookOpen,
-    Library, PenLine, Megaphone, FlaskConical, Eye, Compass
+    Library, PenLine, Megaphone, FlaskConical, Eye, Compass, Image as ImageIcon, Handshake
 } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
@@ -61,7 +62,8 @@ const FEATURED_GROUPS = [
     { kind: 'eBook collection', icon: Library, col: 'ebook_collections', href: (i) => `/media/ebooks/collections/${i.id}` },
 ];
 
-export default function HomePage() {
+export default function HomePage({ variant = 'foundation' }) {
+    const isMedia = variant === 'media';
     // --- Data State ---
     const [featured, setFeatured] = useState([]);
     const [latest, setLatest] = useState([]);
@@ -151,43 +153,20 @@ export default function HomePage() {
                             : <span className="font-bold">{home.ticker.text}</span>}
                     </div>
                 )}
-                {/* 1. HERO CARD (same layout as the app) */}
-                <section className="px-5 md:px-8 pt-4 md:pt-8">
-                    <div className="relative max-w-7xl mx-auto h-[230px] md:h-[440px] rounded-[28px] overflow-hidden">
-                        <Image src={home?.hero?.image || "/images/heroes/home-main-hero.webp"} alt={home?.hero?.imageAlt || "Al-Asad Education Foundation"} fill sizes="100vw" className="object-cover object-top" priority />
-                        <div className="absolute inset-0 bg-gradient-to-b from-[#2B1D0D]/15 via-[#2B1D0D]/55 to-[#2B1D0D]/95" aria-hidden="true" />
-                        <span className="absolute top-4 left-4 md:top-6 md:left-6 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] md:text-xs font-bold tracking-[0.14em] uppercase">
-                            {home?.hero?.subtext || 'Al-Asad Education Foundation'}
-                        </span>
-                        <div className="absolute left-5 right-5 bottom-[18px] md:left-10 md:right-10 md:bottom-10">
-                            {(() => {
-                                const lines = (home?.hero?.headline?.trim() || 'Where Education\nCreates Impact').split('\n');
-                                return (
-                                    <h1 className="font-agency text-[31px] md:text-6xl leading-[1.02]">
-                                        <span className="block text-white">{lines[0]}</span>
-                                        {lines.length > 1 && <span className="block text-brand-gold">{lines.slice(1).join(' ')}</span>}
-                                    </h1>
-                                );
-                            })()}
-                            <div className="mt-2.5 md:mt-4 flex items-center gap-3">
-                                <p className="flex-1 text-white/70 text-[12.5px] md:text-base">Lectures, books and programs, in one place.</p>
-                                <Link href={home?.hero?.primaryButtonLink || '/about'} aria-label={home?.hero?.primaryButtonText || 'Learn more'} className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-brand-gold text-white flex items-center justify-center hover:bg-white hover:text-brand-brown-dark transition-colors shrink-0">
-                                    <ArrowRight className="w-[18px] h-[18px] md:w-5 md:h-5" />
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                {isMedia ? (<>
+                <DarkHero image="/images/heroes/media-overview-hero.webp" title="Media Library" subtitle="Lectures, podcasts, videos, eBooks and articles from the foundation." badge="Explore" />
 
                 {/* 2. QUICK ACCESS */}
-                <section className="max-w-7xl mx-auto px-5 md:px-8 pt-6 md:pt-12" aria-labelledby="quick-heading">
-                    <h2 id="quick-heading" className="font-agency text-[23px] md:text-4xl text-brand-brown-dark mb-3 md:mb-6">Quick Access</h2>
-                    <div className="grid grid-cols-4 gap-2.5 md:gap-6">
+                <section className="max-w-7xl mx-auto px-5 md:px-8 pt-0" aria-labelledby="quick-heading">
+                    <h2 id="quick-heading" className="font-agency text-[23px] md:text-4xl text-brand-brown-dark mb-3 md:mb-6">Browse</h2>
+                    <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-6">
                         {[
                             { href: '/media/audios', label: 'Audios', icon: Headphones },
                             { href: '/media/videos', label: 'Videos', icon: PlayCircle },
                             { href: '/media/podcasts', label: 'Podcasts', icon: Mic },
                             { href: '/media/ebooks', label: 'eBooks', icon: BookOpen },
+                            { href: '/media/gallery', label: 'Gallery', icon: ImageIcon },
+                            { href: '/blogs', label: 'Blogs', icon: PenLine },
                         ].map(({ href, label, icon: Icon }) => (
                             <Link key={href} href={href} className="group flex flex-col items-center gap-[7px]">
                                 <span className="w-full h-[66px] md:h-24 rounded-[20px] bg-white flex items-center justify-center group-hover:shadow-md transition-shadow">
@@ -203,7 +182,7 @@ export default function HomePage() {
                 {(show('showLectures') || show('showAudios')) && (loading || featured.length > 0) && (
                 <section className="pt-6 md:pt-14" aria-labelledby="featured-heading">
                     <div className="max-w-7xl mx-auto">
-                        <SectionHead id="featured-heading" title="Featured" href="/media" linkText="See all" />
+                        <SectionHead id="featured-heading" title="Featured" href="/media/audios/series" linkText="See all" />
                         <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar px-5 md:px-8 pb-1 scroll-px-5">
                             {loading
                                 ? [1, 2, 3].map((i) => (
@@ -234,57 +213,45 @@ export default function HomePage() {
                                 : latest.map((item) => <LatestCard key={`${item.key}-${item.id}`} item={item} />)}
                         </div>
                         <div className="px-5 md:px-8 mt-4 flex gap-3">
-                            <Link href="/media" className="flex-1 py-3 rounded-full border border-dashed border-brand-brown-dark/25 text-center font-agency text-[17px] text-brand-brown-dark hover:bg-white hover:border-solid transition-all">Media Library</Link>
+                            <Link href="/media/gallery" className="flex-1 py-3 rounded-full border border-dashed border-brand-brown-dark/25 text-center font-agency text-[17px] text-brand-brown-dark hover:bg-white hover:border-solid transition-all">Photo Gallery</Link>
                             <Link href="/blogs" className="flex-1 py-3 rounded-full border border-dashed border-brand-brown-dark/25 text-center font-agency text-[17px] text-brand-brown-dark hover:bg-white hover:border-solid transition-all">Blogs &amp; Research</Link>
                         </div>
                     </div>
                 </section>
                 )}
 
-                {/* 5. ACTIVE PROGRAMS: hidden until one is published as Active */}
-                {!loading && programs.length > 0 && (
-                <section className="pt-6 md:pt-14" aria-labelledby="programs-heading">
-                    <div className="max-w-7xl mx-auto">
-                        <SectionHead id="programs-heading" title="Active Programs" href="/programs" linkText="See all" />
-                        {programs.length === 1 ? (
-                            <div className="px-5 md:px-8"><ProgramCard program={programs[0]} wide /></div>
-                        ) : (
-                            <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar px-5 md:px-8 pb-1 scroll-px-5">
-                                {programs.map((p) => (
-                                    <div key={p.id} className="snap-start shrink-0 w-[82%] max-w-[320px] md:w-auto md:max-w-none"><ProgramCard program={p} /></div>
-                                ))}
+                <div className="pb-10 md:pb-20" />
+                </>) : (<>
+                {/* 1. HERO CARD (same layout as the app) */}
+                <section className="px-5 md:px-8 pt-4 md:pt-8">
+                    <div className="relative max-w-7xl mx-auto h-[230px] md:h-[440px] rounded-[28px] overflow-hidden">
+                        <Image src={home?.hero?.image || "/images/heroes/home-main-hero.webp"} alt={home?.hero?.imageAlt || "Al-Asad Education Foundation"} fill sizes="100vw" className="object-cover object-top" priority />
+                        <div className="absolute inset-0 bg-gradient-to-b from-[#2B1D0D]/15 via-[#2B1D0D]/55 to-[#2B1D0D]/95" aria-hidden="true" />
+                        <span className="absolute top-4 left-4 md:top-6 md:left-6 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] md:text-xs font-bold tracking-[0.14em] uppercase">
+                            {home?.hero?.subtext || 'Al-Asad Education Foundation'}
+                        </span>
+                        <div className="absolute left-5 right-5 bottom-[18px] md:left-10 md:right-10 md:bottom-10">
+                            {(() => {
+                                const lines = (home?.hero?.headline?.trim() || 'Where Education\nCreates Impact').split('\n');
+                                return (
+                                    <h1 className="font-agency text-[31px] md:text-6xl leading-[1.02]">
+                                        <span className="block text-white">{lines[0]}</span>
+                                        {lines.length > 1 && <span className="block text-brand-gold">{lines.slice(1).join(' ')}</span>}
+                                    </h1>
+                                );
+                            })()}
+                            <div className="mt-2.5 md:mt-4 flex items-center gap-3">
+                                <p className="flex-1 text-white/70 text-[12.5px] md:text-base">Qur&apos;an-centred education for every community.</p>
+                                <Link href={home?.hero?.primaryButtonLink || '/about'} aria-label={home?.hero?.primaryButtonText || 'Learn more'} className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-brand-gold text-white flex items-center justify-center hover:bg-white hover:text-brand-brown-dark transition-colors shrink-0">
+                                    <ArrowRight className="w-[18px] h-[18px] md:w-5 md:h-5" />
+                                </Link>
                             </div>
-                        )}
-                    </div>
-                </section>
-                )}
-
-                {/* 6. UPCOMING EVENTS: hidden until one is published as Upcoming */}
-                {show('showEvents') && !loading && upcomingEvents.length > 0 && (
-                <section className="pt-6 md:pt-14" aria-labelledby="events-heading">
-                    <div className="max-w-3xl mx-auto">
-                        <SectionHead id="events-heading" title="Upcoming Events" sub="Join us in our journey of knowledge and community." />
-                        <div className="mx-5 md:mx-8 bg-white rounded-[22px] divide-y divide-gray-100 overflow-hidden">
-                            {upcomingEvents.map((event) => <EventRow key={event.id} event={event} />)}
                         </div>
                     </div>
                 </section>
-                )}
-
-                {/* SUPPORT */}
-                <section className="px-5 md:px-8 pt-6 md:pt-14">
-                    <Link href="/get-involved/donate" className="group max-w-7xl mx-auto flex items-center gap-3.5 rounded-[22px] bg-white p-3.5 md:p-6 hover:shadow-md transition-shadow">
-                        <span className="w-11 h-11 md:w-14 md:h-14 rounded-2xl bg-brand-gold/10 flex items-center justify-center shrink-0"><HandHeart className="w-5 h-5 md:w-7 md:h-7 text-brand-gold" /></span>
-                        <span className="flex-1 min-w-0">
-                            <span className="block font-agency text-lg md:text-2xl leading-tight text-brand-brown-dark">Support our work</span>
-                            <span className="block text-[12px] md:text-sm text-gray-500">Your gift funds learning and community programs.</span>
-                        </span>
-                        <span className="px-4 py-2 rounded-full bg-brand-gold text-white text-[12.5px] md:text-sm font-bold group-hover:bg-brand-brown-dark transition-colors">Donate</span>
-                    </Link>
-                </section>
 
                 {/* 7. VISION & MISSION (redesigned) */}
-                <section className="pt-10 md:pt-20 px-5 md:px-8" aria-labelledby="vm-heading">
+                <section className="pt-7 md:pt-16 px-5 md:px-8" aria-labelledby="vm-heading">
                     <div className="max-w-6xl mx-auto">
                         <div className="mb-3 md:mb-8">
                             <span className="text-brand-gold text-[10.5px] font-bold tracking-[0.2em] uppercase">Who we are</span>
@@ -324,6 +291,78 @@ export default function HomePage() {
                     </div>
                 </section>
 
+                {/* 5. ACTIVE PROGRAMS: hidden until one is published as Active */}
+                {!loading && programs.length > 0 && (
+                <section className="pt-6 md:pt-14" aria-labelledby="programs-heading">
+                    <div className="max-w-7xl mx-auto">
+                        <SectionHead id="programs-heading" title="Active Programs" href="/programs" linkText="See all" />
+                        {programs.length === 1 ? (
+                            <div className="px-5 md:px-8"><ProgramCard program={programs[0]} wide /></div>
+                        ) : (
+                            <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar px-5 md:px-8 pb-1 scroll-px-5">
+                                {programs.map((p) => (
+                                    <div key={p.id} className="snap-start shrink-0 w-[82%] max-w-[320px] md:w-auto md:max-w-none"><ProgramCard program={p} /></div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </section>
+                )}
+
+                {/* EXPLORE THE MEDIA LIBRARY */}
+                <section className="px-5 md:px-8 pt-7 md:pt-16" aria-labelledby="media-cta-heading">
+                    <Link href="/media" className="group relative block max-w-7xl mx-auto overflow-hidden rounded-[28px] min-h-[200px] md:min-h-[320px]">
+                        <Image src="/images/heroes/media-overview-hero.webp" alt="" fill sizes="100vw" className="object-cover group-hover:scale-105 transition-transform duration-700" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#2B1D0D]/95 via-[#2B1D0D]/80 to-[#2B1D0D]/40" aria-hidden="true" />
+                        <div className="relative p-5 md:p-12 flex flex-col justify-end min-h-[200px] md:min-h-[320px]">
+                            <span className="text-brand-gold text-[10.5px] md:text-xs font-bold tracking-[0.2em] uppercase">Media library</span>
+                            <h2 id="media-cta-heading" className="font-agency text-[28px] md:text-5xl leading-none text-white mt-1">Explore our media</h2>
+                            <p className="text-white/75 text-[13px] md:text-lg mt-1.5 max-w-md">Lectures, podcasts, videos, eBooks and articles, free to watch, listen to and read.</p>
+                            <div className="flex flex-wrap gap-1.5 mt-3">
+                                {[['Audios', Headphones], ['Videos', PlayCircle], ['Podcasts', Mic], ['eBooks', BookOpen]].map(([l, I]) => (
+                                    <span key={l} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/12 border border-white/15 text-white/85 text-[11px] font-bold"><I className="w-3 h-3 text-brand-gold" />{l}</span>
+                                ))}
+                            </div>
+                            <span className="mt-4 self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-brand-gold text-white text-[13px] md:text-base font-bold group-hover:bg-white group-hover:text-brand-brown-dark transition-colors">Open the library <ArrowRight className="w-4 h-4" /></span>
+                        </div>
+                    </Link>
+                </section>
+
+                {/* 6. UPCOMING EVENTS: hidden until one is published as Upcoming */}
+                {show('showEvents') && !loading && upcomingEvents.length > 0 && (
+                <section className="pt-6 md:pt-14" aria-labelledby="events-heading">
+                    <div className="max-w-3xl mx-auto">
+                        <SectionHead id="events-heading" title="Upcoming Events" sub="Join us in our journey of knowledge and community." />
+                        <div className="mx-5 md:mx-8 bg-white rounded-[22px] divide-y divide-gray-100 overflow-hidden">
+                            {upcomingEvents.map((event) => <EventRow key={event.id} event={event} />)}
+                        </div>
+                    </div>
+                </section>
+                )}
+
+                {/* GET INVOLVED */}
+                <section className="pt-7 md:pt-16" aria-labelledby="involved-heading">
+                    <div className="max-w-7xl mx-auto">
+                        <SectionHead id="involved-heading" title="Get Involved" sub="Help us bring learning to more people." href="/get-involved" linkText="See all" />
+                        <div className="px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-2.5 md:gap-5">
+                            {[
+                                { href: '/get-involved/donate', title: 'Donate', text: 'Fund learning and community programs.', icon: HandHeart, cta: 'Give' },
+                                { href: '/get-involved/volunteer', title: 'Volunteer', text: 'Give your time and skills.', icon: Users, cta: 'Join' },
+                                { href: '/get-involved/partner-with-us', title: 'Partner with us', text: 'Work with us as an organisation.', icon: Handshake, cta: 'Talk' },
+                            ].map(({ href, title, text, icon: Icon, cta }) => (
+                                <Link key={href} href={href} className="group flex items-center gap-3.5 rounded-[22px] bg-white p-3.5 md:p-6 hover:shadow-md transition-shadow">
+                                    <span className="w-11 h-11 md:w-14 md:h-14 rounded-2xl bg-brand-gold/10 flex items-center justify-center shrink-0"><Icon className="w-5 h-5 md:w-7 md:h-7 text-brand-gold" /></span>
+                                    <span className="flex-1 min-w-0">
+                                        <span className="block font-agency text-lg md:text-2xl leading-tight text-brand-brown-dark">{title}</span>
+                                        <span className="block text-[12px] md:text-sm text-gray-500">{text}</span>
+                                    </span>
+                                    <span className="px-3.5 py-1.5 rounded-full bg-brand-gold text-white text-[12px] md:text-sm font-bold group-hover:bg-brand-brown-dark transition-colors">{cta}</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
                 {/* 8. STAY CONNECTED (redesigned) */}
                 <section className="pt-8 pb-10 md:pt-14 md:pb-20 px-5 md:px-8" aria-labelledby="newsletter-heading">
                     <div className="relative max-w-5xl mx-auto overflow-hidden rounded-[22px] bg-brand-brown-dark text-white px-5 py-7 md:px-14 md:py-14">
@@ -342,6 +381,7 @@ export default function HomePage() {
                         </div>
                     </div>
                 </section>
+                </>)}
             </main>
             <Footer />
         </div>
