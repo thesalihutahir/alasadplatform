@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase
 import { db } from '@/lib/firebase';
@@ -91,36 +92,15 @@ export default function ProgramsPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato text-brand-brown-dark">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION (Redesigned) */}
-                <section className="relative h-[50vh] min-h-[400px] w-full flex items-center justify-center overflow-hidden bg-brand-brown-dark mb-16">
-                    <Image
-                        src="/images/heroes/programs-overview-hero.webp" 
-                        alt="Programs Overview"
-                        fill
-                        className="object-cover object-center opacity-40 mix-blend-overlay"
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-transparent to-transparent"></div>
-                    
-                    <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
-                        <span className="inline-block py-1 px-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-brand-gold text-xs font-bold uppercase tracking-widest mb-6">
-                            Our Initiatives
-                        </span>
-                        <h1 className="font-agency text-5xl md:text-7xl lg:text-8xl text-white mb-6 leading-none drop-shadow-xl">
-                            Impact & Outreach
-                        </h1>
-                        <p className="font-lato text-white/80 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light">
-                            A holistic approach to serving humanity—building minds, supporting lives, and innovating for the future.
-                        </p>
-                    </div>
-                </section>
+                <DarkHero image="/images/heroes/programs-overview-hero.webp" title={"Impact & Outreach"} subtitle={"A holistic approach to serving humanity\u2014building minds, supporting lives, and innovating for the future."} badge="Our Initiatives" />
                 {/* 2. PROGRAM CATEGORIES (Core Pillars) */}
-                <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-24 -mt-24 relative z-20">
+                <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-12 md:mb-24 pt-6 relative z-20">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {categories.map((cat) => {
                             const IconComponent = cat.icon;
@@ -147,14 +127,14 @@ export default function ProgramsPage() {
 
                                         {/* Title Overlay */}
                                         <div className="absolute bottom-0 left-0 w-full p-6">
-                                            <h2 className="font-agency text-3xl text-white mb-1 leading-tight group-hover:text-brand-gold transition-colors">
+                                            <h2 className="font-agency text-[26px] text-white mb-1 leading-tight group-hover:text-brand-gold transition-colors md:text-3xl">
                                                 {cat.title}
                                             </h2>
                                         </div>
                                     </div>
 
                                     {/* Card Content Area */}
-                                    <div className="p-8 flex-grow flex flex-col bg-white">
+                                    <div className="p-5 flex-grow flex flex-col bg-white md:p-8">
                                         <p className="font-lato text-sm text-gray-600 leading-relaxed mb-6 flex-grow">
                                             {cat.description}
                                         </p>
@@ -173,9 +153,9 @@ export default function ProgramsPage() {
                 {/* 3. RECENT HIGHLIGHTS (Dynamic) */}
                 {!loading && recentPrograms.length > 0 && (
                     <section className="px-6 md:px-12 lg:px-24 mb-24 max-w-7xl mx-auto">
-                        <div className="text-center mb-12">
+                        <div className="text-center mb-7 md:mb-12">
                             <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-3 block">What's Happening Now</span>
-                            <h2 className="font-agency text-4xl md:text-5xl text-brand-brown-dark">Recent Initiatives</h2>
+                            <h2 className="font-agency text-[28px] md:text-5xl text-brand-brown-dark">Recent Initiatives</h2>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -206,7 +186,7 @@ export default function ProgramsPage() {
                                             )}
                                         </div>
 
-                                        <h4 className="font-agency text-2xl text-brand-brown-dark mb-3 line-clamp-2 leading-tight group-hover:text-brand-gold transition-colors">
+                                        <h4 className="font-agency text-[21px] text-brand-brown-dark mb-3 line-clamp-2 leading-tight group-hover:text-brand-gold transition-colors md:text-2xl">
                                             {program.title}
                                         </h4>
 
@@ -232,8 +212,8 @@ export default function ProgramsPage() {
                     </section>
                 )}
                 {/* 4. CTA SECTION */}
-                <section className="px-6 md:px-0 mb-16">
-                    <div className="mx-auto max-w-5xl bg-brand-brown-dark rounded-[2.5rem] p-10 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
+                <section className="px-6 md:px-0 mb-8 md:mb-16">
+                    <div className="mx-auto max-w-5xl bg-brand-brown-dark rounded-[2.5rem] p-6 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
                         {/* Background Patterns */}
                         <div className="absolute top-0 right-0 w-64 h-64 bg-brand-gold/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
                         <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none"></div>
@@ -242,7 +222,7 @@ export default function ProgramsPage() {
                             <span className="inline-block mb-4 p-3 bg-white/10 rounded-full">
                                 <HandHeart className="w-8 h-8 text-brand-gold" />
                             </span>
-                            <h3 className="font-agency text-3xl md:text-5xl mb-6">Support Our Mission</h3>
+                            <h3 className="font-agency text-[26px] md:text-5xl mb-6">Support Our Mission</h3>
                             <p className="font-lato text-base md:text-lg text-white/80 mb-10 max-w-2xl mx-auto leading-relaxed">
                                 Your contribution fuels these initiatives and brings hope to communities. Join us in building a legacy of knowledge and care.
                             </p>

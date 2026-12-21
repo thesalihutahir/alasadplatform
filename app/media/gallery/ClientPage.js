@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -118,46 +119,25 @@ export default function GalleryPage() {
         return date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
     };
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-8 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image
-                            src="/images/heroes/media-gallery-hero.webp" 
-                            alt="Gallery Hero"
-                            fill
-                            className="object-cover object-center"
-                            priority
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            Photo Gallery
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            Visual moments from our journey in serving the community, spreading knowledge, and building the future.
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/media-gallery-hero.webp" title={"Photo Gallery"} subtitle={"Visual moments from our journey in serving the community, spreading knowledge, and building the future."} />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-20">
+                    <div className="flex justify-center items-center py-10 md:py-20">
                         <Loader size="md" />
                     </div>
                 ) : (
                     <>
                         {/* 2. ALBUMS / FOLDERS SECTION */}
                         {albums.length > 0 && (
-                            <section className="px-6 md:px-12 lg:px-24 mb-16 md:mb-24 max-w-7xl mx-auto">
+                            <section className="px-6 md:px-12 lg:px-24 mb-8 md:mb-24 max-w-7xl mx-auto">
                                 <div className="flex justify-between items-end mb-6 md:mb-8 border-b border-gray-100 pb-2">
-                                    <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">
+                                    <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">
                                         Event Albums
                                     </h2>
                                     <Link href="/media/gallery/albums" className="text-xs font-bold text-gray-400 uppercase tracking-widest hidden md:flex items-center gap-1 hover:text-brand-gold transition-colors">
@@ -209,7 +189,7 @@ export default function GalleryPage() {
 
                         {/* 3. RECENT MOMENTS (MASONRY GRID) */}
                         <section className="px-4 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                            <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark mb-6 md:mb-8 text-center md:text-left">
+                            <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark mb-6 md:mb-8 text-center md:text-left">
                                 Recent Moments
                             </h2>
 

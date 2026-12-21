@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react';
 /** Dark hero card (app: DarkHero). Rounded, inset, brand-brown overlay. */
 export function DarkHero({ image, title, subtitle, badge, BadgeIcon, children }) {
     return (
-        <div className="px-5 md:px-8 pt-1 md:pt-6">
+        <div className="px-5 md:px-8 pt-3 md:pt-6 pb-7 md:pb-12">
             <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[28px] min-h-[220px] md:min-h-[300px] flex items-center justify-center">
                 <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
                 <div className="absolute inset-0 bg-[#432e16]/[0.82]" aria-hidden="true" />

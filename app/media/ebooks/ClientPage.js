@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -173,31 +174,10 @@ export default function EbooksPage() {
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-8 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image
-                            src="/images/heroes/media-ebooks-hero.webp" 
-                            alt="eBooks Library Hero"
-                            fill
-                            className="object-cover object-center"
-                            priority
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            eBooks & Publications
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            Read and download scholarly articles, books, and pamphlets. Build your digital Islamic library today.
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/media-ebooks-hero.webp" title={"eBooks & Publications"} subtitle={"Read and download scholarly articles, books, and pamphlets. Build your digital Islamic library today."} />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-20">
+                    <div className="flex justify-center items-center py-10 md:py-20">
                         <Loader size="md" />
                     </div>
                 ) : (
@@ -225,9 +205,9 @@ export default function EbooksPage() {
 
                         {/* 3. FEATURED COLLECTIONS */}
                         {filteredCollections.length > 0 && (
-                            <section className="px-6 md:px-12 lg:px-24 mb-12 md:mb-20 max-w-7xl mx-auto">
+                            <section className="px-6 md:px-12 lg:px-24 mb-7 md:mb-20 max-w-7xl mx-auto">
                                 <div className="flex justify-between items-end mb-6 border-b border-gray-100 pb-2">
-                                    <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">
+                                    <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">
                                         Featured Collections
                                     </h2>
                                     <Link href="/media/ebooks/collections" className="text-xs font-bold text-gray-400 uppercase tracking-widest hidden md:flex items-center gap-1 hover:text-brand-gold transition-colors">
@@ -255,7 +235,7 @@ export default function EbooksPage() {
                                             </div>
 
                                             <div>
-                                                <h3 className="font-agency text-xl text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors line-clamp-2">
+                                                <h3 className="font-bold text-[14px] md:text-[15px] leading-snug text-brand-brown-dark group-hover:text-brand-gold transition-colors line-clamp-2">
                                                     {col.title}
                                                 </h3>
                                                 <p className="text-xs text-gray-500 mt-2 font-bold uppercase tracking-wider flex items-center gap-1">
@@ -271,7 +251,7 @@ export default function EbooksPage() {
                         {/* 4. SOFT FILTERS & BOOKS GRID */}
                         <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
                              <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 md:mb-8 gap-4">
-                                <h2 className="font-agency text-2xl md:text-3xl text-brand-brown-dark">
+                                <h2 className="font-agency text-[21px] md:text-3xl text-brand-brown-dark">
                                     Recent Uploads
                                 </h2>
                                 
@@ -327,7 +307,7 @@ export default function EbooksPage() {
 
                                             {/* Book Info */}
                                             <Link href={`/media/ebooks/read/${book.id}`} className="block w-full">
-                                                <h3 className="font-agency text-lg md:text-xl text-brand-brown-dark leading-tight mb-1 group-hover:text-brand-gold transition-colors line-clamp-2">
+                                                <h3 className="font-bold text-[14px] md:text-[15px] leading-snug text-brand-brown-dark mb-1 group-hover:text-brand-gold transition-colors line-clamp-2">
                                                     {book.title}
                                                 </h3>
                                                 <p className="font-lato text-xs md:text-sm text-gray-500 mb-2 line-clamp-1">

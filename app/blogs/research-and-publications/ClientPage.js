@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -112,36 +113,16 @@ export default function ResearchPage() {
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-8 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image 
-                            src="/images/heroes/blogs-research-publications-hero.webp" 
-                            alt="Research Hero" 
-                            fill 
-                            className="object-cover object-center" 
-                            priority 
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            Research & Publications
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            Scholarly papers, policy analysis, and academic discourses contributing to the intellectual heritage of the Ummah.
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/blogs-research-publications-hero.webp" title={"Research & Publications"} subtitle={"Scholarly papers, policy analysis, and academic discourses contributing to the intellectual heritage of the Ummah."} />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-20">
+                    <div className="flex justify-center items-center py-10 md:py-20">
                         <Loader size="md" />
                     </div>
                 ) : (
                     <>
                         {/* 2. FILTER & SEARCH BAR */}
-                        <section className="px-6 md:px-12 lg:px-24 mb-12 max-w-7xl mx-auto">
+                        <section className="px-6 md:px-12 lg:px-24 mb-7 max-w-7xl mx-auto md:mb-12">
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
                                 {/* Horizontal Language Loop */}
                                 <div className="flex overflow-x-auto gap-2 pb-2 md:pb-0 scrollbar-hide w-full md:w-auto">
@@ -176,10 +157,10 @@ export default function ResearchPage() {
 
                         {/* 3. FEATURED PAPER (Banner) */}
                         {featuredPaper && (
-                            <section className="px-6 md:px-12 lg:px-24 mb-16 max-w-7xl mx-auto">
+                            <section className="px-6 md:px-12 lg:px-24 mb-8 max-w-7xl mx-auto md:mb-16">
                                 <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100 flex flex-col lg:flex-row group">
                                     {/* Visual Side */}
-                                    <div className="relative w-full lg:w-2/5 min-h-[250px] bg-brand-sand/30 flex items-center justify-center p-8">
+                                    <div className="relative w-full lg:w-2/5 min-h-[250px] bg-brand-sand/30 flex items-center justify-center p-5 md:p-8">
                                         <div className="relative w-3/4 aspect-[3/4] bg-white shadow-2xl rounded-tr-3xl rounded-bl-3xl border border-gray-200 transform group-hover:-rotate-2 transition-transform duration-500 overflow-hidden flex items-center justify-center">
                                             {/* Using generic academic icon since research usually lacks covers */}
                                             <FileText className="w-20 h-20 text-brand-gold/50" />
@@ -191,7 +172,7 @@ export default function ResearchPage() {
                                     </div>
 
                                     {/* Content Side */}
-                                    <div className="p-8 md:p-12 lg:w-3/5 flex flex-col justify-center" dir={getDir(featuredPaper.researchTitle)} lang={(getDir(featuredPaper.researchTitle)) === 'rtl' ? 'ar' : undefined}>
+                                    <div className="p-5 md:p-12 lg:w-3/5 flex flex-col justify-center" dir={getDir(featuredPaper.researchTitle)} lang={(getDir(featuredPaper.researchTitle)) === 'rtl' ? 'ar' : undefined}>
                                         <div className="flex items-center gap-3 mb-4" dir="ltr">
                                             <span className="text-[10px] md:text-xs font-bold text-white bg-brand-gold px-3 py-1 rounded-full uppercase tracking-wider">
                                                 {featuredPaper.researchType}
@@ -201,7 +182,7 @@ export default function ResearchPage() {
                                             </span>
                                         </div>
 
-                                        <h3 className={`font-agency text-2xl md:text-4xl text-brand-brown-dark leading-tight mb-4 group-hover:text-brand-gold transition-colors ${getDir(featuredPaper.researchTitle) === 'rtl' ? 'font-tajawal font-bold' : ''}`}>
+                                        <h3 className={`font-agency text-[21px] md:text-4xl text-brand-brown-dark leading-tight mb-4 group-hover:text-brand-gold transition-colors ${getDir(featuredPaper.researchTitle) === 'rtl' ? 'font-tajawal font-bold' : ''}`}>
                                             {featuredPaper.researchTitle}
                                         </h3>
 
@@ -239,7 +220,7 @@ export default function ResearchPage() {
                         )}
 
                         {/* 4. PAPERS LIST */}
-                        <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-12">
+                        <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-7 md:mb-12">
                             {listPapers.length > 0 ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                                     {listPapers.map((item) => (
@@ -262,7 +243,7 @@ export default function ResearchPage() {
 
                                             {/* Title */}
                                             <Link href={`/blogs/read/${item.id}`}>
-                                                <h3 className={`font-agency text-xl md:text-2xl text-brand-brown-dark leading-tight mb-3 group-hover:text-brand-gold transition-colors cursor-pointer ${getDir(item.researchTitle) === 'rtl' ? 'font-tajawal font-bold text-right' : ''}`}>
+                                                <h3 className={`font-bold text-[14px] md:text-[15px] leading-snug text-brand-brown-dark mb-3 group-hover:text-brand-gold transition-colors cursor-pointer ${getDir(item.researchTitle) === 'rtl' ? 'font-tajawal font-bold text-right' : ''}`}>
                                                     {item.researchTitle}
                                                 </h3>
                                             </Link>

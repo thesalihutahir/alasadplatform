@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -165,37 +166,16 @@ export default function AllAlbumsPage() {
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-8 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image
-                            src="/images/heroes/media-gallery-hero.webp" 
-                            alt="Albums Collection Hero"
-                            fill
-                            className="object-cover object-center"
-                            priority
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            Event Collections
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            Browse through our curated albums documenting specific events, programs, and milestones.
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/media-gallery-hero.webp" title={"Event Collections"} subtitle={"Browse through our curated albums documenting specific events, programs, and milestones."} />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-20">
+                    <div className="flex justify-center items-center py-10 md:py-20">
                         <Loader size="md" />
                     </div>
                 ) : (
                     <>
                         {/* 2. FILTER & SEARCH BAR */}
-                        <section className="px-6 md:px-12 lg:px-24 mb-12 max-w-7xl mx-auto">
+                        <section className="px-6 md:px-12 lg:px-24 mb-7 max-w-7xl mx-auto md:mb-12">
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
                                 
                                 {/* Year Filter with Custom Select */}
@@ -224,7 +204,7 @@ export default function AllAlbumsPage() {
                         </section>
 
                         {/* 3. ALBUMS GRID */}
-                        <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-20">
+                        <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-10 md:mb-20">
                             {filteredAlbums.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
                                     {filteredAlbums.map((album) => (
@@ -277,7 +257,7 @@ export default function AllAlbumsPage() {
                                     ))}
                                 </div>
                             ) : (
-                                <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
+                                <div className="text-center py-10 bg-white rounded-3xl border border-dashed border-gray-200 md:py-20">
                                     <Layers className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                                     <p className="text-gray-400 font-bold">No collections found matching your criteria.</p>
                                     <p className="text-xs text-gray-300 mt-1">Try adjusting your filters.</p>

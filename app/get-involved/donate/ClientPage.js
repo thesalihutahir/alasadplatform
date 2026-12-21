@@ -49,19 +49,19 @@ export default function DonateOverviewPage() {
     }, []);
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
             <main className="flex-grow">
                 
                 {/* 1. HERO SECTION */}
-                <section className="relative w-full bg-brand-brown-dark overflow-hidden pt-32 pb-24 md:pt-40 md:pb-32 px-6">
+                <section className="relative w-full bg-brand-brown-dark overflow-hidden pt-14 pb-12 md:pt-40 md:pb-32 px-6">
                     
                     <div className="relative z-10 max-w-4xl mx-auto text-center text-white">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full text-brand-gold text-xs font-bold uppercase tracking-widest mb-6 border border-white/20">
                             <Heart className="w-3 h-3 fill-current" /> Save a Life Today
                         </div>
-                        <h1 className="font-agency text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                        <h1 className="font-agency text-[34px] md:text-7xl font-bold mb-6 leading-tight">
                             Invest in <span className="text-brand-gold">Humanity.</span><br />
                             Empower the <span className="text-white/80">Future.</span>
                         </h1>
@@ -81,7 +81,7 @@ export default function DonateOverviewPage() {
                 </section>
 
                 {/* 2. TRUST INDICATORS */}
-                <section className="py-12 bg-gray-50 border-b border-gray-100">
+                <section className="py-12 border-b border-gray-100">
                     <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
                         <div className="flex items-start gap-4">
                             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 flex-shrink-0">
@@ -114,15 +114,15 @@ export default function DonateOverviewPage() {
                 </section>
 
                 {/* 3. FUNDS GRID */}
-                <section id="funds" className="py-20 md:py-28 max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-16">
-                        <h2 className="font-agency text-4xl text-brand-brown-dark mb-4">Choose a Cause</h2>
+                <section id="funds" className="py-10 md:py-28 max-w-7xl mx-auto px-6">
+                    <div className="text-center mb-8 md:mb-16">
+                        <h2 className="font-agency text-[28px] text-brand-brown-dark mb-4 md:text-4xl">Choose a Cause</h2>
                         <div className="w-20 h-1 bg-brand-gold mx-auto rounded-full"></div>
                         <p className="mt-4 text-gray-500 max-w-lg mx-auto">Select a specific fund to support, or contribute to our general mission.</p>
                     </div>
 
                     {loading ? (
-                        <div className="flex justify-center py-20">
+                        <div className="flex justify-center py-10 md:py-20">
                             <Loader size="lg" />
                         </div>
                     ) : funds.length > 0 ? (
@@ -134,11 +134,11 @@ export default function DonateOverviewPage() {
                         </div>
                     ) : (
                         // --- NO FUNDS AVAILABLE STATE ---
-                        <div className="flex flex-col items-center justify-center text-center py-16 bg-gray-50 rounded-3xl border border-gray-100 max-w-2xl mx-auto">
+                        <div className="flex flex-col items-center justify-center text-center py-10 bg-gray-50 rounded-3xl border border-gray-100 max-w-2xl mx-auto md:py-16">
                             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 border border-gray-100">
                                 <Heart className="w-8 h-8 text-gray-300" />
                             </div>
-                            <h3 className="font-agency text-2xl text-gray-600 mb-2">No Active Online Campaigns</h3>
+                            <h3 className="font-agency text-[21px] text-gray-600 mb-2 md:text-2xl">No Active Online Campaigns</h3>
                             <p className="text-gray-500 max-w-md mb-8 px-4">
                                 We currently do not have specific funds listed for online payment. However, your support is vital to our mission. Please reach out to us directly to make a contribution.
                             </p>
@@ -150,9 +150,9 @@ export default function DonateOverviewPage() {
                 </section>
 
                 {/* 4. OFFLINE DONATION CTA */}
-                <section className="bg-brand-brown-dark text-white py-16">
+                <section className="bg-brand-brown-dark text-white py-10 md:py-16">
                     <div className="max-w-4xl mx-auto px-6 text-center">
-                        <h2 className="font-agency text-3xl mb-4">Prefer In-Kind Donations?</h2>
+                        <h2 className="font-agency text-[26px] mb-4 md:text-3xl">Prefer In-Kind Donations?</h2>
                         <p className="text-white/70 mb-8 font-lato">
                             We gratefully accept in-kind support, like food, clothing, stationeries, and other resources. 
                             Contact our support team for arrangement.
@@ -193,8 +193,8 @@ function FundCard({ fund }) {
             </div>
 
             {/* Content */}
-            <div className="p-8 flex flex-col flex-grow">
-                <h3 className="font-agency text-2xl text-brand-brown-dark mb-2 group-hover:text-brand-gold transition-colors">
+            <div className="p-5 flex flex-col flex-grow md:p-8">
+                <h3 className="font-agency text-[21px] text-brand-brown-dark mb-2 group-hover:text-brand-gold transition-colors md:text-2xl">
                     {fund.title}
                 </h3>
                 {fund.tagline && (

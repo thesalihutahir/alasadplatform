@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy, where } from 'firebase/firestore';
 import { getDocs } from '@/lib/publicReads';
@@ -42,45 +43,21 @@ export default function AboutPage() {
     ];
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato overflow-x-hidden text-brand-brown-dark">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato overflow-x-hidden text-brand-brown-dark">
             <Header />
 
             <main className="flex-grow pb-0">
 
                 {/* 1. HERO SECTION */}
-                <section className="relative h-[60vh] md:h-[70vh] w-full flex items-center justify-center overflow-hidden">
-                    <Image
-                        src="/images/heroes/about-hero.webp" 
-                        alt="About Al-Asad Foundation"
-                        fill
-                        className="object-cover object-center"
-                        priority
-                    />
-                    {/* Gradient Overlay for better text readability */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30"></div>
-                    
-                    <div className="relative z-10 text-center px-6 max-w-5xl mx-auto text-white">
-                        <div className="inline-block mb-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                            <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] md:text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full">
-                                Our Essence
-                            </span>
-                        </div>
-                        <h1 className="font-agency text-5xl md:text-7xl lg:text-8xl leading-none mb-6 drop-shadow-lg animate-in fade-in slide-in-from-bottom-6 duration-1000">
-                            Faith. Knowledge. Service.
-                        </h1>
-                        <p className="font-lato text-lg md:text-2xl text-white/90 max-w-3xl mx-auto leading-relaxed font-light animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-                            Building minds, nurturing character, and serving communities through Islamic education and purposeful action.
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/about-hero.webp" title={"Faith. Knowledge. Service."} subtitle={"Building minds, nurturing character, and serving communities through Islamic education and purposeful action."} />
 
                 {/* 2. NARRATIVE SECTION */}
-                <section className="py-20 md:py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+                <section className="py-10 md:py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 items-start">
                         
                         {/* Left: Text Content */}
                         <div className="relative">
-                            <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark mb-8 leading-[0.9]">
+                            <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark mb-8 leading-[0.9]">
                                 We Are More Than <br/> Just A Foundation.
                             </h2>
                             {/* FIXED: Changed alignment to text-left to remove awkward spacing rivers */}
@@ -95,8 +72,8 @@ export default function AboutPage() {
                                     Al-Asad exists to nurture individuals who combine sound knowledge with upright character, and who contribute positively to their communities with wisdom, humility, and responsibility.
                                 </p>
                             </div>
-                            <div className="mt-12 pl-6 border-l-4 border-brand-gold">
-                                <p className="font-agency text-2xl md:text-3xl text-brand-brown-dark italic leading-tight">
+                            <div className="mt-7 pl-6 border-l-4 border-brand-gold md:mt-12">
+                                <p className="font-agency text-[21px] md:text-3xl text-brand-brown-dark italic leading-tight">
                                     “Knowledge without character is a burden. Character without knowledge is blind.”
                                 </p>
                             </div>
@@ -105,12 +82,12 @@ export default function AboutPage() {
                         {/* Right: Mission & Vision Cards (Clean & Modern) */}
                         <div className="flex flex-col gap-8">
                             {/* Mission */}
-                            <div className="bg-brand-sand/30 p-8 md:p-10 rounded-3xl border border-brand-gold/10 hover:border-brand-gold/30 transition-all duration-300">
+                            <div className="bg-brand-sand/30 p-5 md:p-10 rounded-3xl border border-brand-gold/10 hover:border-brand-gold/30 transition-all duration-300">
                                 <div className="flex items-center gap-4 mb-4">
                                     <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-gold shadow-sm">
                                         <Target className="w-6 h-6" />
                                     </div>
-                                    <h3 className="font-agency text-3xl text-brand-brown-dark">Our Mission</h3>
+                                    <h3 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">Our Mission</h3>
                                 </div>
                                 <p className="text-brand-brown leading-relaxed text-base md:text-lg">
                                     Expanding access to knowledge through Qur'an-centered and community driven education that nurtures both mind and soul.
@@ -118,12 +95,12 @@ export default function AboutPage() {
                             </div>
 
                             {/* Vision */}
-                            <div className="bg-white p-8 md:p-10 rounded-3xl border border-gray-100 shadow-xl shadow-gray-100/50 hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-300">
+                            <div className="bg-white p-5 md:p-10 rounded-3xl border border-gray-100 shadow-xl shadow-gray-100/50 hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-300">
                                 <div className="flex items-center gap-4 mb-4">
                                     <div className="w-12 h-12 bg-brand-brown-dark rounded-full flex items-center justify-center text-white shadow-sm">
                                         <Eye className="w-6 h-6" />
                                     </div>
-                                    <h3 className="font-agency text-3xl text-brand-brown-dark">Our Vision</h3>
+                                    <h3 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">Our Vision</h3>
                                 </div>
                                 <p className="text-gray-600 leading-relaxed text-base md:text-lg">
                                     To be a leading force in transforming education through Qur'an values, excellence in learning, and empowerment of communities.
@@ -135,7 +112,7 @@ export default function AboutPage() {
                 </section>
 
                 {/* 3. FOUNDER'S MESSAGE */}
-                <section className="bg-brand-sand/20 py-20 md:py-32 px-6">
+                <section className="bg-brand-sand/20 py-10 md:py-32 px-6">
                     <div className="max-w-6xl mx-auto bg-white rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row border border-gray-100">
                         {/* Image Side */}
                         <div className="lg:w-5/12 relative h-[500px] lg:h-auto bg-brand-brown-dark">
@@ -147,16 +124,16 @@ export default function AboutPage() {
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent lg:bg-gradient-to-r"></div>
                             <div className="absolute bottom-8 left-8 text-white z-10 pr-8">
-                                <p className="font-agency text-2xl md:text-4xl leading-none mb-2">Sheikh Goni Dr. Muneer</p>
+                                <p className="font-agency text-[21px] md:text-4xl leading-none mb-2">Sheikh Goni Dr. Muneer</p>
                                 <p className="font-lato text-xs uppercase tracking-widest text-brand-gold font-bold">Chairman, Al-Asad Foundation</p>
                             </div>
                         </div>
 
                         {/* Content Side */}
-                        <div className="lg:w-7/12 p-10 md:p-16 flex flex-col justify-center relative">
+                        <div className="lg:w-7/12 p-6 md:p-16 flex flex-col justify-center relative">
                             <Quote className="text-brand-sand w-32 h-32 absolute top-4 right-4 md:top-8 md:right-8 -z-0 opacity-50 transform rotate-180" />
                             
-                            <h3 className="font-agency text-3xl md:text-5xl text-brand-brown-dark mb-8 relative z-10">From the Chairman's Desk</h3>
+                            <h3 className="font-agency text-[26px] md:text-5xl text-brand-brown-dark mb-8 relative z-10">From the Chairman's Desk</h3>
                             
                             <div className="space-y-6 text-gray-600 text-lg leading-relaxed italic relative z-10">
                                 <p>
@@ -180,10 +157,10 @@ export default function AboutPage() {
                 </section>
 
                 {/* 3b. QUR'AN VERSE (moved here from the homepage) */}
-                <section className="py-14 md:py-20 px-6 bg-white">
+                <section className="py-14 md:py-20 px-6">
                     <figure className="relative max-w-3xl mx-auto text-center rounded-3xl border border-brand-gold/20 bg-brand-sand/40 px-6 py-10 md:px-14 md:py-14 overflow-hidden">
-                        <span className="absolute top-3 left-5 text-6xl text-brand-gold/15 font-serif leading-none" aria-hidden="true">&ldquo;</span>
-                        <span className="absolute bottom-0 right-5 text-6xl text-brand-gold/15 font-serif leading-none" aria-hidden="true">&rdquo;</span>
+                        <span className="absolute top-3 left-5 text-4xl text-brand-gold/15 font-serif leading-none md:text-6xl" aria-hidden="true">&ldquo;</span>
+                        <span className="absolute bottom-0 right-5 text-4xl text-brand-gold/15 font-serif leading-none md:text-6xl" aria-hidden="true">&rdquo;</span>
                         <blockquote>
                             <p lang="ar" dir="rtl" className="font-arabic text-3xl md:text-5xl text-brand-gold leading-relaxed mb-5">قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ</p>
                             <p className="font-agency text-lg md:text-2xl text-brand-brown-dark/90 tracking-wide">&ldquo;Say, &lsquo;Are those who know equal to those who do not know?&rsquo;&rdquo;</p>
@@ -194,22 +171,22 @@ export default function AboutPage() {
                 </section>
 
                 {/* 4. CORE VALUES */}
-                <section className="py-20 md:py-32 bg-brand-brown-dark text-white px-6 md:px-12 lg:px-24">
+                <section className="py-10 md:py-32 bg-brand-brown-dark text-white px-6 md:px-12 lg:px-24">
                     <div className="max-w-7xl mx-auto">
-                        <div className="text-center mb-16">
+                        <div className="text-center mb-8 md:mb-16">
                             <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-4 block">Our DNA</span>
-                            <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl">The Values We Live By</h2>
+                            <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl">The Values We Live By</h2>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                             {values.map((val, idx) => {
                                 const Icon = val.icon;
                                 return (
-                                    <div key={idx} className="group relative bg-white/5 p-8 rounded-3xl border border-white/10 hover:bg-white hover:border-white transition-all duration-500 hover:-translate-y-2">
+                                    <div key={idx} className="group relative bg-white/5 p-5 rounded-3xl border border-white/10 hover:bg-white hover:border-white transition-all duration-500 hover:-translate-y-2 md:p-8">
                                         <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-6 text-brand-gold group-hover:text-white group-hover:bg-brand-brown-dark transition-colors duration-500">
                                             <Icon className="w-7 h-7" />
                                         </div>
-                                        <h3 className="font-agency text-2xl text-white group-hover:text-brand-brown-dark mb-3 transition-colors duration-500">{val.title}</h3>
+                                        <h3 className="font-agency text-[21px] text-white group-hover:text-brand-brown-dark mb-3 transition-colors duration-500 md:text-2xl">{val.title}</h3>
                                         <p className="font-lato text-sm text-white/60 group-hover:text-gray-600 leading-relaxed transition-colors duration-500">{val.text}</p>
                                     </div>
                                 );
@@ -219,9 +196,9 @@ export default function AboutPage() {
                 </section>
 
                 {/* 5. DYNAMIC LEADERSHIP TEAM */}
-                <section className="py-20 md:py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark mb-6">
+                <section className="py-10 md:py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
+                    <div className="text-center mb-8 md:mb-16">
+                        <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark mb-6">
                             Our Leadership
                         </h2>
                         <p className="font-lato text-gray-500 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
@@ -250,9 +227,9 @@ export default function AboutPage() {
                                         <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-brand-brown-dark/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500"></div>
                                         
                                         {/* Content Positioned at Bottom */}
-                                        <div className="absolute bottom-0 left-0 w-full p-8 text-white z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                                        <div className="absolute bottom-0 left-0 w-full p-5 text-white z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 md:p-8">
                                             <div className="border-l-2 border-brand-gold pl-4 mb-2">
-                                                <h3 className="font-agency text-3xl leading-none mb-1 text-shadow-sm">{leader.name}</h3>
+                                                <h3 className="font-agency text-[26px] leading-none mb-1 text-shadow-sm md:text-3xl">{leader.name}</h3>
                                                 <p className="font-lato text-xs font-bold text-brand-gold uppercase tracking-widest">{leader.position}</p>
                                             </div>
                                             
@@ -268,17 +245,17 @@ export default function AboutPage() {
                             ))}
                         </div>
                     ) : (
-                        <div className="text-center py-16 bg-gray-50 rounded-3xl border border-dashed border-gray-200">
+                        <div className="text-center py-10 bg-gray-50 rounded-3xl border border-dashed border-gray-200 md:py-16">
                             <p className="text-gray-400 font-agency text-xl">Leadership profiles are currently being updated.</p>
                         </div>
                     )}
                 </section>
 
                 {/* 6. CLOSING STATEMENT */}
-                <section className="py-20 px-6 bg-brand-sand/30 border-t border-brand-gold/10">
+                <section className="py-10 px-6 bg-brand-sand/30 border-t border-brand-gold/10 md:py-20">
                     <div className="max-w-4xl mx-auto text-center">
                         <div className="w-16 h-1 bg-brand-gold mx-auto mb-8 rounded-full"></div>
-                        <h2 className="font-agency text-3xl md:text-5xl text-brand-brown-dark leading-snug">
+                        <h2 className="font-agency text-[26px] md:text-5xl text-brand-brown-dark leading-snug">
                             "Al-Asad Education Foundation continues its journey with humility, purpose, and trust in Allah, seeking to educate, uplift, and serve, today and for generations to come."
                         </h2>
                     </div>

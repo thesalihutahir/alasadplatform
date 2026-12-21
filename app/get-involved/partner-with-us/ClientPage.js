@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import CustomSelect from '@/components/CustomSelect'; 
 import { useModal } from '@/context/ModalContext'; 
 import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
@@ -117,56 +118,46 @@ export default function PartnerPage() {
         }
     };
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-12 md:mb-20">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image src="/images/heroes/get-involved-partner-hero.webp" alt="Partner With Us" fill className="object-cover object-center" priority />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">Partner For Impact</h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">Collaborate with Al-Asad Foundation to amplify reach, empower communities, and build a lasting legacy.</p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/get-involved-partner-hero.webp" title={"Partner For Impact"} subtitle={"Collaborate with Al-Asad Foundation to amplify reach, empower communities, and build a lasting legacy."} />
 
                 {/* 2. VALUE PROPOSITION */}
-                <section className="px-6 md:px-12 lg:px-24 mb-16 md:mb-24 max-w-7xl mx-auto">
+                <section className="px-6 md:px-12 lg:px-24 mb-8 md:mb-24 max-w-7xl mx-auto">
                     <div className="text-center mb-10 md:mb-16">
-                        <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark mb-4">Why Partner With Us?</h2>
+                        <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark mb-4">Why Partner With Us?</h2>
                         <p className="font-lato text-sm md:text-lg text-brand-brown max-w-3xl mx-auto leading-relaxed">We offer a trusted platform for organizations to fulfill their Corporate Social Responsibility (CSR) and community engagement goals.</p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
-                        <div className="bg-brand-sand/30 p-8 rounded-3xl border border-transparent hover:border-brand-gold/30 hover:bg-white hover:shadow-xl transition-all duration-300 group">
+                        <div className="bg-brand-sand/30 p-5 rounded-3xl border border-transparent hover:border-brand-gold/30 hover:bg-white hover:shadow-xl transition-all duration-300 group md:p-8">
                             <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-gold shadow-md mb-6 group-hover:bg-brand-brown-dark group-hover:text-white transition-colors"><ShieldCheck className="w-7 h-7" /></div>
-                            <h3 className="font-agency text-2xl text-brand-brown-dark mb-3">Structure & Credibility</h3>
+                            <h3 className="font-agency text-[21px] text-brand-brown-dark mb-3 md:text-2xl">Structure & Credibility</h3>
                             <p className="font-lato text-sm text-gray-600 leading-relaxed">Leveraging our established community trust ensures your resources are deployed effectively.</p>
                         </div>
-                        <div className="bg-brand-sand/30 p-8 rounded-3xl border border-transparent hover:border-brand-gold/30 hover:bg-white hover:shadow-xl transition-all duration-300 group">
+                        <div className="bg-brand-sand/30 p-5 rounded-3xl border border-transparent hover:border-brand-gold/30 hover:bg-white hover:shadow-xl transition-all duration-300 group md:p-8">
                             <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-gold shadow-md mb-6 group-hover:bg-brand-brown-dark group-hover:text-white transition-colors"><Users className="w-7 h-7" /></div>
-                            <h3 className="font-agency text-2xl text-brand-brown-dark mb-3">Deep Community Reach</h3>
+                            <h3 className="font-agency text-[21px] text-brand-brown-dark mb-3 md:text-2xl">Deep Community Reach</h3>
                             <p className="font-lato text-sm text-gray-600 leading-relaxed">Gain access to grassroots networks where help is needed most directly without middlemen.</p>
                         </div>
-                        <div className="bg-brand-sand/30 p-8 rounded-3xl border border-transparent hover:border-brand-gold/30 hover:bg-white hover:shadow-xl transition-all duration-300 group">
+                        <div className="bg-brand-sand/30 p-5 rounded-3xl border border-transparent hover:border-brand-gold/30 hover:bg-white hover:shadow-xl transition-all duration-300 group md:p-8">
                             <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-gold shadow-md mb-6 group-hover:bg-brand-brown-dark group-hover:text-white transition-colors"><TrendingUp className="w-7 h-7" /></div>
-                            <h3 className="font-agency text-2xl text-brand-brown-dark mb-3">Measurable Impact</h3>
+                            <h3 className="font-agency text-[21px] text-brand-brown-dark mb-3 md:text-2xl">Measurable Impact</h3>
                             <p className="font-lato text-sm text-gray-600 leading-relaxed">We provide clear reporting and media documentation on how every partnership milestone is achieved.</p>
                         </div>
                     </div>
                 </section>
 
                 {/* 3. INQUIRY FORM */}
-                <section className="px-6 md:px-12 lg:px-24 mb-12 max-w-5xl mx-auto">
-                    <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 md:p-14 relative overflow-hidden">
+                <section className="px-6 md:px-12 lg:px-24 mb-7 max-w-5xl mx-auto md:mb-12">
+                    <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-5 md:p-14 relative overflow-hidden">
                         <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand-brown-dark to-brand-gold"></div>
                         <div className="text-center mb-10">
                             <div className="w-16 h-16 bg-brand-gold/10 rounded-full flex items-center justify-center mx-auto mb-4"><Handshake className="w-8 h-8 text-brand-brown-dark" /></div>
-                            <h2 className="font-agency text-3xl md:text-5xl text-brand-brown-dark mb-3">Become a Partner</h2>
+                            <h2 className="font-agency text-[26px] md:text-5xl text-brand-brown-dark mb-3">Become a Partner</h2>
                             <p className="font-lato text-sm md:text-lg text-gray-500 max-w-lg mx-auto">Fill out the form below representing your organization. We will get back to you to schedule a meeting.</p>
                         </div>
 

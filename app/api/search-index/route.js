@@ -5,7 +5,7 @@ import { isLive, toMillis } from '@/lib/visibility';
 // A compact list of everything public, for the site search page. Built on the server and
 // cached for 10 minutes, so visitors' searches cost no database reads of their own.
 export const runtime = 'nodejs';
-export const revalidate = 600;
+export const dynamic = 'force-dynamic'; // cached at the CDN for 10 minutes (Cache-Control below)
 
 const SOURCES = [
     { col: 'audios', type: 'Audio', href: (id) => `/media/audios/play/${id}`, title: (d) => d.title, sub: (d) => d.series || d.speaker, image: (d) => d.thumbnail },

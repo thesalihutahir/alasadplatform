@@ -149,8 +149,8 @@ const CommentsSection = ({ audioId, isArabic }) => {
     };
 
     return (
-        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
-            <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
+        <div className="mt-7 border-t border-gray-100 pt-8 md:mt-12" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+            <h3 className={`font-agency text-[21px] text-brand-brown-dark mb-6 flex items-center gap-2 md:text-2xl ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5 text-brand-gold" /> {isArabic ? 'التعليقات' : 'Discussion'}
             </h3>
 
@@ -332,7 +332,7 @@ const handleDownload = async (e, audioUrl, filename) => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-white flex flex-col">
+            <div className="min-h-screen bg-brand-sand flex flex-col">
                 <Header />
                 <div className="flex-grow flex items-center justify-center">
                     <Loader size="lg" />
@@ -344,9 +344,9 @@ const handleDownload = async (e, audioUrl, filename) => {
 
     if (!audio) {
         return (
-            <div className="min-h-screen bg-white flex flex-col">
+            <div className="min-h-screen bg-brand-sand flex flex-col">
                 <Header />
-                <div className="flex-grow flex flex-col items-center justify-center p-10 text-center">
+                <div className="flex-grow flex flex-col items-center justify-center p-6 text-center md:p-10">
                     <h1 className="text-2xl font-bold text-gray-400">Audio Not Found</h1>
                     <Link href="/media/audios" className="mt-4 text-brand-gold hover:underline">Browse Audio Library</Link>
                 </div>
@@ -363,8 +363,8 @@ const handleDownload = async (e, audioUrl, filename) => {
         <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-lato">
             <Header />
 
-            <main className="flex-grow pb-24">
-                <div className="relative w-full pt-10 pb-32 lg:pt-16 lg:pb-48 overflow-hidden bg-brand-brown-dark">
+            <main className="flex-grow pb-12 md:pb-24">
+                <div className="relative w-full pt-10 pb-14 lg:pt-16 lg:pb-48 overflow-hidden bg-brand-brown-dark">
                     <div className="absolute inset-0 z-0 pointer-events-none mix-blend-soft-light opacity-50">
                         <Image src={coverImage} alt="" fill className="object-cover blur-[80px] scale-120" />
                     </div>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import CustomSelect from '@/components/CustomSelect'; 
 import { useModal } from '@/context/ModalContext'; 
 import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
@@ -138,41 +139,21 @@ export default function VolunteerPage() {
         }
     };
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-10 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image
-                            src="/images/heroes/get-involved-volunteer-hero.webp" 
-                            alt="Volunteer with Us"
-                            fill
-                            className="object-cover object-center"
-                            priority
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            Join the Khidmah
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            "The most beloved people to Allah are those who are most beneficial to people."
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/get-involved-volunteer-hero.webp" title={"Join the Khidmah"} subtitle={"\"The most beloved people to Allah are those who are most beneficial to people.\""} />
 
                 {/* 2. CONTENT SPLIT */}
-                <div className="px-6 md:px-12 lg:px-24 flex flex-col lg:flex-row gap-12 lg:gap-20 max-w-7xl mx-auto">
+                <div className="px-6 md:px-12 lg:px-24 flex flex-col lg:flex-row gap-7 lg:gap-20 max-w-7xl mx-auto">
 
                     {/* LEFT: INFO */}
                     <div className="flex-1 lg:sticky lg:top-32 lg:self-start space-y-8">
                         <div>
-                            <h2 className="font-agency text-3xl text-brand-brown-dark mb-4 relative inline-block">
+                            <h2 className="font-agency text-[26px] text-brand-brown-dark mb-4 relative inline-block md:text-3xl">
                                 Why Volunteer?
                                 <div className="absolute -bottom-1 left-0 w-12 h-1 bg-brand-gold rounded-full"></div>
                             </h2>
@@ -205,7 +186,7 @@ export default function VolunteerPage() {
                             <div className="relative z-10">
                                 <div className="flex items-center gap-3 mb-2">
                                     <div className="p-2 bg-brand-gold/10 rounded-lg text-brand-brown-dark"><HeartHandshake className="w-6 h-6" /></div>
-                                    <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">Volunteer Application</h2>
+                                    <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">Volunteer Application</h2>
                                 </div>
                                 <p className="font-lato text-sm text-gray-500 mb-8 pl-1">Fill out this form to join the team.</p>
 

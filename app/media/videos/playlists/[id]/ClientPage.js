@@ -113,7 +113,7 @@ export default function PlaylistViewPage() {
     };
 
     if (loading) return (
-        <div className="min-h-screen bg-white flex flex-col">
+        <div className="min-h-screen bg-brand-sand flex flex-col">
             <Header />
             <div className="flex-grow flex items-center justify-center">
                 <Loader size="lg" />
@@ -123,9 +123,9 @@ export default function PlaylistViewPage() {
     );
 
     if (!playlist) return (
-        <div className="min-h-screen bg-white flex flex-col">
+        <div className="min-h-screen bg-brand-sand flex flex-col">
             <Header />
-            <div className="flex-grow flex flex-col items-center justify-center p-10 text-center">
+            <div className="flex-grow flex flex-col items-center justify-center p-6 text-center md:p-10">
                 <ListVideo className="w-16 h-16 text-gray-200 mb-4" />
                 <h1 className="text-2xl font-bold text-gray-400">Playlist Not Found</h1>
                 <Link href="/media/videos/playlists" className="mt-4 text-brand-gold hover:underline">Browse all playlists</Link>
@@ -160,8 +160,8 @@ export default function PlaylistViewPage() {
         <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-lato">
             <Header />
 
-            <main className="flex-grow pb-24">
-                <div className="relative w-full pt-10 pb-32 lg:pt-16 lg:pb-48 overflow-hidden bg-brand-brown-dark">
+            <main className="flex-grow pb-12 md:pb-24">
+                <div className="relative w-full pt-10 pb-14 lg:pt-16 lg:pb-48 overflow-hidden bg-brand-brown-dark">
                     <div className="absolute inset-0 z-0 pointer-events-none mix-blend-soft-light opacity-50">
                         <Image
                             src={playlist.cover || "/fallback.webp"}
@@ -190,7 +190,7 @@ export default function PlaylistViewPage() {
                     </div>
                 </div>
 
-                <div className="max-w-[1400px] lg:max-w-[1000px] xl:max-w-[1100px] mx-auto px-4 relative z-20 -mt-24 lg:-mt-36 mb-12">
+                <div className="max-w-[1400px] lg:max-w-[1000px] xl:max-w-[1100px] mx-auto px-4 relative z-20 -mt-24 lg:-mt-36 mb-7 md:mb-12">
                     <div className="bg-white rounded-[2rem] shadow-2xl border border-gray-100 p-6 md:p-10 lg:p-12 relative" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                         <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none z-0">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-brand-sand/30 rounded-full blur-[80px]"></div>
@@ -258,7 +258,7 @@ export default function PlaylistViewPage() {
                 <div className="max-w-[1400px] lg:max-w-[1000px] xl:max-w-[1100px] mx-auto px-4 md:px-8">
                     <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 pb-4 border-b border-gray-100">
                         <div>
-                            <h2 className="font-agency text-2xl md:text-3xl text-brand-brown-dark flex items-center gap-3">
+                            <h2 className="font-agency text-[21px] md:text-3xl text-brand-brown-dark flex items-center gap-3">
                                 <ListVideo className="w-6 h-6 text-brand-gold" /> Episodes
                             </h2>
                             <p className="text-xs text-gray-400 mt-1">Use search, sort, and expand titles as needed.</p>
@@ -369,7 +369,7 @@ export default function PlaylistViewPage() {
                             </div>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-dashed border-gray-200 text-center">
+                        <div className="flex flex-col items-center justify-center py-10 bg-white rounded-2xl border border-dashed border-gray-200 text-center md:py-20">
                             <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 shadow-sm text-gray-300">
                                 <ListVideo className="w-8 h-8" />
                             </div>

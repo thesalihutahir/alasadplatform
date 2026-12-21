@@ -150,7 +150,7 @@ const CommentsSection = ({ postId, collectionName, isArabic }) => {
     };
 
     return (
-        <div className={`bg-brand-sand/20 rounded-2xl p-6 md:p-8 mt-12 border border-brand-brown/5 ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+        <div className={`bg-brand-sand/20 rounded-2xl p-6 md:p-8 mt-7 border border-brand-brown/5 md:mt-12 ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
             <h3 className={`font-agency text-xl md:text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5" /> {isArabic ? `التعليقات (${comments.length})` : `Discussion (${comments.length})`}
             </h3>
@@ -244,19 +244,14 @@ const ArticleLayout = ({ post, collectionName }) => {
 
                         <div className={`w-16 h-1 bg-brand-gold rounded-full mb-8 ${isArabic ? 'ml-auto mr-0' : 'mr-auto ml-0'}`}></div>
 
-                        <article className={`prose prose-base md:prose-lg prose-stone max-w-none leading-relaxed md:leading-loose text-gray-700 
-                            prose-headings:text-brand-brown-dark prose-headings:font-semibold
-                            prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl
-                            prose-a:text-brand-gold hover:prose-a:text-brand-brown-dark 
-                            prose-img:rounded-2xl prose-img:shadow-md 
-                            ${isArabic 
+                        <article className={`prose prose-base md:prose-lg prose-stone max-w-none leading-relaxed md:leading-loose text-gray-700 prose-headings:text-brand-brown-dark prose-headings:font-semibold prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl prose-a:text-brand-gold hover:prose-a:text-brand-brown-dark prose-img:rounded-2xl prose-img:shadow-md ${isArabic 
                                 ? 'font-arabic text-right prose-headings:font-tajawal prose-blockquote:border-r-4 prose-blockquote:border-l-0 prose-blockquote:border-brand-gold prose-blockquote:pr-4' 
                                 : 'font-lato text-left prose-headings:font-agency prose-blockquote:border-l-4 prose-blockquote:border-brand-gold prose-blockquote:pl-4'
                             }`}>
                             <ReactMarkdown>{post.body}</ReactMarkdown>
                         </article>
 
-                        <div className="mt-16 pt-8 border-t border-gray-100">
+                        <div className="mt-8 pt-8 border-t border-gray-100 md:mt-16">
                             <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
                                 <div className="flex items-center gap-4">
                                     <LikeButton postId={post.id} initialLikes={post.likes || 0} collectionName={collectionName} />
@@ -313,7 +308,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
                     </div>
                 </div>
                 <div className="lg:col-span-4 space-y-6">
-                    <div className="bg-brand-brown-dark rounded-3xl p-8 text-white shadow-lg relative overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+                    <div className="bg-brand-brown-dark rounded-3xl p-5 text-white shadow-lg relative overflow-hidden md:p-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         <div className="absolute top-0 right-0 w-40 h-40 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-10 -mt-10"></div>
                         <h3 className={`text-xl md:text-2xl mb-6 relative z-10 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-agency'}`}>{isArabic ? 'أحدث الأخبار' : 'Latest Updates'}</h3>
                         <div className="space-y-6 relative z-10">
@@ -374,7 +369,7 @@ const ResearchLayout = ({ post, collectionName }) => {
                                 <p className={`text-gray-700 italic text-sm leading-relaxed ${isArabic ? 'font-arabic not-italic' : ''}`}>{post.abstract}</p>
                             </div>
                         )}
-                        <div className="mt-12 pt-8 border-t border-gray-100 flex justify-end gap-4 items-center">
+                        <div className="mt-7 pt-8 border-t border-gray-100 flex justify-end gap-4 items-center md:mt-12">
                              <SocialShare title={post.researchTitle} />
                              <LikeButton postId={post.id} initialLikes={post.likes || 0} collectionName={collectionName} />
                         </div>
@@ -458,7 +453,7 @@ export default function BlogPostPage({ initial = null }) {
 
     if (!post) return (
         <div className="min-h-screen bg-brand-sand flex flex-col items-center justify-center">
-            <h1 className="font-agency text-4xl text-brand-brown-dark mb-4">Post Not Found</h1>
+            <h1 className="font-agency text-[28px] text-brand-brown-dark mb-4 md:text-4xl">Post Not Found</h1>
             <Link href="/blogs" className="px-6 py-2 bg-brand-gold text-white rounded-xl font-bold">Return to Blogs</Link>
         </div>
     );

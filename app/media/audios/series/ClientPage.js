@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -69,34 +70,19 @@ export default function AllSeriesPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato text-brand-brown-dark">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
             <Header />
 
-            <main className="flex-grow pb-24">
-                <section className="relative h-[220px] w-full overflow-hidden bg-brand-brown-dark mb-12">
-                    <Image
-                        src="/images/heroes/media-audios-hero.webp"
-                        alt="Audio Series"
-                        fill
-                        className="object-cover object-center opacity-20"
-                        priority
-                    />
-                    <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-6 z-10">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm text-brand-gold text-[10px] font-bold uppercase tracking-widest mb-3">
-                            <Layers className="w-3 h-3" /> Audio Series
-                        </div>
-                        <h1 className="font-agency text-4xl md:text-5xl text-white mb-2 leading-none">Series & Playlists</h1>
-                        <p className="font-lato text-white/60 text-sm md:text-base max-w-xl">Collections of sermons, Tafsir, and lectures organized for deep, continuous learning.</p>
-                    </div>
-                </section>
+            <main className="flex-grow pb-12 md:pb-24">
+                <DarkHero image="/images/heroes/media-audios-hero.webp" title={"Series & Playlists"} subtitle={"Collections of sermons, Tafsir, and lectures organized for deep, continuous learning."} badge="Series" />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-20">
+                    <div className="flex justify-center items-center py-10 md:py-20">
                         <Loader size="md" />
                     </div>
                 ) : (
                     <div className="max-w-[1400px] mx-auto px-4 md:px-8 lg:px-12">
-                        <section className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start mb-12">
+                        <section className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start mb-7 md:mb-12">
                             <div className="w-full lg:w-[280px] lg:sticky lg:top-24 flex-shrink-0 space-y-8">
                                 <div>
                                     <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Search</h3>
@@ -139,7 +125,7 @@ export default function AllSeriesPage() {
                             </div>
                             <div className="flex-grow w-full">
                                 <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-                                    <h2 className="font-agency text-2xl text-brand-brown-dark">Series</h2>
+                                    <h2 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">Series</h2>
                                 </div>
 
                                 {filteredSeries.length > 0 ? (
@@ -199,7 +185,7 @@ export default function AllSeriesPage() {
                                         })}
                                     </div>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-center">
+                                    <div className="flex flex-col items-center justify-center py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-center md:py-16">
                                         <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-3 shadow-sm text-gray-300">
                                             <Search className="w-5 h-5" />
                                         </div>
