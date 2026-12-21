@@ -32,8 +32,10 @@ export default function PdfViewer({ url, title, onClose }) {
     const [night, setNight] = useState(false);
     const [width, setWidth] = useState(0);
     const [epubLocation, setEpubLocation] = useState(null);
+    const [ratio, setRatio] = useState(1.414); // page height / width, from page 1
     const areaRef = useRef(null);
-    const touch = useRef(null);
+    const pageRefs = useRef([]);
+    const pendingJump = useRef(null);
     const storeKey = `reader:${url}`;
 
     // Lock page scroll behind the reader, and close with Escape.
@@ -56,24 +58,61 @@ export default function PdfViewer({ url, title, onClose }) {
     const file = useMemo(() => ({ url: fileSrc }), [fileSrc]);
     const options = useMemo(() => ({ disableAutoFetch: true, rangeChunkSize: 524288 }), []);
 
-    const onLoadSuccess = ({ numPages: n }) => {
+    const onLoadSuccess = (pdf) => {
+        const n = pdf.numPages;
         setNumPages(n);
+        pdf.getPage(1).then((pg) => {
+            const vp = pg.getViewport({ scale: 1 });
+            if (vp.width > 0) setRatio(vp.height / vp.width);
+        }).catch(() => { /* keep default ratio */ });
         let saved = 1;
         try { saved = Number(localStorage.getItem(storeKey)) || 1; } catch { /* ignore */ }
-        setPageNumber(Math.min(Math.max(1, saved), n));
+        saved = Math.min(Math.max(1, saved), n);
+        setPageNumber(saved);
+        if (saved > 1) pendingJump.current = saved; // resume where the reader stopped
     };
     const onLoadError = (err) => {
         console.error('PDF load error:', err);
         setSource((s) => (s === 'direct' ? 'proxy' : 'failed'));
     };
 
-    const goTo = useCallback((n) => {
+    // Jump to a page by scrolling the continuous page list.
+    const goTo = useCallback((n, smooth = true) => {
         if (!numPages) return;
         const next = Math.min(Math.max(1, n), numPages);
+        const el = pageRefs.current[next - 1];
+        const area = areaRef.current;
+        if (el && area) area.scrollTo({ top: el.offsetTop - 12, behavior: smooth ? 'smooth' : 'auto' });
         setPageNumber(next);
-        try { localStorage.setItem(storeKey, String(next)); } catch { /* ignore */ }
-        areaRef.current?.scrollTo({ top: 0 });
-    }, [numPages, storeKey]);
+    }, [numPages]);
+
+    // Remember the page being read.
+    useEffect(() => {
+        if (!numPages) return;
+        try { localStorage.setItem(storeKey, String(pageNumber)); } catch { /* ignore */ }
+    }, [pageNumber, numPages, storeKey]);
+
+    // Resume jump once the page list has been laid out.
+    useEffect(() => {
+        if (!numPages || !width || !pendingJump.current) return;
+        const n = pendingJump.current;
+        pendingJump.current = null;
+        requestAnimationFrame(() => goTo(n, false));
+    }, [numPages, width, ratio, goTo]);
+
+    // Track which page is on screen while scrolling.
+    const onScroll = () => {
+        const area = areaRef.current;
+        if (!area || !numPages) return;
+        const mark = area.scrollTop + area.clientHeight * 0.35;
+        let lo = 0, hi = numPages - 1, found = 0;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            const el = pageRefs.current[mid];
+            if (el && el.offsetTop <= mark) { found = mid; lo = mid + 1; } else hi = mid - 1;
+        }
+        if (found + 1 !== pageNumber) setPageNumber(found + 1);
+    };
 
     useEffect(() => {
         const onKey = (e) => {
@@ -86,25 +125,14 @@ export default function PdfViewer({ url, title, onClose }) {
         return () => window.removeEventListener('keydown', onKey);
     }, [goTo, pageNumber, onClose, isEpub]);
 
-    // Swipe left/right to turn pages when not zoomed in.
-    const onTouchStart = (e) => {
-        if (zoom > 1 || e.touches.length !== 1) { touch.current = null; return; }
-        touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    };
-    const onTouchEnd = (e) => {
-        const t = touch.current;
-        touch.current = null;
-        if (!t) return;
-        const dx = e.changedTouches[0].clientX - t.x;
-        const dy = e.changedTouches[0].clientY - t.y;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(pageNumber + (dx < 0 ? 1 : -1));
-    };
 
     const pageWidth = Math.max(240, Math.min(width - 24, 860)) * zoom;
     const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
     const loadingPage = (
-        <div className="bg-white/90 rounded-sm animate-pulse" style={{ width: Math.max(240, Math.min(width - 24, 860)), aspectRatio: '1 / 1.414' }} aria-hidden="true" />
+        <div className="bg-white/90 rounded-sm animate-pulse" style={{ width: pageWidth, height: pageWidth * ratio }} aria-hidden="true" />
     );
+    // Only pages near the one being read are drawn; the rest keep their space as placeholders.
+    const near = (n) => Math.abs(n - pageNumber) <= 2;
 
     return (
         <div role="dialog" aria-modal="true" aria-label={title ? `Reading ${title}` : 'Document reader'} className="fixed inset-0 z-[110] bg-[#1d140a] flex flex-col h-[100dvh] text-white">
@@ -131,8 +159,7 @@ export default function PdfViewer({ url, title, onClose }) {
             <div
                 ref={areaRef}
                 className={`flex-1 min-h-0 relative ${isEpub ? 'overflow-hidden bg-white' : 'overflow-auto overscroll-contain'}`}
-                onTouchStart={isEpub ? undefined : onTouchStart}
-                onTouchEnd={isEpub ? undefined : onTouchEnd}
+                onScroll={isEpub ? undefined : onScroll}
             >
                 {isEpub ? (
                     <ReactReader
@@ -162,7 +189,7 @@ export default function PdfViewer({ url, title, onClose }) {
                         </div>
                     </div>
                 ) : (
-                    <div className="min-h-full flex justify-center py-4 px-3" style={{ minWidth: 'fit-content' }}>
+                    <div className="py-3 px-3 flex flex-col items-center gap-3" style={{ minWidth: 'fit-content' }}>
                         <Document
                             key={source}
                             file={file}
@@ -171,18 +198,30 @@ export default function PdfViewer({ url, title, onClose }) {
                             onLoadError={onLoadError}
                             loading={loadingPage}
                             error={null}
+                            className="flex flex-col items-center gap-3"
                         >
-                            {numPages && width > 0 && (
-                                <Page
-                                    pageNumber={pageNumber}
-                                    width={pageWidth}
-                                    devicePixelRatio={dpr}
-                                    loading={loadingPage}
-                                    renderAnnotationLayer={false}
-                                    renderTextLayer={false}
-                                    className={`shadow-2xl rounded-sm overflow-hidden bg-white transition-[filter] ${night ? 'invert hue-rotate-180 brightness-90' : ''}`}
-                                />
-                            )}
+                            {numPages && width > 0 && Array.from({ length: numPages }, (_, i) => (
+                                <div
+                                    key={i}
+                                    ref={(el) => { pageRefs.current[i] = el; }}
+                                    data-page={i + 1}
+                                    className={`relative shadow-2xl rounded-sm overflow-hidden bg-white ${night ? 'invert hue-rotate-180 brightness-90' : ''}`}
+                                    style={{ width: pageWidth, minHeight: pageWidth * ratio }}
+                                >
+                                    {near(i + 1) ? (
+                                        <Page
+                                            pageNumber={i + 1}
+                                            width={pageWidth}
+                                            devicePixelRatio={dpr}
+                                            loading={loadingPage}
+                                            renderAnnotationLayer={false}
+                                            renderTextLayer={false}
+                                        />
+                                    ) : (
+                                        <div className="absolute inset-0 flex items-center justify-center text-gray-300 text-sm" aria-hidden="true">{i + 1}</div>
+                                    )}
+                                </div>
+                            ))}
                         </Document>
                     </div>
                 )}

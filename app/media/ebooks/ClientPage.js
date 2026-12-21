@@ -77,13 +77,13 @@ export default function EbooksPage() {
     const [loading, setLoading] = useState(true);
     
     // Filters
-    const [activeLang, setActiveLang] = useState("English");
+    const [activeLang, setActiveLang] = useState("All");
     const [activeAccess, setActiveAccess] = useState("All"); 
     const [activePublisher, setActivePublisher] = useState("All"); 
     
     const [visibleCount, setVisibleCount] = useState(10);
 
-    const languages = ["English", "Hausa", "Arabic"];
+    const languages = ["All", "English", "Hausa", "Arabic"];
 
     // Filter Options for Custom Select
     const accessOptions = [
@@ -132,9 +132,9 @@ export default function EbooksPage() {
     // --- FILTER LOGIC ---
     useEffect(() => {
         // 1. Base Filter by Language (Primary)
-        let results = allBooks.filter(b => b.language === activeLang);
+        let results = activeLang === 'All' ? [...allBooks] : allBooks.filter(b => b.language === activeLang);
         // Assuming collections have a 'category' field matching language
-        const langCollections = allCollections.filter(c => c.category === activeLang);
+        const langCollections = activeLang === 'All' ? allCollections : allCollections.filter(c => c.category === activeLang);
 
         // 2. Filter by Access Type
         if (activeAccess !== "All") {
