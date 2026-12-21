@@ -207,6 +207,7 @@ export default function PlaylistsPage() {
                                                                 </h3>
                                                                 <button
                                                                     onClick={(e) => toggleExpand(e, playlist.id)}
+                                                                aria-label="Show full title"
                                                                     className="absolute right-0 top-0 p-1 -mt-1 -mr-1 text-gray-300 hover:text-brand-gold transition-colors"
                                                                 >
                                                                     {isExpanded ? <ChevronUp className="w-3 h-3 md:w-4 md:h-4" /> : <ChevronDown className="w-3 h-3 md:w-4 md:h-4" />}

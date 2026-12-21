@@ -87,10 +87,10 @@ const SocialShare = ({ title }) => {
         <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mr-2 hidden sm:block">Share:</span>
             <a href={`https://wa.me/?text=${encodeURIComponent(title + " " + url)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-green-50 text-green-600 rounded-full hover:bg-green-600 hover:text-white transition-colors"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
-            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-600 hover:text-white transition-colors"><Facebook className="w-4 h-4" /></a>
-            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-50 text-gray-700 rounded-full hover:bg-black hover:text-white transition-colors"><Twitter className="w-4 h-4" /></a>
-            <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-blue-50 text-blue-700 rounded-full hover:bg-blue-700 hover:text-white transition-colors"><Linkedin className="w-4 h-4" /></a>
-            <button onClick={handleCopy} className="p-2 bg-gray-50 text-gray-600 rounded-full hover:bg-brand-gold hover:text-white transition-colors relative">{copied ? <Check className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}</button>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" className="p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-600 hover:text-white transition-colors"><Facebook className="w-4 h-4" /></a>
+            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X" className="p-2 bg-gray-50 text-gray-700 rounded-full hover:bg-black hover:text-white transition-colors"><Twitter className="w-4 h-4" /></a>
+            <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" className="p-2 bg-blue-50 text-blue-700 rounded-full hover:bg-blue-700 hover:text-white transition-colors"><Linkedin className="w-4 h-4" /></a>
+            <button onClick={handleCopy} aria-label={copied ? "Link copied" : "Copy link"} className="p-2 bg-gray-50 text-gray-600 rounded-full hover:bg-brand-gold hover:text-white transition-colors relative">{copied ? <Check className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}</button>
         </div>
     );
 };
@@ -199,7 +199,6 @@ const ArticleLayout = ({ post, collectionName }) => {
 
     return (
         <div className="bg-brand-sand min-h-screen py-12 md:py-20 font-lato relative">
-            <div className="absolute top-0 left-0 w-full h-96 bg-[url('/pattern-light.svg')] opacity-5 pointer-events-none"></div>
 
             <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
                 <div className="flex justify-between items-center mb-8">

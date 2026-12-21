@@ -300,6 +300,7 @@ export default function VideosPage() {
                                                             {/* Expand Button */}
                                                             <button 
                                                                 onClick={(e) => toggleExpand(e, video.id)}
+                                                                aria-label="Show full title"
                                                                 className="absolute right-0 top-0 p-1 text-gray-300 hover:text-brand-gold transition-colors"
                                                             >
                                                                 {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}

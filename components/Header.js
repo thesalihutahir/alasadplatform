@@ -103,6 +103,7 @@ export default function Header() {
               onClick={() => setIsSidebarOpen(true)}
               className={`lg:hidden p-3 rounded-full ${ICON_BG_COLOR} text-white focus:outline-none hover:bg-[#d17600] transition-colors mr-4`}
               aria-expanded={isSidebarOpen}
+              aria-label="Open menu"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -145,11 +146,6 @@ export default function Header() {
                   </div>
                 );
               })}
-              
-              {/* Search Icon (Desktop) */}
-              <button className="hidden lg:block p-2 text-gray-400 hover:text-[#d17600] transition-colors">
-                <Search className="w-4 h-4" />
-              </button>
             </nav>
           </div>
 
@@ -197,6 +193,7 @@ export default function Header() {
             </div>
             <button 
               onClick={closeSidebar} 
+              aria-label="Close menu"
               className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
             >
               <X className="w-6 h-6" />
@@ -236,6 +233,7 @@ export default function Header() {
 
                       {item.children && (
                         <button 
+                          aria-label={`Show ${item.name} links`}
                           onClick={(e) => {
                             e.preventDefault();
                             toggleExpand(item.name);

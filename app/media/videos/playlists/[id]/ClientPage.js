@@ -356,6 +356,7 @@ export default function PlaylistViewPage() {
 
                                                     <button
                                                         onClick={(e) => toggleExpand(e, video.id)}
+                                                                aria-label="Show full title"
                                                         className="absolute right-0 top-0 p-1 text-gray-300 hover:text-brand-gold transition-colors"
                                                     >
                                                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}

@@ -602,6 +602,7 @@ export default function PodcastPlayPage({ initial = null }) {
                                                             </h4>
                                                             <button 
                                                                 onClick={(e) => toggleExpand(e, rel.id)}
+                                                                aria-label="Show full title"
                                                                 className="absolute right-0 top-0 p-0.5 text-gray-300 hover:text-brand-gold transition-colors"
                                                             >
                                                                 {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
