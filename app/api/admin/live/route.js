@@ -12,7 +12,7 @@ export async function GET(request) {
   const q = new URL(request.url).searchParams;
   const facebook = facebookConfigured() ? makeFacebook() : null;
   return adminRoute(request, {}, async ({ deps, caller, ctx }) =>
-    liveOverview({ ...deps, facebook }, caller, { withKey: q.get('withKey') === '1', title: q.get('title') || '' }, ctx));
+    liveOverview({ ...deps, facebook }, caller, { withKey: q.get('withKey') === '1', title: q.get('title') || '', test: q.get('test') === '1' }, ctx));
 }
 
 // Super Admin: { key?, server?, speakers?, allowed? }

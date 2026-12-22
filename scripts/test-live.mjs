@@ -169,6 +169,45 @@ await t('connected Page: the live is created on Facebook, its link fills in by i
   assert.equal(calls.filter((c) => c[0] === 'create').length, 2, 'after ending, the next Go live makes a new one');
 });
 
+await t('private test: unpublished on Facebook, no notification, nothing public, deleted at the end', async () => {
+  const w = world();
+  const calls = [];
+  w.deps.facebook = {
+    createLive: async ({ title, test }) => { calls.push(['create', title, test]); return { id: 'LV2', server: 'rtmps://x/rtmp/', key: 'FB-TEST', link: 'https://www.facebook.com/alasad/videos/222/' }; },
+    setTitle: async () => {},
+    endLive: async (id) => { calls.push(['end', id]); },
+    deleteLive: async (id) => { calls.push(['delete', id]); },
+  };
+  await updateConfig(w.deps, SUPER, { allowed: ['a1'] });
+  assert.equal((await liveOverview(w.deps, ADMIN)).testSupported, true);
+  const got = await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Mic check', test: true });
+  assert.equal(got.test, true); assert.equal(got.key, 'FB-TEST');
+  assert.deepEqual(calls[0], ['create', 'Mic check', true]);
+  // A public Go live straight after must not reuse the hidden test live.
+  const r = await setStatus(w.deps, ADMIN, { state: 'live', title: 'Mic check', test: true, notify: true, showOnSite: true });
+  assert.equal(r.test, true); assert.equal(r.active, false); assert.equal(r.notified, false);
+  assert.equal(w.pushes.length, 0, 'no app notification');
+  assert.equal(w.docs.has('general_settings/live'), false, 'nothing public written');
+  assert.equal((await getState(w.deps, ADMIN)).test, true);
+  assert.match(w.audits.at(-1).summary, /PRIVATE TEST/);
+  await setStatus(w.deps, ADMIN, { state: 'ended' });
+  assert.deepEqual(calls.at(-1), ['delete', 'LV2']);
+  assert.equal(w.docs.has('general_settings/live'), false, 'ending leaves nothing public');
+  assert.equal((await getState(w.deps, ADMIN)).test, false);
+  const pub = await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Real' });
+  assert.equal(pub.test, false); assert.deepEqual(calls.at(-1), ['create', 'Real', false]);
+});
+
+await t('private test with a pasted key: refused, and the public key is not handed out', async () => {
+  const w = world();
+  await updateConfig(w.deps, SUPER, { key: KEY });
+  assert.equal((await liveOverview(w.deps, SUPER)).testSupported, false);
+  const got = await liveOverview(w.deps, SUPER, { withKey: true, title: 'x', test: true });
+  assert.equal(got.test, false); assert.equal(got.key, undefined); assert.match(got.testMessage, /Page/);
+  await fails(setStatus(w.deps, SUPER, { state: 'live', title: 'x', test: true }), 'test_unsupported');
+  assert.equal(w.docs.has('general_settings/live'), false);
+});
+
 await t('Facebook helper: splits the stream address and reads the link', async () => {
   assert.deepEqual(splitStreamUrl('rtmps://live-api-s.facebook.com:443/rtmp/FB-123?s_bl=1&a=b'), { server: 'rtmps://live-api-s.facebook.com:443/rtmp/', key: 'FB-123?s_bl=1&a=b' });
   assert.throws(() => splitStreamUrl('https://x'));
@@ -182,6 +221,15 @@ await t('Facebook helper: splits the stream address and reads the link', async (
   const r = await fb.createLive({ title: 'x' });
   assert.deepEqual(r, { id: 'LV9', server: 'rtmps://live-api-s.facebook.com:443/rtmp/', key: 'KEY9', link: 'https://www.facebook.com/alasad/videos/555/' });
   assert.match(seen[0][0], /graph\.facebook\.com\/v\d+\.\d+\/P1\/live_videos$/);
+  const bodies = [];
+  const fb2 = makeFacebook({ env: { FB_PAGE_ID: 'P1', FB_PAGE_TOKEN: 'T' }, fetchImpl: async (url, opt) => {
+    bodies.push([opt?.method || 'GET', String(opt?.body || '')]);
+    return { ok: true, json: async () => ({ id: 'LV8', secure_stream_url: 'rtmps://h/rtmp/K' }) };
+  } });
+  await fb2.createLive({ title: 't', test: true });
+  assert.match(bodies[0][1], /status=UNPUBLISHED/);
+  await fb2.deleteLive('LV8');
+  assert.equal(bodies.at(-1)[0], 'DELETE');
 });
 
 await t('broadcast logo: allowed admins upload a real picture; phones see the change', async () => {

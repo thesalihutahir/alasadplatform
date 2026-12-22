@@ -141,15 +141,17 @@ export default function LivePage() {
         <div className="pb-24 space-y-5">
             <PageHeader title="Live Broadcast" description="Lives are started from the Admin app on a phone and are watched in the Al-Asad app. Here you can follow a live, change the lower third, title and logo, and end it." />
 
-            <Section title={on ? 'On air now' : 'Not live'} icon={on ? Radio : Smartphone}
+            <Section title={on ? (live.test ? 'Private test on air' : 'On air now') : 'Not live'} icon={on ? Radio : Smartphone}
                 hint={on ? `${live.title || 'Live'} · ${since(status.startedAt)}${status.orientation === 'portrait' ? ' · Portrait' : ''}` : 'To go live, open the Admin app on your phone and tap Go live.'}>
                 {on ? (
                     <>
                         <div className="flex flex-wrap items-center gap-3">
                             <span className="inline-flex items-center gap-2 rounded-full bg-red-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white"><span className="h-2 w-2 animate-pulse rounded-full bg-white" />Live</span>
+                            {live.test && <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">Private test · not public</span>}
                             {live.updatedBy && <span className="text-[12px] text-gray-500">Last change by {live.updatedBy}</span>}
                             <button type="button" onClick={endLive} className={`${btn} ml-auto bg-red-50 text-red-700 hover:bg-red-100`}><Square className="h-4 w-4" />End live</button>
                         </div>
+                        {live.test && <p className="text-[13px] text-gray-600">This test is hidden on Facebook: only the Page&apos;s admins can reach it. Nobody was notified and it is not shown in the app. It is deleted from Facebook when it ends.</p>}
                         {info.mode !== 'page' && <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                             <TextField id="lv-link" label="Facebook link of this live" note="(lets the app play it inside the app)" icon={Link2} type="url" inputMode="url"
                                 value={link} onChange={setLink} placeholder="https://www.facebook.com/…/videos/…" hint="On Facebook, open the live, tap Share › Copy link, and paste it here." />
