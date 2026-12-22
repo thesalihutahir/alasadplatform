@@ -5,7 +5,7 @@
 // unexpected reports, rename the header to "Content-Security-Policy" to enforce it.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com https://js.paystack.co https://www.googletagmanager.com https://connect.facebook.net https://apis.google.com https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com https://js.paystack.co https://www.googletagmanager.com https://connect.facebook.net https://apis.google.com https://challenges.cloudflare.com https://www.facebook.com",
   "style-src 'self' 'unsafe-inline' https://paystack.com https://*.paystack.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
