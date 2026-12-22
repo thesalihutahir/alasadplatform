@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Cast, Radio, Captions, Image as ImageIcon, KeyRound, Users, Link2, Loader2, Plus, Trash2, Smartphone, Square } from 'lucide-react';
+import { Upload, Cast, Radio, Captions, Image as ImageIcon, KeyRound, Users, Link2, Loader2, Plus, Trash2, Smartphone, Square } from 'lucide-react';
 import { adminGet, adminPost, adminPut } from '@/lib/adminApi';
 import { useModal } from '@/context/ModalContext';
 import PageHeader from '@/components/admin/PageHeader';
@@ -14,6 +14,21 @@ const since = (ms) => {
     const m = Math.max(1, Math.round((Date.now() - ms) / 60000));
     return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
+/** Fits the logo within 800 x 300 pixels. PNG/WebP stay PNG (see-through background kept); JPG stays JPG. */
+async function shrinkLogo(file) {
+    const url = URL.createObjectURL(file);
+    try {
+        const img = await new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fail(new Error('That picture could not be opened.')); i.src = url; });
+        const k = Math.min(1, 800 / img.naturalWidth, 300 / img.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const out = file.type === 'image/jpeg' ? c.toDataURL('image/jpeg', 0.9) : c.toDataURL('image/png');
+        if (out.length > 690_000) throw new Error('The logo is still too large after resizing. Try a simpler PNG.');
+        return out;
+    } finally { URL.revokeObjectURL(url); }
+}
+
 const btn = 'inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-bold disabled:opacity-50';
 
 /**
@@ -31,6 +46,8 @@ export default function LivePage() {
     const [busy, setBusy] = useState('');
     const [link, setLink] = useState('');
     const [settings, setSettings] = useState(null);
+    const [logo, setLogo] = useState(null); // { dataUrl, chip } being edited, or null for the built-in one
+    const [logoDirty, setLogoDirty] = useState(false);
     const rev = useRef(0);
 
     const adopt = useCallback((s, force) => {
@@ -48,6 +65,7 @@ export default function LivePage() {
             if (r.canGoLive) {
                 adopt(r.live, true);
                 setLink(r.status?.videoUrl || '');
+                setLogo(r.logo ? { dataUrl: r.logo.dataUrl, chip: r.logo.chip } : null); setLogoDirty(false);
                 if (r.canManage) setSettings({ key: '', allowed: r.allowed || [], speakers: r.speakers || [] });
             }
         } catch (e) { setInfo({ error: e.message }); }
@@ -94,6 +112,19 @@ export default function LivePage() {
         const body = { allowed: settings.allowed, speakers: settings.speakers.filter((s) => s.name.trim()) };
         if (settings.key.trim()) body.key = settings.key.trim();
         try { await adminPut('/api/admin/live', body); showSuccess({ title: 'Live settings saved' }); load(); }
+        catch (e) { showError({ title: 'Not saved', message: e.message }); }
+        finally { setBusy(''); }
+    };
+
+    const pickLogo = async (file) => {
+        if (!file) return;
+        if (!/^image\/(png|webp|jpeg)$/.test(file.type)) { showError({ title: 'Not a supported picture', message: 'Choose a PNG (best, keeps a see-through background), WebP or JPG.' }); return; }
+        try { setLogo({ dataUrl: await shrinkLogo(file), chip: logo?.chip ?? true }); setLogoDirty(true); }
+        catch (e) { showError({ title: 'Could not read the picture', message: e.message }); }
+    };
+    const saveLogo = async () => {
+        setBusy('logo-save');
+        try { await adminPut('/api/admin/live', { logo }); setLogoDirty(false); showSuccess({ title: logo ? 'Logo saved' : 'Built-in logo restored', message: 'Phones that are live switch to it within a few seconds.' }); }
         catch (e) { showError({ title: 'Not saved', message: e.message }); }
         finally { setBusy(''); }
     };
@@ -165,6 +196,32 @@ export default function LivePage() {
                     </div>
                 </Section>
             </div>
+
+            <Section title="Broadcast logo" hint="Shown at the top right of the live picture. A PNG with a see-through background looks best." icon={Upload}>
+                <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex h-24 w-60 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#3b3b3b,#6b5a45)] p-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={logo?.dataUrl || '/email/logo.png'} alt="Broadcast logo" className={`max-h-full max-w-full object-contain ${logo ? (logo.chip ? 'rounded-lg bg-white px-2 py-1' : '') : 'rounded-lg bg-white px-2 py-1'}`} />
+                    </div>
+                    <div className="space-y-2">
+                        <p className="text-[13px] font-bold text-[#432e16]">{logo ? 'Your uploaded logo' : 'Built-in foundation logo'}</p>
+                        <div className="flex flex-wrap gap-2">
+                            <label className={`${btn} cursor-pointer border border-gray-200 text-[#432e16]`}>
+                                <Upload className="h-4 w-4" />Upload a logo
+                                <input type="file" accept="image/png,image/webp,image/jpeg" className="sr-only" onChange={(e) => { pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
+                            </label>
+                            {logo && <button type="button" onClick={() => { setLogo(null); setLogoDirty(true); }} className={`${btn} text-gray-500 hover:text-red-600`}>Use the built-in logo</button>}
+                        </div>
+                    </div>
+                </div>
+                {logo && (
+                    <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#faf6f0] px-4 py-3">
+                        <span className="text-[13px] font-bold text-[#432e16]">White background behind the logo</span>
+                        <Switch label="White background behind the logo" checked={logo.chip} onChange={(v) => { setLogo((l) => ({ ...l, chip: v })); setLogoDirty(true); }} />
+                    </div>
+                )}
+                <button type="button" disabled={!logoDirty || busy === 'logo-save'} onClick={saveLogo} className={`${btn} bg-[#d17600] text-white`}>{busy === 'logo-save' && <Loader2 className="h-4 w-4 animate-spin" />}Save logo</button>
+            </Section>
 
             {info.canManage && settings && (
                 <Section title="Live settings" hint="Super Admins only. Every change is in the activity log." icon={KeyRound}>
