@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
+import { ItemRow, EmptyState } from '@/components/site/detail';
 // Firebase Imports
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy } from 'firebase/firestore';
@@ -60,14 +61,14 @@ export default function EducationalSupportPage() {
                 <DarkHero image="/images/heroes/programs-educational-support-hero.webp" title={"Educational Support"} subtitle={"Building a generation grounded in faith, pursuing academic excellence, and equipped for the modern world."} badge="Program pillar" />
 
                 {/* 2. AIMS & OBJECTIVES */}
-                <section className="px-6 md:px-12 lg:px-24 mb-24 md:mb-32">
+                <section className="px-5 md:px-8 mt-6">
                     <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 items-center">
                         <div className="space-y-8">
                             <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark leading-[0.9]">
                                 Cultivating Minds,<br />
                                 <span className="text-brand-gold">Nurturing Souls.</span>
                             </h2>
-                            <div className="space-y-6 text-lg text-gray-600 leading-relaxed font-lato">
+                            <div className="space-y-4 text-[15px] text-gray-600 leading-relaxed font-lato">
                                 <p>
                                     At Al-Asad Foundation, we view education not just as a means to a career, but as a divine trust. Our primary objective is to bridge the gap between traditional Islamic scholarship and modern academic requirements.
                                 </p>
@@ -84,7 +85,7 @@ export default function EducationalSupportPage() {
                                 ))}
                             </ul>
                         </div>
-                        <div className="relative h-[600px] w-full rounded-[2.5rem] overflow-hidden shadow-2xl border-8 border-white transform rotate-2 hover:rotate-0 transition-transform duration-700">
+                        <div data-reveal className="relative h-[300px] md:h-[460px] w-full rounded-[22px] overflow-hidden">
                             <Image 
                                 src="/images/heroes/programs-educational-support-hero.webp" 
                                 alt="Classroom Session" 
@@ -92,144 +93,60 @@ export default function EducationalSupportPage() {
                                 className="object-cover"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-                            <div className="absolute bottom-8 left-8 text-white max-w-sm">
-                                <p className="font-agency text-[26px] mb-2 md:text-3xl">Excellence in Action</p>
+                            <div className="absolute bottom-5 left-5 right-5 text-white max-w-sm">
+                                <p className="font-agency text-[22px] mb-1 md:text-3xl">Excellence in Action</p>
                                 <p className="text-sm opacity-90 leading-relaxed">Empowering tomorrow's leaders through holistic education.</p>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                {/* 3. DYNAMIC PROGRAMS LIST (Active - Beautiful Cards) */}
-                <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-24">
-                    <div className="flex flex-col md:flex-row justify-between items-end mb-7 border-b border-gray-100 pb-6 md:mb-12">
-                        <div>
-                            <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-2 block">Current Projects</span>
-                            <h3 className="font-agency text-[28px] md:text-5xl text-brand-brown-dark">
-                                Active Initiatives
-                            </h3>
-                        </div>
-                    </div>
-
+                <section className="px-5 md:px-8 mt-9 max-w-6xl mx-auto">
+                    <SectionTitle eyebrow="Ongoing efforts" title="Active projects" size="sm" className="mb-3" />
                     {loading ? (
-                        <div className="flex justify-center py-10 md:py-20"><Loader size="md" /></div>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-                            {/* ACTIVE PROGRAMS GRID */}
-                            {activePrograms.length > 0 ? (
-                                activePrograms.map((program) => (
-                                    <div key={program.id} className="group relative bg-white rounded-[2rem] overflow-hidden shadow-lg border border-gray-100 hover:shadow-2xl transition-all duration-500 flex flex-col h-full hover:-translate-y-2">
-                                        
-                                        {/* Image Section */}
-                                        <div className="relative h-72 w-full overflow-hidden">
-                                            <Image 
-                                                src={program.coverImage || "/fallback.webp"} 
-                                                alt={program.title} 
-                                                fill 
-                                                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"></div>
-                                            
-                                            {/* Status Badge */}
-                                            <div className="absolute top-4 left-4 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full text-[10px] font-bold text-brand-brown-dark uppercase tracking-wider flex items-center gap-2 shadow-sm z-10">
-                                                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div> Active
-                                            </div>
-
-                                            {/* Location Badge */}
-                                            {program.location && (
-                                                <div className="absolute bottom-4 left-4 flex items-center gap-1.5 text-white/90 text-xs font-medium bg-black/30 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10">
-                                                    <MapPin className="w-3.5 h-3.5 text-brand-gold" /> {program.location}
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {/* Content Section */}
-                                        <div className="p-5 flex flex-col flex-grow md:p-8">
-                                            <h4 className="font-agency text-[26px] text-brand-brown-dark mb-4 leading-tight group-hover:text-brand-gold transition-colors md:text-3xl">
-                                                {program.title}
-                                            </h4>
-
-                                            <p className="font-lato text-base text-gray-600 leading-relaxed mb-6 line-clamp-3 flex-grow">
-                                                {program.excerpt}
-                                            </p>
-
-                                            <div className="pt-6 border-t border-gray-100 flex items-center justify-between mt-auto">
-                                                <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
-                                                    <Users className="w-4 h-4 text-brand-gold" />
-                                                    {program.beneficiaries || 'Open Beneficiaries'}
-                                                </div>
-                                                
-                                                <Link 
-                                                    href={`/programs/${program.id}`}
-                                                    className="inline-flex items-center gap-2 text-sm font-bold text-brand-brown-dark bg-brand-sand/50 px-5 py-2.5 rounded-full hover:bg-brand-brown-dark hover:text-white transition-all"
-                                                >
-                                                    View Details <ArrowRight className="w-4 h-4" />
-                                                </Link>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="col-span-2 text-center py-10 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 md:py-20">
-                                    <p className="text-gray-400 font-agency text-xl">No active educational programs at the moment.</p>
-                                </div>
-                            )}
+                        <div className="flex justify-center py-12"><Loader size="md" /></div>
+                    ) : activePrograms.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            {activePrograms.map((program) => (
+                                <ItemRow key={program.id} href={`/programs/${program.id}`} image={program.coverImage || '/fallback.webp'} shape="wide"
+                                    title={program.title} badge="Active" meta={[program.location, program.beneficiaries].filter(Boolean).join(' · ')} />
+                            ))}
                         </div>
+                    ) : (
+                        <EmptyState icon={Users} title="Nothing active right now" text="No active educational programs at the moment." />
                     )}
                 </section>
 
-                {/* 4. UPCOMING / COMPLETED (Grid) */}
                 {!loading && otherPrograms.length > 0 && (
-                    <section className="px-6 md:px-12 lg:px-24 mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-10 md:pt-20">
-                        <div className="text-center mb-8 md:mb-16">
-                            <span className="text-gray-400 text-xs font-bold tracking-[0.2em] uppercase mb-3 block">Archive & Planning</span>
-                            <h3 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">
-                                Upcoming & Past Projects
-                            </h3>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <section className="px-5 md:px-8 mt-9 max-w-6xl mx-auto">
+                        <SectionTitle eyebrow="Archive and planning" title="Past and planned" size="sm" className="mb-3" />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                             {otherPrograms.map((prog) => (
-                                <Link href={`/programs/${prog.id}`} key={prog.id} className="group bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
-                                    <div className="relative h-52 w-full bg-gray-200 overflow-hidden">
-                                        <Image src={prog.coverImage || "/fallback.webp"} alt={prog.title} fill className="object-cover group-hover:scale-105 transition-transform duration-700" />
-                                        <div className={`absolute top-4 right-4 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm z-10 ${
-                                            prog.status === 'Upcoming' ? 'bg-yellow-100 text-yellow-800 border border-yellow-200' : 'bg-gray-100 text-gray-600 border border-gray-200'
-                                        }`}>
-                                            {prog.status}
-                                        </div>
-                                    </div>
-                                    <div className="p-6 flex flex-col flex-grow">
-                                        <h4 className="font-agency text-xl text-brand-brown-dark mb-2 line-clamp-2 leading-tight group-hover:text-brand-gold transition-colors">{prog.title}</h4>
-                                        <p className="text-sm text-gray-500 line-clamp-3 mb-4 flex-grow leading-relaxed">{prog.excerpt}</p>
-                                        <div className="mt-auto pt-4 border-t border-gray-50 flex items-center text-xs font-bold text-brand-gold uppercase tracking-widest group-hover:underline">
-                                            Read Details <ArrowRight className="w-3 h-3 ml-1" />
-                                        </div>
-                                    </div>
-                                </Link>
+                                <ItemRow key={prog.id} href={`/programs/${prog.id}`} image={prog.coverImage || '/fallback.webp'} shape="wide"
+                                    title={prog.title} badge={prog.status} meta={prog.location} />
                             ))}
                         </div>
                     </section>
                 )}
 
                 {/* 5. IMPACT STATS */}
-                <section className="py-12 bg-brand-sand/30 border-y border-brand-gold/10 md:py-24">
-                    <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-7 text-center divide-y md:divide-y-0 md:divide-x divide-brand-brown-dark/10 md:gap-12">
-                        <div className="pb-8 md:pb-0">
-                            <h3 className="font-agency text-4xl md:text-7xl text-brand-gold mb-2">500+</h3>
-                            <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
+                <section className="mt-9 py-8 bg-white/60 md:py-14">
+                    <div className="max-w-6xl mx-auto px-6 grid grid-cols-3 gap-3 text-center divide-x divide-brand-brown-dark/10">
+                        <div className="">
+                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">500+</h3>
+                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
                                 Students Enrolled
                             </p>
                         </div>
-                        <div className="py-8 md:py-0">
-                            <h3 className="font-agency text-4xl md:text-7xl text-brand-gold mb-2">30+</h3>
-                            <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
+                        <div className="">
+                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">30+</h3>
+                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
                                 Huffaz Graduated
                             </p>
                         </div>
-                        <div className="pt-8 md:pt-0">
-                            <h3 className="font-agency text-4xl md:text-7xl text-brand-gold mb-2">100%</h3>
-                            <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
+                        <div className="">
+                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">100%</h3>
+                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
                                 Commitment to Excellence
                             </p>
                         </div>
@@ -237,21 +154,21 @@ export default function EducationalSupportPage() {
                 </section>
 
                 {/* 6. CTA */}
-                <section className="px-6 my-24">
-                    <div className="max-w-5xl mx-auto bg-brand-brown-dark rounded-[3rem] p-6 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
+                <section className="px-5 md:px-8 mt-9 mb-4">
+                    <div className="max-w-5xl mx-auto bg-brand-brown-dark rounded-[22px] p-6 md:p-10 text-center text-white relative overflow-hidden">
                         {/* Background Deco */}
                         <div className="absolute top-0 left-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl -ml-20 -mt-20 pointer-events-none"></div>
                         <div className="absolute bottom-0 right-0 w-64 h-64 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-20 -mb-20 pointer-events-none"></div>
 
-                        <Award className="w-16 h-16 text-brand-gold mx-auto mb-8 animate-bounce-slow" />
+                        <Award className="w-8 h-8 text-brand-gold mx-auto mb-3" />
                         
-                        <h3 className="font-agency text-[26px] md:text-5xl mb-4 relative z-10">Sponsor Knowledge</h3>
-                        <p className="font-lato text-base md:text-xl text-white/80 mb-8 relative z-10 italic">
+                        <h3 className="font-agency text-[24px] md:text-[32px] mb-2 relative z-10">Sponsor Knowledge</h3>
+                        <p className="font-lato text-[14px] md:text-[16px] text-white/80 mb-5 relative z-10 italic">
                             "He who follows a path in pursuit of knowledge, Allah will make the path to Paradise easy for him."
                         </p>
                         <Link
                             href="/get-involved/donate"
-                            className="inline-block py-4 px-10 font-agency text-xl text-brand-brown-dark bg-white rounded-full shadow-lg hover:bg-brand-gold hover:text-white transition-all transform hover:scale-105 relative z-10"
+                            className="ui-press relative z-10 inline-flex items-center h-11 px-6 rounded-full bg-brand-gold text-white text-[13.5px] font-bold hover:bg-white hover:text-brand-brown-dark transition-colors"
                         >
                             Support Education
                         </Link>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { PersonCard, EmptyState } from '@/components/site/detail';
 import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy, where } from 'firebase/firestore';
@@ -95,7 +96,7 @@ export default function AboutPage() {
                             </div>
 
                             {/* Vision */}
-                            <div className="bg-white p-5 md:p-10 rounded-3xl border border-gray-100 shadow-xl shadow-gray-100/50 hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-300">
+                            <div className="bg-white p-5 md:p-10 rounded-[22px] shadow-gray-100/50 hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-300">
                                 <div className="flex items-center gap-4 mb-4">
                                     <div className="w-12 h-12 bg-brand-brown-dark rounded-full flex items-center justify-center text-white shadow-sm">
                                         <Eye className="w-6 h-6" />
@@ -182,7 +183,7 @@ export default function AboutPage() {
                             {values.map((val, idx) => {
                                 const Icon = val.icon;
                                 return (
-                                    <div key={idx} className="group relative bg-white/5 p-5 rounded-3xl border border-white/10 hover:bg-white hover:border-white transition-all duration-500 hover:-translate-y-2 md:p-8">
+                                    <div key={idx} className="group relative bg-white/5 p-5 rounded-[22px] border border-white/10 hover:bg-white hover:border-white transition-all duration-500 hover:-translate-y-2 md:p-8">
                                         <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-6 text-brand-gold group-hover:text-white group-hover:bg-brand-brown-dark transition-colors duration-500">
                                             <Icon className="w-7 h-7" />
                                         </div>
@@ -211,43 +212,13 @@ export default function AboutPage() {
                             <Loader2 className="w-10 h-10 animate-spin text-brand-gold" />
                         </div>
                     ) : leaders.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
                             {leaders.map((leader) => (
-                                <div key={leader.id} className="group relative bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-100 overflow-hidden transition-all duration-500 h-[480px]">
-                                    
-                                    {/* Image Section */}
-                                    <div className="relative h-full w-full bg-gray-200">
-                                        <Image 
-                                            src={leader.image || "/fallback.webp"} 
-                                            alt={leader.name} 
-                                            fill 
-                                            className="object-cover object-top transition-transform duration-700 group-hover:scale-105" 
-                                        />
-                                        {/* Gradient Overlay - Always visible but darker on hover */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-brand-brown-dark/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500"></div>
-                                        
-                                        {/* Content Positioned at Bottom */}
-                                        <div className="absolute bottom-0 left-0 w-full p-5 text-white z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 md:p-8">
-                                            <div className="border-l-2 border-brand-gold pl-4 mb-2">
-                                                <h3 className="font-agency text-[26px] leading-none mb-1 text-shadow-sm md:text-3xl">{leader.name}</h3>
-                                                <p className="font-lato text-xs font-bold text-brand-gold uppercase tracking-widest">{leader.position}</p>
-                                            </div>
-                                            
-                                            {/* Expandable Bio */}
-                                            <div className="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100">
-                                                <p className="font-lato text-sm text-white/80 mt-4 leading-relaxed line-clamp-4">
-                                                    {leader.bio || "Dedicated to serving the community through excellence and integrity."}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                <PersonCard key={leader.id} image={leader.image} name={leader.name} role={leader.position} bio={leader.bio} />
                             ))}
                         </div>
                     ) : (
-                        <div className="text-center py-10 bg-gray-50 rounded-3xl border border-dashed border-gray-200 md:py-16">
-                            <p className="text-gray-400 font-agency text-xl">Leadership profiles are currently being updated.</p>
-                        </div>
+                        <EmptyState icon={Users} title="Coming soon" text="Leadership profiles are being updated." />
                     )}
                 </section>
 

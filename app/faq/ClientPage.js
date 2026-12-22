@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero } from '@/components/site/ui';
 import { ChevronDown, MessageCircle, HelpCircle, Search } from 'lucide-react';
 
 export default function FAQPage() {
@@ -47,6 +48,11 @@ export default function FAQPage() {
 
     // Optional: State for active category (for desktop sidebar highlighting)
     const [activeCategory, setActiveCategory] = useState('general');
+    const [faqSearch, setFaqSearch] = useState('');
+    const term = faqSearch.trim().toLowerCase();
+    const shownFaqs = term
+        ? faqs.map((sec) => ({ ...sec, questions: sec.questions.filter((x) => `${x.q} ${x.a}`.toLowerCase().includes(term)) })).filter((sec) => sec.questions.length)
+        : faqs;
 
     const scrollToSection = (id) => {
         const element = document.getElementById(id);
@@ -60,27 +66,16 @@ export default function FAQPage() {
         <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pt-16 md:pt-24 pb-10 px-6 md:pb-20">
+            <main className="flex-grow pb-10 md:pb-20">
 
-                {/* Page Title */}
-                <div className="max-w-4xl mx-auto text-center mb-8 md:mb-16">
-                    <div className="inline-flex items-center justify-center p-3 bg-brand-sand/50 rounded-full mb-4 text-brand-brown-dark">
-                        <HelpCircle className="w-6 h-6" />
-                    </div>
-                    <h1 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark mb-4">Frequently Asked Questions</h1>
-                    <p className="font-lato text-brand-brown text-base md:text-xl max-w-2xl mx-auto">
-                        Everything you need to know about our mission, programs, and how you can be part of the change.
-                    </p>
-                </div>
+                <DarkHero image="/images/heroes/faq-hero.webp" badge="Help" title="Questions & Answers" subtitle="About our work, donations, volunteering and classes." />
 
-                {/* Search Bar (Visual Only) */}
-                <div className="max-w-xl mx-auto mb-8 relative md:mb-16">
-                    <input 
-                        type="text" 
-                        placeholder="Search for answers..." 
-                        className="w-full py-4 pl-12 pr-4 rounded-full border border-gray-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50 focus:border-transparent transition-all"
-                    />
-                    <Search className="absolute left-4 top-4 text-gray-400 w-5 h-5" />
+                <div className="px-5 md:px-8">
+                <div className="max-w-xl mx-auto mb-6 md:mb-12 relative">
+                    <label className="sr-only" htmlFor="faq-search">Search the questions</label>
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                    <input id="faq-search" type="search" value={faqSearch} onChange={(e) => setFaqSearch(e.target.value)} placeholder="Search the questions…"
+                        className="w-full h-12 pl-11 pr-4 rounded-full bg-white border border-transparent focus:border-brand-gold/40 outline-none text-[14px]" />
                 </div>
 
                 <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-7 lg:gap-20">
@@ -102,22 +97,23 @@ export default function FAQPage() {
                     </div>
 
                     {/* RIGHT COLUMN: FAQ Accordions */}
-                    <div className="lg:w-3/4 space-y-12">
-                        {faqs.map((section) => (
+                    <div className="lg:w-3/4 space-y-8 md:space-y-12">
+                        {shownFaqs.length === 0 && <p className="text-center text-gray-500 py-10">No questions match “{faqSearch}”.</p>}
+                        {shownFaqs.map((section) => (
                             <div key={section.id} id={section.id} className="scroll-mt-32">
-                                <h2 className="font-agency text-[21px] md:text-3xl text-brand-gold uppercase tracking-widest mb-6 border-b border-gray-100 pb-2">
+                                <h2 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-3">
                                     {section.category}
                                 </h2>
-                                <div className="space-y-4">
+                                <div className="space-y-2.5">
                                     {section.questions.map((item, qIdx) => (
-                                        <details key={qIdx} className="group bg-white rounded-2xl border border-gray-100 open:border-brand-gold/30 open:shadow-lg open:bg-brand-sand/10 transition-all duration-300">
-                                            <summary className="flex justify-between items-center font-agency text-lg md:text-xl text-brand-brown-dark p-6 cursor-pointer list-none hover:text-brand-gold transition-colors">
+                                        <details key={qIdx} className="group bg-white rounded-[18px] transition-all duration-300">
+                                            <summary className="flex justify-between items-center gap-3 font-bold text-[14px] md:text-base text-brand-brown-dark p-4 md:p-5 cursor-pointer list-none hover:text-brand-gold transition-colors">
                                                 <span>{item.q}</span>
                                                 <span className="bg-gray-100 rounded-full p-1 text-gray-400 group-open:bg-brand-gold group-open:text-white transition-all transform group-open:rotate-180">
                                                     <ChevronDown className="w-5 h-5" />
                                                 </span>
                                             </summary>
-                                            <div className="px-6 pb-6 pt-0 font-lato text-base text-gray-600 leading-relaxed text-justify md:text-left animate-fadeIn">
+                                            <div className="px-4 md:px-5 pb-5 pt-0 font-lato text-[14px] md:text-base text-gray-600 leading-relaxed">
                                                 <div className="h-px w-full bg-gray-100 mb-4"></div>
                                                 {item.a}
                                             </div>
@@ -130,15 +126,16 @@ export default function FAQPage() {
                 </div>
 
                 {/* Still have questions? */}
-                <div className="text-center mt-10 md:mt-32 bg-brand-sand/30 rounded-3xl p-5 md:p-12 max-w-3xl mx-auto">
-                    <MessageCircle className="w-10 h-10 text-brand-brown-dark mx-auto mb-4" />
-                    <h3 className="font-agency text-[21px] md:text-3xl text-brand-brown-dark mb-2">Still have questions?</h3>
-                    <p className="font-lato text-sm md:text-base text-brand-brown mb-6">Can't find the answer you're looking for? Please chat to our friendly team.</p>
-                    <a href="/contact" className="inline-block px-8 py-3 bg-brand-brown-dark text-white font-agency text-lg rounded-full hover:bg-brand-gold transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                <div className="text-center mt-10 md:mt-20 bg-brand-brown-dark text-white rounded-[22px] p-6 md:p-12 max-w-3xl mx-auto">
+                    <MessageCircle className="w-9 h-9 text-brand-gold mx-auto mb-3" />
+                    <h3 className="font-agency text-[23px] md:text-3xl mb-1">Still have questions?</h3>
+                    <p className="font-lato text-[13px] md:text-base text-white/70 mb-5">Can't find the answer you're looking for? Please chat to our friendly team.</p>
+                    <a href="/contact" className="ui-press inline-flex items-center h-11 px-6 bg-brand-gold text-white text-[13px] font-bold rounded-full hover:bg-white hover:text-brand-brown-dark transition-colors">
                         Contact Support
                     </a>
                 </div>
 
+                </div>
             </main>
 
             <Footer />

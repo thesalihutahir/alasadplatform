@@ -123,7 +123,7 @@ export default function ResearchPage() {
                     <>
                         {/* 2. FILTER & SEARCH BAR */}
                         <section className="px-6 md:px-12 lg:px-24 mb-7 max-w-7xl mx-auto md:mb-12">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm">
                                 {/* Horizontal Language Loop */}
                                 <div className="flex overflow-x-auto gap-2 pb-2 md:pb-0 scrollbar-hide w-full md:w-auto">
                                     {languages.map((lang) => (
@@ -224,7 +224,7 @@ export default function ResearchPage() {
                             {listPapers.length > 0 ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                                     {listPapers.map((item) => (
-                                        <div key={item.id} className="bg-white border border-gray-100 rounded-xl shadow-sm hover:shadow-xl hover:border-brand-gold/30 transition-all p-6 md:p-8 flex flex-col h-full group">
+                                        <div key={item.id} className="bg-white rounded-xl shadow-sm hover:shadow-xl hover:border-brand-gold/30 transition-all p-6 md:p-8 flex flex-col h-full group">
 
                                             {/* Header: Type & Date */}
                                             <div className="flex justify-between items-start mb-4" dir="ltr">

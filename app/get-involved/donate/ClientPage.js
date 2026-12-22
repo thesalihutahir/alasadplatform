@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase
 import { db } from '@/lib/firebase';
@@ -54,34 +55,16 @@ export default function DonateOverviewPage() {
 
             <main className="flex-grow">
                 
-                {/* 1. HERO SECTION */}
-                <section className="relative w-full bg-brand-brown-dark overflow-hidden pt-14 pb-12 md:pt-40 md:pb-32 px-6">
-                    
-                    <div className="relative z-10 max-w-4xl mx-auto text-center text-white">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full text-brand-gold text-xs font-bold uppercase tracking-widest mb-6 border border-white/20">
-                            <Heart className="w-3 h-3 fill-current" /> Save a Life Today
-                        </div>
-                        <h1 className="font-agency text-[34px] md:text-7xl font-bold mb-6 leading-tight">
-                            Invest in <span className="text-brand-gold">Humanity.</span><br />
-                            Empower the <span className="text-white/80">Future.</span>
-                        </h1>
-                        <p className="font-lato text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-10 leading-relaxed">
-                            Your generosity fuels education, provides essential resources, and builds resilience in our communities. 100% of your donation goes directly to the cause.
-                        </p>
-                        
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                            <Link href="#funds" className="px-8 py-4 bg-brand-gold text-white font-bold rounded-xl shadow-lg hover:bg-white hover:text-brand-brown-dark transition-all flex items-center justify-center gap-2 transform hover:-translate-y-1">
-                                Donate Now <ArrowRight className="w-5 h-5" />
-                            </Link>
-                            <Link href="/about" className="px-8 py-4 bg-transparent border border-white/30 text-white font-bold rounded-xl hover:bg-white/10 transition-all">
-                                How We Use Funds
-                            </Link>
-                        </div>
+                <DarkHero image="/images/heroes/get-involved-donate-hero.webp" badge="Donate" BadgeIcon={Heart}
+                    title="Invest in Humanity" subtitle="Your gift funds education, essential resources and stronger communities.">
+                    <div className="mt-5 grid grid-cols-2 gap-2.5 max-w-sm mx-auto">
+                        <Link href="#funds" className="ui-press inline-flex items-center justify-center gap-2 h-11 rounded-full bg-brand-gold text-white text-[13px] font-bold hover:bg-white hover:text-brand-brown-dark transition-colors">Give now <ArrowRight className="w-4 h-4" /></Link>
+                        <Link href="/about" className="ui-press inline-flex items-center justify-center h-11 rounded-full bg-white/10 border border-white/20 text-white text-[13px] font-bold hover:bg-white hover:text-brand-brown-dark transition-colors">Our work</Link>
                     </div>
-                </section>
+                </DarkHero>
 
                 {/* 2. TRUST INDICATORS */}
-                <section className="py-12 border-b border-gray-100">
+                <section className="pb-4 md:py-12">
                     <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
                         <div className="flex items-start gap-4">
                             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 flex-shrink-0">

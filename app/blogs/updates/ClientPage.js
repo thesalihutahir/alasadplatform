@@ -176,7 +176,7 @@ export default function UpdatesPage() {
                                         const isArabic = item.language === 'Arabic';
 
                                         return (
-                                            <Link href={`/blogs/read/${item.id}`} key={item.id} className="bg-white rounded-2xl p-6 flex flex-row md:flex-col gap-5 items-start shadow-md border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all group h-full">
+                                            <Link href={`/blogs/read/${item.id}`} key={item.id} className="bg-white rounded-2xl p-6 flex flex-row md:flex-col gap-5 items-start hover:shadow-xl hover:-translate-y-1 transition-all group h-full">
 
                                                 {/* Date Box */}
                                                 <div className="flex-shrink-0 w-16 md:w-full md:flex md:items-center md:justify-between md:border-b md:border-gray-100 md:pb-4 md:mb-2">

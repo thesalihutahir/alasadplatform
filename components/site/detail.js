@@ -353,3 +353,26 @@ export function LoadMore({ shown, total, onMore, noun = 'items' }) {
         </div>
     );
 }
+
+/** Person card (team, leadership): square photo, name, role, small tags. */
+export function PersonCard({ image, name, role, tags = [], bio }) {
+    return (
+        <div data-reveal className="ui-lift group rounded-[22px] bg-white p-2 flex flex-col">
+            <span className="relative block aspect-[4/5] rounded-2xl overflow-hidden bg-brand-sand">
+                {image ? <Image src={image} alt={name} fill sizes="(max-width: 768px) 45vw, 260px" className="object-cover object-top group-hover:scale-105 transition-transform duration-700" />
+                    : <span className="absolute inset-0 flex items-center justify-center font-agency text-4xl text-brand-brown-dark/20">{(name || '?').charAt(0)}</span>}
+            </span>
+            <span className="block px-1.5 pt-2.5 pb-1.5">
+                {role && <span className="block text-[9.5px] md:text-[10.5px] font-bold uppercase tracking-wider text-brand-gold">{role}</span>}
+                <span className="block font-agency text-[17px] md:text-xl leading-tight text-brand-brown-dark mt-0.5">{name}</span>
+                {bio && <span className="block text-[12px] text-gray-500 mt-1 leading-snug">{bio}</span>}
+                {tags.length > 0 && (
+                    <span className="flex flex-wrap gap-1 mt-2">
+                        {tags.slice(0, 3).map((t, i) => <span key={i} className="px-2 py-0.5 rounded-full bg-brand-sand text-[10px] font-bold text-brand-brown">{t}</span>)}
+                        {tags.length > 3 && <span className="px-1 text-[10px] font-bold text-brand-gold">+{tags.length - 3}</span>}
+                    </span>
+                )}
+            </span>
+        </div>
+    );
+}
