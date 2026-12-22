@@ -1,9 +1,9 @@
 // Tests for going live on Facebook from the Admin app (key hand-out, who may go live,
 // public status, live control overlay).
 import assert from 'node:assert/strict';
-import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, FACEBOOK_RTMPS } from '../lib/live/service.js';
+import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
-import { splitStreamUrl, makeFacebook } from '../lib/live/facebook.js';
+import { splitStreamUrl, makeFacebook, readPreview } from '../lib/live/facebook.js';
 
 let passed = 0; let failed = 0;
 async function t(name, fn) {
@@ -206,6 +206,25 @@ await t('private test with a pasted key: refused, and the public key is not hand
   assert.equal(got.test, false); assert.equal(got.key, undefined); assert.match(got.testMessage, /Page/);
   await fails(setStatus(w.deps, SUPER, { state: 'live', title: 'x', test: true }), 'test_unsupported');
   assert.equal(w.docs.has('general_settings/live'), false);
+});
+
+await t('private test preview: only during a test, shows whether Facebook gets the picture', async () => {
+  const w = world();
+  w.deps.facebook = {
+    createLive: async ({ test }) => ({ id: test ? 'T1' : 'P1', server: 'rtmps://x/rtmp/', key: 'K', link: '' }),
+    setTitle: async () => {}, endLive: async () => {}, deleteLive: async () => {},
+    preview: async (id) => ({ ...readPreview({ status: 'UNPUBLISHED', dash_preview_url: 'https://video.xx.fbcdn.net/p.mpd', ingest_streams: [{ stream_health: { video_width: 1280, video_height: 720, video_bitrate: 3000000 } }] }), id }),
+  };
+  await updateConfig(w.deps, SUPER, { allowed: ['a1'] });
+  await fails(testPreview(w.deps, ADMIN), 'no_test');
+  await fails(testPreview(w.deps, OTHER), 'forbidden');
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Public' });
+  await fails(testPreview(w.deps, ADMIN), 'no_test');
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Mic', test: true });
+  const p = await testPreview(w.deps, ADMIN);
+  assert.equal(p.receiving, true); assert.equal(p.width, 1280); assert.equal(p.kbps, 3000); assert.equal(p.previewUrl, 'https://video.xx.fbcdn.net/p.mpd');
+  assert.equal(readPreview({ status: 'UNPUBLISHED' }).receiving, false);
+  assert.equal(readPreview({ ingest_streams: [{ stream_health: { video_width: 1 } }], errors: { data: [{ error_type: 'stream', error_message: 'Video signal lost', creation_time: '2' }, { error_type: 'info', creation_time: '1' }] } }).receiving, false);
 });
 
 await t('Facebook helper: splits the stream address and reads the link', async () => {
