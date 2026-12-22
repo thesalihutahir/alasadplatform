@@ -101,7 +101,7 @@ export default function ArticlesPage() {
                                 <div className="grid gap-2.5">
                                     {visibleArticles.map((item) => (
                                         <ItemRow key={item.id} href={`/blogs/read/${item.id}`} image={item.featuredImage || '/fallback.webp'} shape="wide"
-                                            title={item.title} badge={[item.category, item.language].filter(Boolean).join(' · ')}
+                                            title={item.title} badge={item.category}
                                             meta={[item.author || 'Admin', getReadTime(item.body || '', item.language)].filter(Boolean).join(' · ')} />
                                     ))}
                                 </div>
