@@ -18,6 +18,7 @@ import {
     Book, Calendar, Download, Share2, Heart, Eye,
     MessageCircle, Send, Check, ArrowLeft, Library, FileText, Globe, Building2 
 } from 'lucide-react';
+import { reportComment } from '@/lib/reportComment';
 
 // --- DYNAMIC IMPORT FOR PDF/EPUB VIEWER ---
 const PdfViewer = dynamic(() => import('@/components/PdfViewer'), { 
@@ -56,11 +57,12 @@ const CommentsSection = ({ bookId, isArabic }) => {
         if (!newComment.trim() || !authorName.trim()) return;
         setIsSubmitting(true);
         try {
-            await addDoc(collection(db, "ebooks", bookId, "comments"), { 
+            const ref = await addDoc(collection(db, "ebooks", bookId, "comments"), { 
                 text: newComment, 
                 author: authorName, 
                 createdAt: serverTimestamp() 
             });
+            reportComment("ebooks", bookId, ref);
             setNewComment('');
         } catch (error) { console.error("Error posting comment:", error); } 
         finally { setIsSubmitting(false); }

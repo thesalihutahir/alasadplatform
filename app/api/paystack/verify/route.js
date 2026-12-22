@@ -3,6 +3,8 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/lib/firebaseAdmin';
 import { verifyPaystackTransaction } from '@/lib/paystack';
 import { buildAudit } from '@/lib/admin/audit';
+import { getMessaging } from 'firebase-admin/messaging';
+import { alertAdmins, donationAlert } from '@/lib/push/adminAlerts';
 
 export const runtime = 'nodejs';
 
@@ -93,6 +95,10 @@ export async function POST(request) {
 
         if (amountMismatch || donation.status !== newStatus) {
             await docRef.update(updateData);
+            if (!amountMismatch && newStatus === 'Success') {
+                // Push to Super Admins' phones (Admin app); best-effort, never throws.
+                await alertAdmins({ db: adminDb, sendMulticast: (m) => getMessaging().sendEachForMulticast(m) }, donationAlert(docRef.id, donation));
+            }
             // Payment-state changes are part of the financial audit trail.
             await adminDb.collection('audit_logs').add(buildAudit({ serverTimestamp: () => FieldValue.serverTimestamp() }, {
                 actor: null, action: amountMismatch ? 'finance.donations.amount_mismatch' : `finance.donations.paystack_${newStatus.toLowerCase()}`,

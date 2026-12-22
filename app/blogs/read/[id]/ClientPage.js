@@ -21,6 +21,7 @@ import {
     ArrowLeft, Share2, Facebook, Twitter, Linkedin, Link as LinkIcon,
     Quote, FileText, Layers, Heart, MessageCircle, Send, Check, BookOpen
 } from 'lucide-react';
+import { reportComment } from '@/lib/reportComment';
 
 // In-page reader for research PDFs (same reader as the eBooks).
 const PdfViewer = dynamic(() => import('@/components/PdfViewer'), { ssr: false });
@@ -90,7 +91,8 @@ const CommentsSection = ({ postId, collectionName, isArabic }) => {
         if (!newComment.trim() || !authorName.trim()) return;
         setIsSubmitting(true);
         try {
-            await addDoc(collection(db, collectionName, postId, "comments"), { text: newComment, author: authorName, createdAt: serverTimestamp() });
+            const ref = await addDoc(collection(db, collectionName, postId, "comments"), { text: newComment, author: authorName, createdAt: serverTimestamp() });
+            reportComment(collectionName, postId, ref);
             setNewComment('');
         } catch (error) { console.error("Error posting comment:", error); } finally { setIsSubmitting(false); }
     };

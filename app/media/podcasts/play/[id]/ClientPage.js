@@ -22,6 +22,7 @@ import {
     Play, Calendar, Clock, Download, Share2, Heart, 
     MessageCircle, Send, Check, ArrowLeft, Mic, ListMusic, Headphones, ChevronUp, ChevronDown, Film, ListVideo
 } from 'lucide-react';
+import { reportComment } from '@/lib/reportComment';
 
 // --- HELPER: Date Formatter ---
 const formatDate = (dateString) => {
@@ -84,12 +85,13 @@ const CommentsSection = ({ postId, isArabic }) => {
         setIsSubmitting(true);
         try {
             // FIX: Add createdAtClient for immediate ordering, keep serverTimestamp too
-            await addDoc(collection(db, "podcasts", postId, "comments"), { 
+            const ref = await addDoc(collection(db, "podcasts", postId, "comments"), { 
                 text: newComment, 
                 author: authorName, 
                 createdAt: serverTimestamp(),
                 createdAtClient: Date.now()
             });
+            reportComment("podcasts", postId, ref);
             setNewComment('');
         } catch (error) { console.error("Error posting comment:", error); } 
         finally { setIsSubmitting(false); }
