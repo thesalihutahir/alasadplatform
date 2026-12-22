@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, ExternalLink } from 'lucide-react';
-import { adminGet } from '@/lib/adminApi';
+import { adminGet, adminToken } from '@/lib/adminApi';
 
 const PLAYER = 'https://reference.dashif.org/dash.js/latest/samples/dash-if-reference-player/index.html';
 
@@ -16,6 +16,9 @@ export default function LiveTestPreview() {
     const [playErr, setPlayErr] = useState('');
     const [url, setUrl] = useState('');
     const video = useRef(null);
+    const [mode, setMode] = useState('direct'); // 'direct' from Facebook, or 'proxy' through our website
+    const [directErr, setDirectErr] = useState('');
+    const [probe, setProbe] = useState(null);
 
     useEffect(() => {
         let stop = false;
@@ -27,17 +30,34 @@ export default function LiveTestPreview() {
         return () => { stop = true; clearTimeout(t); };
     }, []);
 
+    // Plays Facebook's preview directly; if the browser can't, finds out why and plays it through our website.
     useEffect(() => {
         if (!url || !video.current) return undefined;
         let player; let gone = false;
         import('dashjs').then(({ MediaPlayer }) => {
             if (gone) return;
             player = MediaPlayer().create();
-            player.on('error', () => setPlayErr('Facebook did not let this browser play the preview.'));
+            if (mode === 'proxy') {
+                player.addRequestInterceptor(async (req) => {
+                    if (!req.url.startsWith('/')) {
+                        req.url = `/api/admin/live/preview/proxy?u=${encodeURIComponent(req.url)}`;
+                        req.headers = { ...(req.headers || {}), Authorization: `Bearer ${await adminToken()}` };
+                    }
+                    return req;
+                });
+            }
+            player.on('error', (e) => {
+                const why = `${e?.error?.code ?? ''}${e?.error?.message ? `: ${String(e.error.message).replace(/https?:\/\/\S+/g, '[address]').slice(0, 160)}` : ''}`;
+                if (mode === 'direct') {
+                    setDirectErr(why || 'unknown');
+                    adminGet('/api/admin/live/preview/probe').then((r) => setProbe(r.probe || r)).catch(() => {});
+                    setMode('proxy');
+                } else setPlayErr(`The preview could not be played through the website either (${why || 'unknown'}).`);
+            });
             player.initialize(video.current, url, true);
         }).catch(() => setPlayErr('The preview player could not be loaded.'));
         return () => { gone = true; try { player?.reset(); } catch { /* already gone */ } };
-    }, [url]);
+    }, [url, mode]);
 
     if (err) return <p className="rounded-2xl bg-[#faf6f0] px-4 py-3 text-[13px] text-gray-700">{err}</p>;
     if (!p) return <p className="flex items-center gap-2 text-[13px] text-gray-500"><Loader2 className="h-4 w-4 animate-spin" />Asking Facebook…</p>;
@@ -77,11 +97,19 @@ export default function LiveTestPreview() {
                     <video ref={video} controls muted playsInline className="aspect-video w-full" />
                 </div>
             )}
-            {playErr && (
-                <p className="text-[13px] text-gray-600">{playErr}{' '}
-                    <a className="inline-flex items-center gap-1 font-bold text-[#432e16] underline" target="_blank" rel="noreferrer noopener"
-                        href={`${PLAYER}?url=${encodeURIComponent(url)}`}>Open the preview in a DASH player<ExternalLink className="h-3.5 w-3.5" /></a>
-                </p>
+            {playErr && !directErr && <p className="text-[13px] text-gray-600">{playErr}</p>}
+            {directErr && (
+                <div className="space-y-1 rounded-2xl border border-gray-200 px-4 py-3 text-[12px] text-gray-700">
+                    <p className="font-bold text-[#432e16]">{playErr ? 'The preview does not play' : 'Playing through the website'}</p>
+                    <p>This browser could not play Facebook&apos;s preview directly (player error {directErr}).{!playErr && ' It is now passed through our website instead.'}</p>
+                    {probe && probe.ok === false && <p>Check: {probe.error}</p>}
+                    {probe && probe.ok && (
+                        <p>Check: Facebook answered {probe.httpStatus}{probe.isManifest ? ' with the video list' : ' without a video list'}; it {probe.allowOrigin ? `allows ${probe.allowOrigin === '*' ? 'every website' : probe.allowOrigin}` : 'does not allow other websites to play it (no cross-origin permission)'}; video from {[probe.host, ...(probe.segmentHosts || [])].filter((h, k, a) => a.indexOf(h) === k).join(', ')}.</p>
+                    )}
+                    {playErr && <p>{playErr}{' '}
+                        <a className="inline-flex items-center gap-1 font-bold text-[#432e16] underline" target="_blank" rel="noreferrer noopener"
+                            href={`${PLAYER}?url=${encodeURIComponent(url)}`}>Open the preview in a DASH player<ExternalLink className="h-3.5 w-3.5" /></a></p>}
+                </div>
             )}
             <p className="text-[12px] text-gray-500">Only admins see this. The test is not on the Page, not in anyone&apos;s feed and not in the app. It is deleted from Facebook when it ends.</p>
         </div>
