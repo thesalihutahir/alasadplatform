@@ -13,7 +13,7 @@ import { cleanPayload } from '../lib/admin/sanitize.js';
 import { can } from '../lib/permissions.js';
 import { videoUpload } from '../lib/admin/videoUploadService.js';
 import { scanStorage } from '../lib/admin/maintenanceService.js';
-import { contentDisposition, r2FromEnv, PART_SIZE } from '../lib/r2.js';
+import { contentDisposition, missingR2Settings, r2FromEnv, PART_SIZE } from '../lib/r2.js';
 import { PRIMARY_ADMIN_UID } from '../lib/roles.js';
 
 let passed = 0, failed = 0;
@@ -343,6 +343,8 @@ const fakeStore = () => {
 };
 await t('uploads report a clear error until storage is configured', async () => {
   assert.equal(r2FromEnv({}), null);
+  assert.deepEqual(missingR2Settings({ R2_ACCOUNT_ID: 'a', R2_ACCESS_KEY_ID: ' ' }), ['R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY']);
+  assert.ok(r2FromEnv({ R2_ACCOUNT_ID: 'a', R2_ACCESS_KEY_ID: 'b', R2_SECRET_ACCESS_KEY: 'c' }));
   await rejects(videoUpload({ videos: null }, { action: 'start', size: 1 }), 503, 'videos_not_configured');
 });
 await t('an interrupted upload continues with only the missing parts', async () => {
