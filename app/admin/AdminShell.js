@@ -87,14 +87,15 @@ export default function AdminShell({ children }) {
                 aria-label="Admin navigation"
                 className={`fixed lg:sticky top-0 left-0 h-dvh w-72 bg-[#432e16] text-white z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-2xl ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
             >
-                <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#3a2813]">
+                <div className="p-6 border-b border-white/10 flex items-center justify-between gap-4 bg-[#3a2813]">
                     <div className="flex items-center gap-3">
-                        <div className="relative w-8 h-8">
-                            <Image src="/headerlogo.svg" alt="" fill className="object-contain brightness-0 invert" />
-                        </div>
-                        <span className="font-agency text-2xl tracking-wide pt-1">Admin Panel</span>
+                        <button onClick={() => setIsSidebarOpen(false)} aria-label="Close menu" className="lg:hidden text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
+                        <span className="font-agency text-lg tracking-wide pt-1 whitespace-nowrap">Admin Panel</span>
                     </div>
-                    <button onClick={() => setIsSidebarOpen(false)} aria-label="Close menu" className="lg:hidden text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
+                    {/* Arabic logo: always aligned right */}
+                    <div className="relative w-24 h-8 shrink-0">
+                        <Image src="/headerlogo.svg" alt="" fill className="object-contain object-right brightness-0 invert" />
+                    </div>
                 </div>
 
                 <nav className="flex-grow min-h-0 p-4 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-white/20">

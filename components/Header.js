@@ -190,20 +190,21 @@ export default function Header() {
         <div className="flex flex-col h-full">
 
           {/* Sidebar Header */}
-          <div className="p-6 flex justify-between items-center border-b border-white/10">
-            <div className="flex items-center gap-3">
-               <div className="relative w-8 h-8 opacity-90">
-                  <Image src="/headerlogo.svg" alt="Logo" fill className="object-contain brightness-0 invert" />
-               </div>
-               <span className="font-agency text-xl tracking-wide">Menu</span>
+          <div className="p-6 flex justify-between items-center gap-4 border-b border-white/10">
+            <div className="flex items-center gap-2">
+              <button 
+                onClick={closeSidebar} 
+                aria-label="Close menu"
+                className="-ml-2 p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+              <span className="font-agency text-xl tracking-wide">Menu</span>
             </div>
-            <button 
-              onClick={closeSidebar} 
-              aria-label="Close menu"
-              className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
+            {/* Arabic logo: always aligned right */}
+            <div className="relative w-28 h-9 shrink-0 opacity-90">
+              <Image src="/headerlogo.svg" alt="Al-Asad Education Foundation" fill className="object-contain object-right brightness-0 invert" />
+            </div>
           </div>
 
           {/* Sidebar Links */}

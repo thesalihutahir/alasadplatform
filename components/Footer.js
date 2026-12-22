@@ -81,27 +81,27 @@ export default function Footer() {
                 <div className="grid grid-cols-2 md:grid-cols-12 gap-8 mb-12">
 
                     {/* COLUMN 1: BRAND LOGO & MISSION (DESKTOP ONLY) */}
-                    <div className="hidden md:block md:col-span-5 space-y-6">
-                        {/* Larger Grey Logo for Desktop */}
-                        <div className="relative w-60 h-24">
+                    <div className="hidden md:block md:col-span-5 md:order-4 space-y-6 text-right">
+                        {/* Larger Grey Logo for Desktop (Arabic logo: always aligned right) */}
+                        <div className="relative w-60 h-24 ml-auto">
                             <Image 
                                 src="/headerlogo.svg" 
                                 alt="Al-Asad Logo" 
                                 fill 
-                                className="object-contain brightness-0 invert-[0.6]" 
+                                className="object-contain object-right brightness-0 invert-[0.6]" 
                             />
                         </div>
 
-                        <p className="text-sm text-gray-400 leading-relaxed max-w-sm">
+                        <p className="text-sm text-gray-400 leading-relaxed max-w-sm ml-auto">
                             Empowering communities through Qur'an-centered education, sustainable development, and social innovation. Bridging the gap between traditional values and modern excellence.
                         </p>
                     </div>
 
                     {/* SPACER COLUMN (Desktop Only) */}
-                    <div className="hidden md:block md:col-span-1"></div>
+                    <div className="hidden md:block md:col-span-1 md:order-3"></div>
 
                     {/* COLUMN 2: QUICK LINKS */}
-                    <div className="col-span-1 md:col-span-3">
+                    <div className="col-span-1 md:col-span-3 md:order-1">
                         <h3 className="font-agency text-lg font-bold mb-4 md:mb-6 text-brand-gold uppercase tracking-wider flex items-center gap-2">
                             Quick Menu
                             {/* Line decoration only on Desktop */}
@@ -119,7 +119,7 @@ export default function Footer() {
                     </div>
 
                     {/* COLUMN 3: GET INVOLVED */}
-                    <div className="col-span-1 md:col-span-3">
+                    <div className="col-span-1 md:col-span-3 md:order-2">
                         <h3 className="font-agency text-lg font-bold mb-4 md:mb-6 text-brand-gold uppercase tracking-wider flex items-center gap-2">
                             Get Involved
                             {/* Line decoration only on Desktop */}
