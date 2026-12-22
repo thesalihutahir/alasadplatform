@@ -9,7 +9,7 @@
     "prebuild": "node scripts/copy-pdf-worker.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs"
+    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs && npx --yes tsx@4.23.16 scripts/test-push.mjs"
   },
   "dependencies": {
     "firebase": "13.5.1",

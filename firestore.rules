@@ -225,6 +225,8 @@ service cloud.firestore {
 
     // The audit log is written only by the server and can never be edited or deleted from a browser.
     match /audit_logs/{docId}       { allow read: if isSuper(); allow write: if false; }
+    // App push notifications: written and read only by the server (Admin > App Notifications).
+    match /push_log/{docId}         { allow read, write: if false; }
 
     /* =========================================================================
        8. CATCH-ALL
