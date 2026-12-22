@@ -17,14 +17,13 @@ import { Save, ExternalLink, ImagePlus, Loader2, RotateCcw } from 'lucide-react'
 // Raw saved values (not merged), so Hausa/Arabic stay empty until someone writes them.
 function fromSaved(s) {
     const v = s || {};
-    const lang = (id) => ({ quote: v[id]?.quote || '', message: v[id]?.message || '' });
+    const lang = (id) => (v[id] ? { quote: v[id].quote || '', message: v[id].message || '' } : { ...DEFAULT_CHAIRMAN[id] });
     return {
         photo: v.photo || DEFAULT_CHAIRMAN.photo,
         name: v.name || DEFAULT_CHAIRMAN.name,
         role: v.role || DEFAULT_CHAIRMAN.role,
         signature: typeof v.signature === 'string' ? v.signature : DEFAULT_CHAIRMAN.signature,
-        en: v.en ? lang('en') : { ...DEFAULT_CHAIRMAN.en },
-        ha: lang('ha'), ar: lang('ar'),
+        en: lang('en'), ha: lang('ha'), ar: lang('ar'),
     };
 }
 
@@ -85,9 +84,9 @@ export default function ChairmanSettingsPage() {
 
     const resetEnglish = () => showConfirm({
         title: 'Restore the original message?',
-        message: 'This puts the original English quote and message back in the form. Nothing changes on the site until you save.',
+        message: `This puts the original ${ABOUT_LANGS.find((l) => l.id === lang).label} quote and message back in the form. Nothing changes on the site until you save.`,
         confirmText: 'Restore', type: 'warning',
-        onConfirm: () => setData((d) => ({ ...d, en: { ...DEFAULT_CHAIRMAN.en } })),
+        onConfirm: () => setData((d) => ({ ...d, [lang]: { ...DEFAULT_CHAIRMAN[lang] } })),
     });
 
     if (loading) return <div className="max-w-3xl mx-auto"><AdminLoading /></div>;
@@ -137,8 +136,8 @@ export default function ChairmanSettingsPage() {
                 </div>
 
                 <div dir={dir}>
-                    <Card title="Message" hint={lang === 'en' ? 'Leave a blank line between paragraphs.' : 'Optional. When empty, this language shows the English message.'}
-                        action={editable && lang === 'en' && <button type="button" onClick={resetEnglish} className="inline-flex items-center gap-1 text-[12px] font-bold text-gray-400 hover:text-[#d17600]" dir="ltr"><RotateCcw className="w-3.5 h-3.5" />Original text</button>}>
+                    <Card title="Message" hint={lang === 'en' ? 'Leave a blank line between paragraphs.' : 'Leave a blank line between paragraphs. The Hausa and Arabic texts are draft translations: have them checked before relying on them.'}
+                        action={editable && <button type="button" onClick={resetEnglish} className="inline-flex items-center gap-1 text-[12px] font-bold text-gray-400 hover:text-[#d17600]" dir="ltr"><RotateCcw className="w-3.5 h-3.5" />Original text</button>}>
                         <Field label="Highlighted quote" hint="One or two sentences, shown large at the top." value={t.quote} max={LIM.quote} rows={3} onChange={(v) => setText('quote', v)} />
                         <Field label="Message" value={t.message} max={LIM.message} rows={10} onChange={(v) => setText('message', v)} />
                     </Card>

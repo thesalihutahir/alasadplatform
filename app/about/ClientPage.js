@@ -62,7 +62,7 @@ export default function AboutPage() {
     const L = LABELS[lang];
     const dir = ABOUT_LANGS.find((l) => l.id === lang)?.dir || 'ltr';
     const rtl = dir === 'rtl';
-    const textFont = rtl ? 'font-tajawal' : 'font-lato';
+    const textFont = rtl ? 'font-arabic' : 'font-lato'; // Arabic long text: Amiri (Tajawal only for headings)
     const headFont = rtl ? 'font-tajawal font-bold' : 'font-agency';
 
     return (
@@ -90,7 +90,7 @@ export default function AboutPage() {
                         <div className="bg-white rounded-[22px] p-5 md:p-8">
                             <p className="text-brand-gold text-[11px] font-bold tracking-[0.2em] uppercase mb-1">{L.story}</p>
                             <h2 className={`${headFont} text-[26px] md:text-4xl leading-tight text-brand-brown-dark mb-4`}>{t.tagline}</h2>
-                            <Typeset key={lang + t.story} lang={lang} dir={dir} className={`space-y-3 text-[15px] md:text-[16px] leading-[1.7] text-gray-700 ${textFont}`}>
+                            <Typeset key={lang + t.story} lang={lang} dir={dir} className={`space-y-3 ${rtl ? 'text-[18px] md:text-[19px] leading-[1.85]' : 'text-[15px] md:text-[16px] leading-[1.7]'} text-gray-700 ${textFont}`}>
                                 {paragraphs(t.story).map((p, i) => <p key={i}>{p}</p>)}
                             </Typeset>
                             <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
@@ -107,12 +107,12 @@ export default function AboutPage() {
                             <div className="absolute -top-10 -right-10 w-36 h-36 bg-brand-gold/15 rounded-full blur-2xl" />
                             <span className="relative w-10 h-10 rounded-xl bg-white/10 text-brand-gold flex items-center justify-center mb-3"><Eye className="w-5 h-5" /></span>
                             <h3 className={`relative ${headFont} text-[22px] md:text-[26px] mb-1.5`}>{L.vision}</h3>
-                            <Typeset as="p" key={lang + t.vision} lang={lang} dir={dir} className={`relative text-[14.5px] leading-relaxed text-white/80 ${textFont}`}>{t.vision}</Typeset>
+                            <Typeset as="p" key={lang + t.vision} lang={lang} dir={dir} className={`relative ${rtl ? 'text-[17.5px] leading-[1.85]' : 'text-[14.5px] leading-relaxed'} text-white/80 ${textFont}`}>{t.vision}</Typeset>
                         </div>
                         <div data-reveal className="bg-white rounded-[22px] p-5 md:p-6">
                             <span className="w-10 h-10 rounded-xl bg-brand-gold/10 text-brand-gold flex items-center justify-center mb-3"><Target className="w-5 h-5" /></span>
                             <h3 className={`${headFont} text-[22px] md:text-[26px] text-brand-brown-dark mb-1.5`}>{L.mission}</h3>
-                            <Typeset as="p" key={lang + t.mission} lang={lang} dir={dir} className={`text-[14.5px] leading-relaxed text-gray-600 ${textFont}`}>{t.mission}</Typeset>
+                            <Typeset as="p" key={lang + t.mission} lang={lang} dir={dir} className={`${rtl ? 'text-[17.5px] leading-[1.85]' : 'text-[14.5px] leading-relaxed'} text-gray-600 ${textFont}`}>{t.mission}</Typeset>
                         </div>
                     </section>
 
@@ -126,7 +126,7 @@ export default function AboutPage() {
                                     <div key={i} data-reveal className="bg-white rounded-[22px] p-4 md:p-5">
                                         <span className="w-10 h-10 rounded-xl bg-brand-sand text-brand-gold flex items-center justify-center mb-3"><Icon className="w-5 h-5" /></span>
                                         <h3 className={`text-[15px] font-bold text-brand-brown-dark mb-1 ${rtl ? 'font-tajawal' : ''}`}>{p.title}</h3>
-                                        <Typeset as="p" key={lang + p.text} lang={lang} dir={dir} className={`text-[13px] leading-relaxed text-gray-500 ${textFont}`}>{p.text}</Typeset>
+                                        <Typeset as="p" key={lang + p.text} lang={lang} dir={dir} className={`${rtl ? 'text-[16px] leading-[1.8]' : 'text-[13px] leading-relaxed'} text-gray-500 ${textFont}`}>{p.text}</Typeset>
                                     </div>
                                 );
                             })}

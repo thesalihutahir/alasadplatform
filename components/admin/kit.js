@@ -239,7 +239,7 @@ export function InfoSheet({ open, onClose, image, shape = 'square', kicker, titl
                     {description && (
                         <div className="bg-white rounded-2xl px-3.5 py-3">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Description</p>
-                            <p dir={isArabic(description) ? 'rtl' : undefined} className="text-[13px] text-gray-600 leading-relaxed whitespace-pre-line line-clamp-[8]">{description}</p>
+                            <p dir={isArabic(description) ? 'rtl' : undefined} className={`text-gray-600 whitespace-pre-line line-clamp-[8] ${isArabic(description) ? 'font-arabic text-[16px] leading-[1.8]' : 'text-[13px] leading-relaxed'}`}>{description}</p>
                         </div>
                     )}
                     {children}
