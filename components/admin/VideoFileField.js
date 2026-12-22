@@ -8,15 +8,17 @@ import { VIDEO_QUALITIES, prepareVideo, uploadVideo, discardUpload, fmtSize, fmt
 
 /** Plays an uploaded video inside the admin, including drafts the public cannot see yet. */
 export function AdminVideoPreview({ file, poster }) {
-    const [url, setUrl] = useState('');
-    const [error, setError] = useState('');
+    const [loaded, setLoaded] = useState({}); // { key, url, error } for the file it was fetched for
     const key = file?.key;
     useEffect(() => {
+        if (!key) return undefined;
         let alive = true;
-        setUrl(''); setError('');
-        if (key) adminPost('/api/admin/video-upload', { action: 'preview', key }).then((r) => alive && setUrl(r.url)).catch((e) => alive && setError(e.message));
+        adminPost('/api/admin/video-upload', { action: 'preview', key })
+            .then((r) => alive && setLoaded({ key, url: r.url }))
+            .catch((e) => alive && setLoaded({ key, error: e.message }));
         return () => { alive = false; };
     }, [key]);
+    const { url, error } = loaded.key === key ? loaded : {};
     return (
         <div className="relative bg-black rounded-2xl overflow-hidden aspect-video flex items-center justify-center text-white text-xs">
             {url ? <video src={url} poster={poster || undefined} controls playsInline preload="metadata" className="absolute inset-0 w-full h-full" />
