@@ -8,13 +8,13 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Imported Custom Player
-import CustomVideoPlayer from '@/components/CustomVideoPlayer';
+import CustomVideoPlayer, { fmtTime } from '@/components/CustomVideoPlayer';
 import { DetailHeader, InfoStrip, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
 // Firebase
 import { db } from '@/lib/firebase';
 import { doc, collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { getDoc, getDocs } from '@/lib/publicReads';
-import { Play, Calendar, Share2, ListVideo, ArrowRight, ChevronDown, ChevronUp, Film } from 'lucide-react';
+import { Play, Calendar, Share2, ListVideo, ArrowRight, ChevronDown, ChevronUp, Film, Download, Clock } from 'lucide-react';
 import { useModal } from '@/context/ModalContext';
 
 export default function WatchVideoPage({ initial = null }) {
@@ -132,13 +132,19 @@ export default function WatchVideoPage({ initial = null }) {
                 <DetailHeader
                     backHref={playlistId ? `/media/videos/playlists/${playlistId}` : '/media/videos'} backLabel={playlistId ? 'Playlist' : 'Videos'}
                     backdrop={video.thumbnail || '/fallback.webp'} coverShape="wide"
-                    top={<div className="rounded-2xl overflow-hidden"><CustomVideoPlayer videoId={video.videoId} thumbnail={video.thumbnail} title={video.title} /></div>}
+                    top={<div className="rounded-2xl overflow-hidden"><CustomVideoPlayer src={video.videoFile?.key ? `/api/video/videos/${video.id}` : undefined} videoId={video.videoId} thumbnail={video.thumbnail} title={video.title} /></div>}
                     chips={[video.category, video.playlist ? 'Series' : null]}
                     title={video.title}
                     meta={video.playlist ? (playlistId ? <Link href={`/media/videos/playlists/${playlistId}`} className="hover:text-brand-gold">{video.playlist}</Link> : video.playlist) : null}
                 />
 
-                <InfoStrip facts={[{ icon: Calendar, label: formatDate(video.date) }]}>
+                <InfoStrip facts={[{ icon: Calendar, label: formatDate(video.date) }, { icon: Clock, label: video.videoFile?.duration ? fmtTime(video.videoFile.duration) : '' }]}>
+                    {video.videoFile?.key && (
+                        <a href={`/api/video/videos/${video.id}?download=1`} aria-label="Download video"
+                            className="ui-press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-sand text-brand-brown-dark text-[12px] font-bold hover:bg-brand-gold hover:text-white transition-colors">
+                            <Download className="w-4 h-4" /> Download{video.videoFile.size ? ` · ${Math.max(1, Math.round(video.videoFile.size / 1048576))} MB` : ''}
+                        </a>
+                    )}
                     <button type="button" onClick={handleShare} className="ui-press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-brown-dark text-white text-[12px] font-bold hover:bg-brand-gold transition-colors">
                         <Share2 className="w-4 h-4" /> Share
                     </button>

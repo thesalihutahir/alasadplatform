@@ -14,6 +14,8 @@ import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
+import VideoFileField, { AdminVideoPreview } from '@/components/admin/VideoFileField';
+import { clearUploadRecord } from '@/lib/videoUpload';
 import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 import { 
@@ -56,11 +58,20 @@ export default function AddVideoPage() {
     const [videoId, setVideoId] = useState(null);
     const [thumbnail, setThumbnail] = useState(null);
     const [isValid, setIsValid] = useState(false);
+    // Uploaded video (Cloudflare R2). When present it is what visitors watch; a YouTube link is optional.
+    const [videoFile, setVideoFile] = useState(null);
+    const [videoBusy, setVideoBusy] = useState(false);
     const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
     // Duplicate State
     const [duplicateWarning, setDuplicateWarning] = useState(null);
     const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
+
+    const isYouTubeCover = (u) => /ytimg\.com|img\.youtube\.com/.test(u || '');
+    // An uploaded video is enough on its own; a YouTube link, if typed, must be a real one.
+    const ready = !videoBusy && (isValid || (!!videoFile && !formData.url.trim()));
+    // A cover chosen by hand always wins; one taken from the video never replaces an existing cover.
+    const handleCover = (url, automatic) => setThumbnail((cur) => (automatic && cur ? cur : url));
 
     // Constants
     const CATEGORY_OPTIONS = [
@@ -157,12 +168,12 @@ export default function AddVideoPage() {
         const id = extractVideoId(url);
         if (id) {
             setVideoId(id);
-            setThumbnail(`https://img.youtube.com/vi/${id}/hqdefault.jpg`);
+            setThumbnail((cur) => (cur && !isYouTubeCover(cur) ? cur : `https://img.youtube.com/vi/${id}/hqdefault.jpg`));
             setIsValid(true);
             checkDuplicate(id); 
         } else {
             setVideoId(null);
-            setThumbnail(null);
+            setThumbnail((cur) => (isYouTubeCover(cur) ? null : cur));
             setIsValid(false);
         }
     };
@@ -181,14 +192,15 @@ export default function AddVideoPage() {
         e.preventDefault();
 
         // Validation: Added Title Check
-        if (!isValid || !videoId || duplicateWarning || !formData.title.trim()) return;
+        if (!ready || duplicateWarning || !formData.title.trim()) return;
 
         setIsSubmitting(true);
 
         try {
             const videoData = {
                 ...formData,
-                videoId: videoId, 
+                videoId: videoId,
+                videoFile: videoFile || null,
                 thumbnail: thumbnail,
                 createdAt: serverTimestamp(),
                 views: 0
@@ -196,6 +208,7 @@ export default function AddVideoPage() {
 
             await addDoc(collection(db, "videos"), { ...videoData, ...publishFields(pub) });
 
+            clearUploadRecord();
             showSuccess({
                 title: "Video Published!",
                 message: "Your video has been successfully added to the library.",
@@ -228,7 +241,7 @@ export default function AddVideoPage() {
                     </Link>
                     <div>
                         <h1 className="font-agency text-3xl text-brand-brown-dark">Add New Video</h1>
-                        <p className="font-lato text-sm text-gray-500">Link a YouTube video to your library.</p>
+                        <p className="font-lato text-sm text-gray-500">Upload a video, or link one from YouTube.</p>
                     </div>
                 </div>
                 <div className="flex gap-3">
@@ -239,9 +252,9 @@ export default function AddVideoPage() {
                     </Link>
                     <button 
                         type="submit" 
-                        disabled={!isValid || isSubmitting || !!duplicateWarning || !formData.title.trim()}
+                        disabled={!ready || isSubmitting || !!duplicateWarning || !formData.title.trim()}
                         className={`flex items-center gap-2 px-6 py-2.5 font-bold rounded-xl transition-colors shadow-md ${
-                            isValid && !duplicateWarning && formData.title.trim()
+                            ready && !duplicateWarning && formData.title.trim()
                             ? 'bg-brand-gold text-white hover:bg-brand-brown-dark' 
                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         }`}
@@ -257,13 +270,15 @@ export default function AddVideoPage() {
                 {/* 2. LEFT COLUMN: INPUTS */}
                 <div className="lg:col-span-2 space-y-6">
 
+                    <VideoFileField value={videoFile} onChange={setVideoFile} onThumbnail={handleCover} onBusy={setVideoBusy} />
+
                     {/* YouTube URL Input & Validation */}
                     <div className={`p-6 rounded-[22px] border transition-colors ${
                         duplicateWarning ? 'bg-orange-50 border-orange-200' : 
                         isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'
                     }`}>
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                            YouTube Link <span className="text-red-500">*</span>
+                            YouTube link (optional)
                         </label>
                         <div className="relative">
                             <Youtube className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${isValid ? 'text-red-600' : 'text-gray-400'}`} />
@@ -280,7 +295,7 @@ export default function AddVideoPage() {
 
                         <div className="flex items-center justify-between mt-2">
                             <p className={`text-xs font-bold ${isValid ? 'text-green-600' : 'text-gray-400'}`}>
-                                {isCheckingDuplicate ? "Checking library..." : isValid ? "✓ Video found" : "Waiting for valid link..."}
+                                {isCheckingDuplicate ? "Checking library..." : isValid ? "✓ Video found" : formData.url ? "Waiting for valid link..." : "Leave empty if you uploaded the video."}
                             </p>
                         </div>
 
@@ -383,7 +398,9 @@ export default function AddVideoPage() {
                         <div className="bg-black rounded-xl overflow-hidden shadow-lg border border-gray-800 transform transition-all hover:scale-[1.02]">
                             {/* Video/Thumbnail Area */}
                             <div className="relative w-full aspect-video group">
-                                {isValid && videoId ? (
+                                {videoFile ? (
+                                    <div className="absolute inset-0"><AdminVideoPreview file={videoFile} poster={thumbnail} /></div>
+                                ) : isValid && videoId ? (
                                     isPlayingPreview ? (
                                         <div className="absolute inset-0"><CustomVideoPlayer videoId={videoId} autoPlay resume={false} /></div>
                                     ) : (

@@ -17,6 +17,8 @@ import CustomSelect from '@/components/CustomSelect';
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
 import { safeFileName } from '@/lib/adminUpload';
+import VideoFileField, { AdminVideoPreview } from '@/components/admin/VideoFileField';
+import { clearUploadRecord } from '@/lib/videoUpload';
 import PublishPanel, { publishFields, toLocalInput } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
@@ -62,10 +64,19 @@ export default function EditPodcastPage() {
     const [videoId, setVideoId] = useState(null);
     const [thumbnail, setThumbnail] = useState(null);
     const [isValid, setIsValid] = useState(false);
+    // Uploaded video (Cloudflare R2). When present it is what visitors watch; a YouTube link is optional.
+    const [videoFile, setVideoFile] = useState(null);
+    const [videoBusy, setVideoBusy] = useState(false);
 
     // Audio File State
     const [audioFile, setAudioFile] = useState(null);
     const [existingAudioUrl, setExistingAudioUrl] = useState(null);
+
+    const isYouTubeCover = (u) => /ytimg\.com|img\.youtube\.com/.test(u || '');
+    // An uploaded video is enough on its own; a YouTube link, if typed, must be a real one.
+    const ready = !videoBusy && (isValid || (!!videoFile && !formData.url.trim()));
+    // A cover chosen by hand always wins; one taken from the video never replaces an existing cover.
+    const handleCover = (url, automatic) => setThumbnail((cur) => (automatic && cur ? cur : url));
 
     // Constants
     const CATEGORY_OPTIONS = [
@@ -124,9 +135,10 @@ export default function EditPodcastPage() {
                     const initialFiltered = showsData.filter(s => s.category === (data.category || 'English'));
                     setFilteredShows(initialFiltered);
 
+                    setVideoFile(data.videoFile || null);
+                    setThumbnail(data.thumbnail || null);
                     if (data.videoId) {
                         setVideoId(data.videoId);
-                        setThumbnail(data.thumbnail);
                         setIsValid(true);
                     }
                     if (data.audioUrl) {
@@ -161,11 +173,11 @@ export default function EditPodcastPage() {
         const vidId = extractVideoId(url);
         if (vidId) {
             setVideoId(vidId);
-            setThumbnail(`https://img.youtube.com/vi/${vidId}/hqdefault.jpg`); 
+            setThumbnail((cur) => (cur && !isYouTubeCover(cur) ? cur : `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`)); 
             setIsValid(true);
         } else {
             setVideoId(null);
-            setThumbnail(null);
+            setThumbnail((cur) => (isYouTubeCover(cur) ? null : cur));
             setIsValid(false);
         }
     };
@@ -201,8 +213,8 @@ export default function EditPodcastPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!isValid || !videoId || !formData.title) {
-            showError("Please ensure the title is filled and YouTube URL is valid.");
+        if (!ready || !formData.title) {
+            showError("Please add a title, and either upload a video or paste a valid YouTube link.");
             return;
         }
 
@@ -237,11 +249,13 @@ export default function EditPodcastPage() {
                 ...publishFields(pub),
                 ...formData,
                 videoId: videoId,
+                videoFile: videoFile || null,
                 thumbnail: thumbnail,
                 audioUrl: audioDownloadUrl,
                 updatedAt: new Date().toISOString()
             });
 
+            clearUploadRecord();
             showSuccess({
                 title: "Podcast Updated!",
                 message: "Your changes have been saved successfully.",
@@ -287,9 +301,9 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                     </Link>
                     <button 
                         type="submit" 
-                        disabled={!isValid || isSubmitting || !formData.title}
+                        disabled={!ready || isSubmitting || !formData.title}
                         className={`flex items-center gap-2 px-6 py-2.5 font-bold rounded-xl transition-colors shadow-md ${
-                            isValid && formData.title
+                            ready && formData.title
                             ? 'bg-brand-gold text-white hover:bg-brand-brown-dark' 
                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         }`}
@@ -305,10 +319,12 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                 {/* LEFT: Media Inputs */}
                 <div className="space-y-6">
 
+                    <VideoFileField value={videoFile} onChange={setVideoFile} onThumbnail={handleCover} onBusy={setVideoBusy} />
+
                     {/* YouTube Input */}
                     <div className={`p-6 rounded-[22px] border transition-colors ${isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'}`}>
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                            YouTube Link (Audio Source)
+                            YouTube link (optional)
                         </label>
                         <div className="relative">
                             <Youtube className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${isValid ? 'text-red-600' : 'text-gray-400'}`} />
@@ -397,6 +413,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                             <Mic className="w-5 h-5 text-brand-gold" />
                             Episode Preview
                         </h3>
+                        {videoFile ? <AdminVideoPreview file={videoFile} poster={thumbnail} /> : (
                         <div className="bg-gray-100 rounded-xl overflow-hidden aspect-video relative flex items-center justify-center">
                             {thumbnail ? (
                                 <>
@@ -414,6 +431,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                                 </div>
                             )}
                         </div>
+                        )}
                     </div>
                 </div>
 

@@ -23,22 +23,40 @@ const loadYouTubeAPI = () => {
 };
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
-const fmt = (s) => {
+export const fmtTime = (s) => {
   if (!Number.isFinite(s) || s < 0) return "0:00";
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
   return `${h > 0 ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(sec).padStart(2, "0")}`;
 };
 const storeKey = (id) => `aef:video:${id}`;
 
+/** Gives our own <video> the same controls as the YouTube player, so everything below works with both. */
+const filePlayer = (el) => ({
+  getCurrentTime: () => el.currentTime,
+  getDuration: () => (Number.isFinite(el.duration) ? el.duration : 0),
+  getPlayerState: () => (el.ended ? 0 : el.paused ? 2 : el.readyState < 3 ? 3 : 1),
+  playVideo: () => { el.play().catch(() => {}); },
+  pauseVideo: () => el.pause(),
+  seekTo: (t) => { el.currentTime = t; },
+  mute: () => { el.muted = true; },
+  unMute: () => { el.muted = false; },
+  setVolume: (v) => { el.volume = v / 100; },
+  setPlaybackRate: (r) => { el.playbackRate = r; },
+  destroy: () => { el.pause(); },
+});
+
 /**
- * Branded YouTube player.
+ * Branded video player for uploaded files (src) and YouTube videos (videoId). src wins when both are given.
  *  - starts automatically (falls back to muted + "tap to unmute" if the browser blocks sound)
  *  - remembers where each viewer stopped and resumes there
  *  - our own controls replace YouTube's; lock-screen / notification controls via Media Session
  */
-export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true, resume = true }) {
+export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "", autoPlay = true, resume = true }) {
   const uid = useId().replace(/:/g, "");
   const holderId = `yt-${uid}`;
+  const mediaKey = src || videoId;
+  const poster = src ? (thumbnail || "/fallback.webp") : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  const videoRef = useRef(null);
   const wrapRef = useRef(null);
   const playerRef = useRef(null);
   const hideTimer = useRef(null);
@@ -70,10 +88,10 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
     if (!resume || !p || !p.getCurrentTime) return;
     try {
       const t = p.getCurrentTime(); const d = p.getDuration();
-      if (d > 0 && t > 5 && t < d - 15) localStorage.setItem(storeKey(videoId), JSON.stringify({ t, d, at: Date.now() }));
-      else if (d > 0 && t >= d - 15) localStorage.removeItem(storeKey(videoId));
+      if (d > 0 && t > 5 && t < d - 15) localStorage.setItem(storeKey(mediaKey), JSON.stringify({ t, d, at: Date.now() }));
+      else if (d > 0 && t >= d - 15) localStorage.removeItem(storeKey(mediaKey));
     } catch { /* storage unavailable */ }
-  }, [resume, videoId]);
+  }, [resume, mediaKey]);
 
   const toggle = useCallback(() => {
     const p = playerRef.current;
@@ -90,8 +108,55 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
     p.seekTo(t, true); setTime(t);
   }, [duration]);
 
-  // ---- create the player -----------------------------------------------------
+  // ---- uploaded file ----------------------------------------------------------
   useEffect(() => {
+    const el = videoRef.current;
+    if (!src || !el) return undefined;
+    let alive = true;
+    let retries = 0;
+    let startAt = 0;
+    const p = filePlayer(el);
+    playerRef.current = p;
+    setReady(false); setFailed(false); setPlaying(false); setTime(0); setNeedsUnmute(false); setResumedAt(0);
+    try { startAt = (resume && JSON.parse(localStorage.getItem(storeKey(src)) || "null")?.t) || 0; } catch { /* ignore */ }
+    if (startAt > 5) setResumedAt(startAt);
+
+    const start = () => el.play().catch((e) => {
+      // The browser refused autoplay with sound: start muted and offer an unmute button.
+      if (!alive || userPaused.current || e?.name !== "NotAllowedError") return;
+      el.muted = true; setMuted(true); setNeedsUnmute(true); el.play().catch(() => {});
+    });
+    const on = {
+      loadedmetadata: () => {
+        setReady(true); setDuration(p.getDuration());
+        if (startAt > 5) el.currentTime = startAt;
+        if (autoPlay && !userPaused.current) start();
+      },
+      playing: () => { retries = 0; setPlaying(true); poke(); },
+      pause: () => { setPlaying(false); savePosition(); },
+      ended: () => { setPlaying(false); setControlsVisible(true); try { localStorage.removeItem(storeKey(src)); } catch { /* ignore */ } },
+      // Links to the file expire after some hours: load it again at the same place before giving up.
+      error: () => {
+        if (!alive) return;
+        if (retries >= 2) { setFailed(true); return; }
+        retries += 1; startAt = el.currentTime || startAt; el.load();
+      },
+    };
+    Object.entries(on).forEach(([k, fn]) => el.addEventListener(k, fn));
+    el.src = src;
+    return () => {
+      alive = false;
+      savePosition();
+      clearTimeout(hideTimer.current);
+      Object.entries(on).forEach(([k, fn]) => el.removeEventListener(k, fn));
+      el.pause(); el.removeAttribute("src"); el.load();
+      playerRef.current = null;
+    };
+  }, [src, autoPlay, resume, poke, savePosition]);
+
+  // ---- YouTube -----------------------------------------------------------------
+  useEffect(() => {
+    if (src || !videoId) return undefined;
     let alive = true;
     setReady(false); setFailed(false); setPlaying(false); setTime(0); setNeedsUnmute(false); setResumedAt(0);
 
@@ -113,7 +178,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
             setReady(true);
             setDuration(e.target.getDuration() || 0);
             try {
-              const saved = resume ? JSON.parse(localStorage.getItem(storeKey(videoId)) || "null") : null;
+              const saved = resume ? JSON.parse(localStorage.getItem(storeKey(mediaKey)) || "null") : null;
               if (saved && saved.t > 5) { e.target.seekTo(saved.t, true); setResumedAt(saved.t); }
             } catch { /* ignore */ }
             if (autoPlay) {
@@ -136,7 +201,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
             const st = e.data;
             setPlaying(st === 1 || st === 3);
             if (st === 1) { setDuration(e.target.getDuration() || 0); poke(); }
-            if (st === 0) { try { localStorage.removeItem(storeKey(videoId)); } catch { /* ignore */ } setControlsVisible(true); }
+            if (st === 0) { try { localStorage.removeItem(storeKey(mediaKey)); } catch { /* ignore */ } setControlsVisible(true); }
             if (st === 2) savePosition();
           },
           onError: () => alive && setFailed(true),
@@ -151,7 +216,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
       try { playerRef.current?.destroy(); } catch { /* ignore */ }
       playerRef.current = null;
     };
-  }, [videoId, autoPlay, resume, holderId, poke, savePosition]);
+  }, [src, videoId, mediaKey, autoPlay, resume, holderId, poke, savePosition]);
 
   // ---- progress polling + periodic save ---------------------------------------
   useEffect(() => {
@@ -176,7 +241,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: title || "Al-Asad Education Foundation",
         artist: "Al-Asad Education Foundation",
-        artwork: [{ src: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" }],
+        artwork: [{ src: poster, sizes: "480x360" }],
       });
       const p = () => playerRef.current;
       navigator.mediaSession.setActionHandler("play", () => { userPaused.current = false; p()?.playVideo(); });
@@ -188,7 +253,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
     return () => {
       try { ["play", "pause", "seekbackward", "seekforward", "seekto"].forEach((a) => navigator.mediaSession.setActionHandler(a, null)); } catch { /* ignore */ }
     };
-  }, [ready, title, videoId]);
+  }, [ready, title, poster]);
 
   useEffect(() => {
     if (typeof navigator !== "undefined" && "mediaSession" in navigator) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
@@ -226,7 +291,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
   const unmute = () => { const p = playerRef.current; if (p) { p.unMute(); p.setVolume(100); } setMuted(false); setNeedsUnmute(false); };
   const toggleMute = () => { const p = playerRef.current; if (!p) return; if (muted) unmute(); else { p.mute(); setMuted(true); } };
   const changeRate = (r) => { playerRef.current?.setPlaybackRate(r); setRate(r); setSpeedOpen(false); };
-  const startOver = () => { seekTo(0); setResumedAt(0); try { localStorage.removeItem(storeKey(videoId)); } catch { /* ignore */ } playerRef.current?.playVideo(); };
+  const startOver = () => { seekTo(0); setResumedAt(0); try { localStorage.removeItem(storeKey(mediaKey)); } catch { /* ignore */ } playerRef.current?.playVideo(); };
 
   const pct = duration ? Math.min(100, (time / duration) * 100) : 0;
   const show = controlsVisible || !playing;
@@ -238,13 +303,15 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
       className={`group relative select-none overflow-hidden bg-black ${fullscreen ? "fixed inset-0 z-[9999] h-dvh w-screen" : "aspect-video w-full rounded-2xl shadow-xl sm:rounded-3xl"}`}
     >
       {/* Poster while loading */}
-      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(https://i.ytimg.com/vi/${videoId}/hqdefault.jpg)` }} />
+      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${poster}")` }} />
 
       {/* YouTube iframe (never receives clicks: our layer below handles everything) */}
-      <div className="absolute inset-0 pointer-events-none"><div id={holderId} className="h-full w-full" /></div>
+      {src
+        ? <video ref={videoRef} playsInline preload="metadata" poster={poster} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+        : <div className="absolute inset-0 pointer-events-none"><div id={holderId} className="h-full w-full" /></div>}
 
       {/* Masks YouTube's title bar so only our branding shows */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-black via-black/90 to-transparent" />
+      {!src && <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-black via-black/90 to-transparent" />}
 
       {/* Click / tap surface */}
       <button type="button" aria-label={playing ? "Pause video" : "Play video"} onClick={toggle} className="absolute inset-0 z-20 cursor-pointer focus:outline-none" />
@@ -255,7 +322,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
         <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-black/85 p-6 text-center text-white">
           <AlertTriangle className="h-8 w-8 text-brand-gold" aria-hidden="true" />
           <p className="text-sm">This video can&apos;t be played here right now.</p>
-          <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-gold px-5 py-2 text-xs font-bold hover:bg-white hover:text-brand-brown-dark">Open on YouTube</a>
+          {!src && <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-gold px-5 py-2 text-xs font-bold hover:bg-white hover:text-brand-brown-dark">Open on YouTube</a>}
         </div>
       )}
 
@@ -276,7 +343,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
       {/* "Resumed from…" */}
       {resumedAt > 5 && time - resumedAt < 8 && ready && (
         <div className="absolute right-3 top-3 z-40 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-[11px] text-white backdrop-blur">
-          Resumed from {fmt(resumedAt)}
+          Resumed from {fmtTime(resumedAt)}
           <button type="button" onClick={startOver} className="flex items-center gap-1 font-bold text-brand-gold hover:text-white"><RotateCcw className="h-3 w-3" aria-hidden="true" />Start over</button>
         </div>
       )}
@@ -284,7 +351,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
       {/* Controls */}
       <div className={`absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3 pb-2 pt-10 transition-opacity duration-300 sm:px-4 sm:pb-3 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}>
         <div
-          role="slider" tabIndex={0} aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.floor(duration)} aria-valuenow={Math.floor(time)} aria-valuetext={`${fmt(time)} of ${fmt(duration)}`}
+          role="slider" tabIndex={0} aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.floor(duration)} aria-valuenow={Math.floor(time)} aria-valuetext={`${fmtTime(time)} of ${fmtTime(duration)}`}
           className="group/seek relative flex h-6 cursor-pointer touch-none items-center"
           onPointerDown={(e) => { scrubbing.current = true; e.currentTarget.setPointerCapture(e.pointerId); scrubFromEvent(e, false); }}
           onPointerMove={(e) => scrubbing.current && scrubFromEvent(e, false)}
@@ -300,7 +367,7 @@ export default function CustomVideoPlayer({ videoId, title = "", autoPlay = true
         <div className="flex items-center gap-1 text-white sm:gap-2">
           <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="rounded-full p-2 hover:bg-white/15">{playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}</button>
           <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="rounded-full p-2 hover:bg-white/15">{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
-          <span className="text-[11px] tabular-nums text-white/90 sm:text-xs">{fmt(time)} / {fmt(duration)}</span>
+          <span className="text-[11px] tabular-nums text-white/90 sm:text-xs">{fmtTime(time)} / {fmtTime(duration)}</span>
           <div className="relative ml-auto">
             <button type="button" onClick={() => setSpeedOpen(!speedOpen)} aria-haspopup="menu" aria-expanded={speedOpen} className="rounded-full px-2.5 py-1.5 text-[11px] font-bold hover:bg-white/15 sm:text-xs">{rate}×</button>
             {speedOpen && (

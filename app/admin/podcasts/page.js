@@ -16,6 +16,7 @@ import LogoReveal from '@/components/logo-reveal';
 import StatusBadge from '@/components/admin/StatusBadge';
 import CustomSelect from '@/components/CustomSelect';
 import { AdminTitle, AdminButton, AdminToolbar, AdminList, AdminRow, RowAction, GroupCard, AdminEmpty, AdminLoading, InfoSheet, fmtDate } from '@/components/admin/kit';
+import { AdminVideoPreview } from '@/components/admin/VideoFileField';
 import { 
     PlusCircle, Search, Edit, Trash2, Mic, LayoutGrid, 
     List, Loader2, Filter, X, ArrowUpDown, CalendarClock, Info,
@@ -239,7 +240,7 @@ return (
                     { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => handleEdit(selectedEpisode.id, 'episode') },
                     { label: 'Trash', icon: Trash2, tone: 'danger', onClick: () => { const id = selectedEpisode.id; setSelectedEpisode(null); handleDelete(id, 'episode'); } },
                 ] : []}>
-                {selectedEpisode?.videoId && (
+                {selectedEpisode?.videoFile?.key ? <AdminVideoPreview file={selectedEpisode.videoFile} poster={selectedEpisode.thumbnail} /> : selectedEpisode?.videoId && (
                     <div className="bg-black rounded-2xl overflow-hidden aspect-video">
                         <iframe src={`https://www.youtube-nocookie.com/embed/${selectedEpisode.videoId}`} title={selectedEpisode.title} className="w-full h-full" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
                     </div>
