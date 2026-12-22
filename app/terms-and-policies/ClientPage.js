@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero } from '@/components/site/ui';
 import { ScrollText, Shield, CreditCard, Copyright, Mail, ChevronRight } from 'lucide-react';
 
 export default function LegalPage() {
@@ -27,24 +28,16 @@ export default function LegalPage() {
     ];
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato text-brand-brown">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown">
             <Header />
 
-            <main className="flex-grow pt-16 md:pt-24 pb-20 px-6">
+            <main className="flex-grow pb-10 md:pb-20">
 
-                {/* Page Title */}
-                <div className="max-w-4xl mx-auto text-center mb-16 md:mb-20">
-                    <div className="inline-flex items-center justify-center p-3 bg-brand-sand/50 rounded-full mb-4 text-brand-brown-dark">
-                        <Shield className="w-6 h-6" />
-                    </div>
-                    <h1 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark mb-4">Terms & Policies</h1>
-                    <p className="font-lato text-gray-500 text-sm md:text-base bg-gray-50 inline-block px-4 py-1 rounded-full border border-gray-100">
-                        Last Updated: December 2025
-                    </p>
-                </div>
+                <DarkHero image="/images/heroes/terms-policies-hero.webp" badge="Last updated: December 2025" title="Terms & Policies" subtitle="How we handle your information, donations and our content." />
 
+                <div className="px-5 md:px-8">
                 {/* Main Content Layout */}
-                <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-12 relative">
+                <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-7 relative md:gap-12">
 
                     {/* LEFT: Sticky Sidebar Navigation (Desktop Only) */}
                     <aside className="hidden lg:block lg:col-span-1">
@@ -74,7 +67,7 @@ export default function LegalPage() {
                         <section id="introduction" className="scroll-mt-32">
                             <div className="flex items-center gap-3 mb-4">
                                 <ScrollText className="w-6 h-6 text-brand-gold" />
-                                <h2 className="font-agency text-3xl text-brand-brown-dark">
+                                <h2 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">
                                     1. Introduction
                                 </h2>
                             </div>
@@ -94,7 +87,7 @@ export default function LegalPage() {
                         <section id="privacy" className="scroll-mt-32">
                             <div className="flex items-center gap-3 mb-4">
                                 <Shield className="w-6 h-6 text-brand-gold" />
-                                <h2 className="font-agency text-3xl text-brand-brown-dark">
+                                <h2 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">
                                     2. Privacy Policy
                                 </h2>
                             </div>
@@ -125,7 +118,7 @@ export default function LegalPage() {
                         <section id="donations" className="scroll-mt-32">
                             <div className="flex items-center gap-3 mb-4">
                                 <CreditCard className="w-6 h-6 text-brand-gold" />
-                                <h2 className="font-agency text-3xl text-brand-brown-dark">
+                                <h2 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">
                                     3. Donation & Refund Policy
                                 </h2>
                             </div>
@@ -145,7 +138,7 @@ export default function LegalPage() {
                         <section id="intellectual-property" className="scroll-mt-32">
                             <div className="flex items-center gap-3 mb-4">
                                 <Copyright className="w-6 h-6 text-brand-gold" />
-                                <h2 className="font-agency text-3xl text-brand-brown-dark">
+                                <h2 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">
                                     4. Intellectual Property
                                 </h2>
                             </div>
@@ -168,7 +161,7 @@ export default function LegalPage() {
                         <section id="contact" className="scroll-mt-32">
                             <div className="flex items-center gap-3 mb-4">
                                 <Mail className="w-6 h-6 text-brand-gold" />
-                                <h2 className="font-agency text-3xl text-brand-brown-dark">
+                                <h2 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">
                                     5. Contact Us
                                 </h2>
                             </div>
@@ -191,6 +184,7 @@ export default function LegalPage() {
                     </div>
                 </div>
 
+                </div>
             </main>
 
             <Footer />

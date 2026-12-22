@@ -1,4 +1,4 @@
-import MediaPage from './ClientPage';
+import HomePage from '../HomeClient';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
@@ -8,5 +8,5 @@ export const metadata = pageMeta({
 });
 
 export default function Page() {
-  return <MediaPage />;
+  return <HomePage variant="media" />;
 }

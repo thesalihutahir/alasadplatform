@@ -5,7 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
+import { ItemRow } from '@/components/site/detail';
 // Firebase
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy, limit } from 'firebase/firestore';
@@ -91,168 +93,61 @@ export default function ProgramsPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato text-brand-brown-dark">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION (Redesigned) */}
-                <section className="relative h-[50vh] min-h-[400px] w-full flex items-center justify-center overflow-hidden bg-brand-brown-dark mb-16">
-                    <Image
-                        src="/images/heroes/programs-overview-hero.webp" 
-                        alt="Programs Overview"
-                        fill
-                        className="object-cover object-center opacity-40 mix-blend-overlay"
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-transparent to-transparent"></div>
-                    
-                    <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
-                        <span className="inline-block py-1 px-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-brand-gold text-xs font-bold uppercase tracking-widest mb-6">
-                            Our Initiatives
-                        </span>
-                        <h1 className="font-agency text-5xl md:text-7xl lg:text-8xl text-white mb-6 leading-none drop-shadow-xl">
-                            Impact & Outreach
-                        </h1>
-                        <p className="font-lato text-white/80 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light">
-                            A holistic approach to serving humanity—building minds, supporting lives, and innovating for the future.
-                        </p>
-                    </div>
-                </section>
-                {/* 2. PROGRAM CATEGORIES (Core Pillars) */}
-                <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-24 -mt-24 relative z-20">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <DarkHero image="/images/heroes/programs-overview-hero.webp" title={"Impact & Outreach"} subtitle={"A holistic approach to serving humanity\u2014building minds, supporting lives, and innovating for the future."} badge="Our Initiatives" />
+                {/* 2. PROGRAM PILLARS */}
+                <section className="px-5 md:px-8 mt-5 max-w-6xl mx-auto">
+                    <SectionTitle title="Our pillars" size="sm" className="mb-3" />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
                         {categories.map((cat) => {
                             const IconComponent = cat.icon;
                             return (
-                                <Link 
-                                    key={cat.id} 
-                                    href={cat.link}
-                                    className="group relative bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100 flex flex-col h-full hover:-translate-y-2 transition-all duration-300 hover:shadow-2xl"
-                                >
-                                    {/* Card Image Area */}
-                                    <div className="relative w-full h-56 overflow-hidden">
-                                        <Image
-                                            src={cat.image}
-                                            alt={cat.title}
-                                            fill
-                                            className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60"></div>
-                                        
-                                        {/* Icon Overlay */}
-                                        <div className="absolute top-4 right-4 w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 text-white group-hover:bg-brand-gold group-hover:border-brand-gold transition-colors duration-300">
-                                            <IconComponent className="w-6 h-6" strokeWidth={1.5} />
-                                        </div>
-
-                                        {/* Title Overlay */}
-                                        <div className="absolute bottom-0 left-0 w-full p-6">
-                                            <h2 className="font-agency text-3xl text-white mb-1 leading-tight group-hover:text-brand-gold transition-colors">
-                                                {cat.title}
-                                            </h2>
-                                        </div>
-                                    </div>
-
-                                    {/* Card Content Area */}
-                                    <div className="p-8 flex-grow flex flex-col bg-white">
-                                        <p className="font-lato text-sm text-gray-600 leading-relaxed mb-6 flex-grow">
-                                            {cat.description}
-                                        </p>
-
-                                        <div className="flex items-center text-brand-brown-dark font-bold text-xs uppercase tracking-widest mt-auto group/link pt-4 border-t border-gray-50">
-                                            <span>Explore Pillar</span>
-                                            <ArrowRight className="w-3.5 h-3.5 ml-2 text-brand-gold transition-transform group-hover/link:translate-x-1" />
-                                        </div>
-                                    </div>
+                                <Link key={cat.id} href={cat.link} data-reveal
+                                    className="ui-lift group flex md:flex-col items-center md:items-stretch gap-3 p-2.5 md:p-0 bg-white rounded-[22px] overflow-hidden">
+                                    <span className="relative shrink-0 w-24 h-24 md:w-full md:h-40 rounded-2xl md:rounded-none overflow-hidden bg-brand-sand">
+                                        <Image src={cat.image} alt="" fill sizes="(max-width:768px) 96px, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-700" />
+                                        <span className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/35 backdrop-blur text-white flex items-center justify-center"><IconComponent className="w-4 h-4" /></span>
+                                    </span>
+                                    <span className="min-w-0 flex-1 md:p-4 md:pt-1">
+                                        <span className="block font-agency text-[20px] md:text-[22px] leading-tight text-brand-brown-dark group-hover:text-brand-gold transition-colors">{cat.title}</span>
+                                        <span className="block text-[12.5px] text-gray-500 leading-relaxed mt-1 line-clamp-2">{cat.description}</span>
+                                        <span className="inline-flex items-center gap-1 mt-2 text-[11.5px] font-bold text-brand-gold">Explore <ArrowRight className="w-3 h-3" /></span>
+                                    </span>
                                 </Link>
                             );
                         })}
                     </div>
                 </section>
 
-                {/* 3. RECENT HIGHLIGHTS (Dynamic) */}
+                {/* 3. RECENT INITIATIVES */}
                 {!loading && recentPrograms.length > 0 && (
-                    <section className="px-6 md:px-12 lg:px-24 mb-24 max-w-7xl mx-auto">
-                        <div className="text-center mb-12">
-                            <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-3 block">What's Happening Now</span>
-                            <h2 className="font-agency text-4xl md:text-5xl text-brand-brown-dark">Recent Initiatives</h2>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <section className="px-5 md:px-8 mt-9 max-w-6xl mx-auto">
+                        <SectionTitle title="Recent initiatives" size="sm" className="mb-3" />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                             {recentPrograms.map((program) => (
-                                <Link 
-                                    key={program.id} 
-                                    href={`/programs/${program.id}`}
-                                    className="group flex flex-col bg-white border border-gray-100 rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300 hover:border-brand-gold/20"
-                                >
-                                    <div className="relative h-56 w-full bg-gray-200 overflow-hidden">
-                                        <Image 
-                                            src={program.coverImage || "/fallback.webp"} 
-                                            alt={program.title} 
-                                            fill 
-                                            className="object-cover group-hover:scale-105 transition-transform duration-700" 
-                                        />
-                                        <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-brand-brown-dark uppercase tracking-wider shadow-sm border border-white/50">
-                                            {program.category}
-                                        </div>
-                                    </div>
-
-                                    <div className="p-7 flex flex-col flex-grow">
-                                        <div className="flex items-center gap-4 text-[10px] text-gray-400 mb-3 font-bold uppercase tracking-wider">
-                                            {program.createdAt && (
-                                                <span className="flex items-center gap-1">
-                                                    <Calendar className="w-3 h-3" /> {formatDate(program.createdAt)}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        <h4 className="font-agency text-2xl text-brand-brown-dark mb-3 line-clamp-2 leading-tight group-hover:text-brand-gold transition-colors">
-                                            {program.title}
-                                        </h4>
-
-                                        <p className="font-lato text-sm text-gray-500 line-clamp-3 mb-6 flex-grow leading-relaxed">
-                                            {program.excerpt}
-                                        </p>
-
-                                        <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
-                                            {program.location ? (
-                                                <span className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
-                                                    <MapPin className="w-3.5 h-3.5 text-brand-gold" /> {program.location}
-                                                </span>
-                                            ) : (<span></span>)}
-                                            
-                                            <span className="text-xs font-bold text-brand-brown-dark group-hover:text-brand-gold transition-colors flex items-center gap-1">
-                                                Details <ArrowRight className="w-3 h-3" />
-                                            </span>
-                                        </div>
-                                    </div>
-                                </Link>
+                                <ItemRow key={program.id} href={`/programs/${program.id}`} image={program.coverImage || '/fallback.webp'} shape="wide"
+                                    title={program.title} badge={program.category}
+                                    meta={[program.location, program.createdAt && formatDate(program.createdAt)].filter(Boolean).join(' · ')} />
                             ))}
                         </div>
                     </section>
                 )}
-                {/* 4. CTA SECTION */}
-                <section className="px-6 md:px-0 mb-16">
-                    <div className="mx-auto max-w-5xl bg-brand-brown-dark rounded-[2.5rem] p-10 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
-                        {/* Background Patterns */}
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-brand-gold/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
-                        <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none"></div>
 
-                        <div className="relative z-10">
-                            <span className="inline-block mb-4 p-3 bg-white/10 rounded-full">
-                                <HandHeart className="w-8 h-8 text-brand-gold" />
-                            </span>
-                            <h3 className="font-agency text-3xl md:text-5xl mb-6">Support Our Mission</h3>
-                            <p className="font-lato text-base md:text-lg text-white/80 mb-10 max-w-2xl mx-auto leading-relaxed">
-                                Your contribution fuels these initiatives and brings hope to communities. Join us in building a legacy of knowledge and care.
-                            </p>
-                            <Link
-                                href="/get-involved/donate"
-                                className="inline-flex items-center gap-2 py-4 px-10 font-agency text-xl text-brand-brown-dark bg-white rounded-full shadow-lg hover:bg-brand-gold hover:text-white transition-all transform hover:scale-105 duration-200"
-                            >
-                                Donate Now <ArrowRight className="w-5 h-5" />
-                            </Link>
-                        </div>
+                {/* 4. CTA */}
+                <section className="px-5 md:px-8 mt-9 max-w-6xl mx-auto">
+                    <div data-reveal className="bg-brand-brown-dark rounded-[22px] p-6 md:p-10 text-center text-white relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-48 h-48 bg-brand-gold/10 rounded-full blur-3xl -mr-12 -mt-12 pointer-events-none"></div>
+                        <HandHeart className="relative w-7 h-7 text-brand-gold mx-auto mb-3" />
+                        <h3 className="relative font-agency text-[24px] md:text-[32px] mb-2">Support our mission</h3>
+                        <p className="relative text-[13.5px] md:text-[15px] text-white/75 mb-5 max-w-xl mx-auto leading-relaxed">Your contribution fuels these initiatives and brings hope to communities.</p>
+                        <Link href="/get-involved/donate" className="ui-press relative inline-flex items-center gap-2 h-11 px-6 rounded-full bg-brand-gold text-white text-[13.5px] font-bold hover:bg-white hover:text-brand-brown-dark transition-colors">
+                            Donate now <ArrowRight className="w-4 h-4" />
+                        </Link>
                     </div>
                 </section>
 

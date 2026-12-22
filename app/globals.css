@@ -95,3 +95,33 @@ html {
 }
 .aef-wave-live { animation: aef-wave-live 0.6s ease-in-out infinite; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .aef-wave-live { animation: none; } }
+
+/* Horizontal card rails: scroll without a visible scrollbar */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* --- Light motion (CSS only; switched off for people who ask for reduced motion) --- */
+@keyframes ui-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ui-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+.ui-rise { animation: ui-rise .55s cubic-bezier(.2,.7,.2,1) both; }
+.ui-zoom { animation: ui-zoom 1.4s cubic-bezier(.2,.7,.2,1) both; }
+/* Sections fade up as they scroll into view (RevealOnScroll adds .ui-in). Hidden only once JS is running. */
+.ui-reveal-ready main > section,
+.ui-reveal-ready [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.ui-reveal-ready main > section.ui-in,
+.ui-reveal-ready [data-reveal].ui-in { opacity: 1; transform: none; }
+.ui-lift { transition: transform .25s ease, box-shadow .25s ease; }
+.ui-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(67,46,22,.28); }
+.ui-press:active { transform: scale(.97); }
+@keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-sheet { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes ui-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.ui-fade { animation: ui-fade .2s ease both; }
+.ui-sheet { animation: ui-sheet .32s cubic-bezier(.2,.8,.2,1) both; }
+.ui-pop { animation: ui-pop .26s cubic-bezier(.2,.8,.2,1) both; }
+@media (min-width: 768px) { .ui-sheet { animation-name: ui-pop; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-rise, .ui-zoom, .ui-fade, .ui-sheet, .ui-pop { animation: none; }
+  .ui-reveal-ready main > section, .ui-reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .ui-lift, .ui-lift:hover { transform: none; transition: none; }
+}

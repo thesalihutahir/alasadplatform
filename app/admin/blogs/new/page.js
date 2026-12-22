@@ -313,7 +313,7 @@ return (
             {/* LANGUAGE & MODE */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-8 mt-6">
                 {/* Language Selector */}
-                <div className="md:col-span-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center">
+                <div className="md:col-span-4 bg-white p-4 rounded-[22px] flex flex-col justify-center">
                     <div className="flex items-center gap-2 mb-3">
                         <Globe className="w-5 h-5 text-brand-gold" />
                         <span className="text-sm font-bold text-gray-700">Content Language</span>
@@ -330,7 +330,7 @@ return (
                 {/* Mode Switcher */}
                 <div className="md:col-span-8 grid grid-cols-3 gap-4">
                     {['articles', 'news', 'research'].map((type) => (
-                        <button key={type} onClick={() => { setContentType(type); setDuplicateWarning(null); }} className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all ${contentType === type ? 'border-brand-gold bg-brand-gold/10 text-brand-brown-dark' : 'border-gray-100 bg-white text-gray-400 hover:border-brand-gold/50'}`}>
+                        <button key={type} onClick={() => { setContentType(type); setDuplicateWarning(null); }} className={`flex flex-col items-center justify-center p-4 rounded-[22px] border-2 transition-all ${contentType === type ? 'border-brand-gold bg-brand-gold/10 text-brand-brown-dark' : 'border-gray-100 bg-white text-gray-400 hover:border-brand-gold/50'}`}>
                             {type === 'articles' && <FileText className="w-5 h-5 mb-2" />}
                             {type === 'news' && <Bell className="w-5 h-5 mb-2" />}
                             {type === 'research' && <BookOpen className="w-5 h-5 mb-2" />}
@@ -344,7 +344,7 @@ return (
                 
                 {/* LEFT COLUMN: INPUTS */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+                    <div className="bg-white p-8 rounded-[22px] space-y-6">
                         
                         {/* ARTICLES */}
                         {contentType === 'articles' && (
@@ -426,7 +426,7 @@ return (
                 {/* RIGHT COLUMN: META */}
                 <div className="space-y-6">
                     <PublishPanel value={pub} onChange={setPub} />
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Search &amp; Sharing</h4>
                         <div>
                             <label htmlFor="seoTitle" className="block text-xs font-bold text-gray-400 uppercase mb-1">Search title <span className="font-normal normal-case">(optional)</span></label>
@@ -444,7 +444,7 @@ return (
                             </div>
                         )}
                     </div>
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-5">
+                    <div className="bg-white p-6 rounded-[22px] space-y-5">
                         <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Publishing Meta</h4>
                         
                         {contentType === 'articles' && (
@@ -482,7 +482,7 @@ return (
                     </div>
 
                     {/* File Upload */}
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="block text-xs font-bold text-brand-brown mb-3 uppercase">
                             {contentType === 'research' ? t.pdfReq : t.imgReq}
                         </label>

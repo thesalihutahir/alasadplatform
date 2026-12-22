@@ -12,7 +12,7 @@ import DonationsGate from '@/components/DonationsGate';
 const FundDonationWizard = dynamic(() => import('@/components/FundDonationWizard'), {
     ssr: false,
     loading: () => (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="min-h-screen flex items-center justify-center bg-brand-sand">
             <Loader2 className="w-10 h-10 animate-spin text-brand-gold" />
         </div>
     ),
@@ -23,9 +23,9 @@ export default function DonateFundPage() {
     const id = params?.id;
 
     return (
-        <div className="min-h-screen flex flex-col bg-gray-50 font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
-            <main className="flex-grow pt-24 pb-20 px-4">
+            <main className="flex-grow pt-12 pb-10 px-4 md:pt-24 md:pb-20">
                 {id ? <DonationsGate><FundDonationWizard fundId={id} /></DonationsGate> : (
                     <div className="flex justify-center items-center h-64">
                         <Loader2 className="w-10 h-10 animate-spin text-brand-gold" />

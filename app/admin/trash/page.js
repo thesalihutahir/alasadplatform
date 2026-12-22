@@ -35,7 +35,7 @@ export default function TrashPage() {
                         className="flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" aria-hidden="true" />Empty Trash</button>
                 )}
             </PageHeader>
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-[22px] bg-white">
                 {items === null ? <div className="space-y-3 p-5" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-gray-100" />)}</div>
                     : error ? <p role="alert" className="p-8 text-center text-sm text-red-600">{error}</p>
                     : !items.length ? <div className="p-14 text-center"><Trash2 className="mx-auto mb-3 h-10 w-10 text-gray-300" aria-hidden="true" /><p className="text-sm text-gray-500">The Trash is empty.</p></div>

@@ -5,6 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { PersonCard, EmptyState } from '@/components/site/detail';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import CustomSelect from '@/components/CustomSelect'; 
 import { useModal } from '@/context/ModalContext'; 
 // Firebase
@@ -13,7 +15,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
 import { useFormGuard } from '@/components/FormGuard';
 import { getDocs, getDoc } from '@/lib/publicReads';
-import { MapPin, Phone, Mail, Globe, Facebook, Youtube, Instagram, Twitter, MessageCircle, Loader2, Send, Info, BadgeCheck } from 'lucide-react';
+import { MapPin, Phone, Mail, Globe, Facebook, Youtube, Instagram, Twitter, MessageCircle, Loader2, Send, Info, BadgeCheck, Users } from 'lucide-react';
 
 import TikTokIcon from '@/components/TikTokIcon';
 export default function ContactPage() {
@@ -142,64 +144,58 @@ export default function ContactPage() {
     // Dynamic Map URL
     const mapEmbedUrl = `https://maps.google.com/maps?q=${contactInfo.mapLatitude},${contactInfo.mapLongitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato text-brand-brown-dark">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="relative h-[50vh] min-h-[400px] w-full flex items-center justify-center overflow-hidden bg-brand-brown-dark">
-                    <Image
-                        src="/images/heroes/contact-hero.webp"
-                        alt="Contact Us"
-                        fill
-                        className="object-cover object-center opacity-40 mix-blend-overlay"
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-transparent to-transparent"></div>
-                    
-                    <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
-                        <span className="inline-block py-1 px-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-brand-gold text-xs font-bold uppercase tracking-widest mb-6">
-                            24/7 Support
-                        </span>
-                        <h1 className="font-agency text-5xl md:text-7xl lg:text-8xl text-white mb-6 leading-none drop-shadow-xl">
-                            Get in Touch
-                        </h1>
-                        <p className="font-lato text-white/80 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light">
-                            Have questions, want to get involved, or need media resources? We are here to listen and assist you.
-                        </p>
+                <DarkHero image="/images/heroes/contact-hero.webp" title={"Get in Touch"} subtitle={"Have questions, want to get involved, or need media resources? We are here to listen and assist you."} badge="Contact" />
+
+                {/* 2. CONTACT INFO & FORM GRID */}
+                <section className="px-5 md:px-8 pb-3 md:pb-6">
+                    <div className="max-w-6xl mx-auto grid grid-cols-3 gap-2.5 md:gap-5">
+                        {[
+                            { href: `tel:${contactInfo.phone}`, label: 'Call', icon: Phone },
+                            { href: `mailto:${contactInfo.email}`, label: 'Email', icon: Mail },
+                            { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contactInfo.address || 'Al-Asad Education Foundation')}`, label: 'Directions', icon: MapPin },
+                        ].map(({ href, label, icon: Icon }) => (
+                            <a key={label} href={href} target={label === 'Directions' ? '_blank' : undefined} rel="noopener noreferrer" className="ui-lift ui-press flex flex-col items-center gap-1.5 rounded-[20px] bg-white py-3.5 md:py-6">
+                                <span className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-brand-gold/10 flex items-center justify-center"><Icon className="w-5 h-5 text-brand-gold" /></span>
+                                <span className="text-[12px] md:text-sm font-bold text-brand-brown-dark">{label}</span>
+                            </a>
+                        ))}
                     </div>
                 </section>
 
-                {/* 2. CONTACT INFO & FORM GRID */}
-                <section className="px-6 md:px-12 lg:px-24 py-16 md:py-24 max-w-7xl mx-auto -mt-20 relative z-20">
-                    <div className="flex flex-col lg:flex-row gap-12 lg:gap-20">
+                <section className="px-5 md:px-8 pt-3 md:pt-6 pb-8 md:pb-16 max-w-6xl mx-auto relative z-20 w-full">
+                    <div className="flex flex-col lg:flex-row gap-3 md:gap-6">
 
                         {/* LEFT: Contact Information & Map */}
-                        <div className="flex-1 space-y-8">
-                            <div className="bg-white p-8 md:p-10 rounded-3xl border border-gray-100 shadow-xl">
-                                <h2 className="font-agency text-3xl text-brand-brown-dark mb-8 border-b border-gray-100 pb-4">Contact Information</h2>
-                                <div className="space-y-8">
+                        <div className="flex-1 space-y-3 md:space-y-6">
+                            <div className="bg-white p-5 md:p-10 rounded-[22px]">
+                                <h2 className="font-agency text-[23px] text-brand-brown-dark mb-4 md:text-3xl">Contact information</h2>
+                                <div className="space-y-5">
                                     <div className="flex items-start gap-5 group">
-                                        <div className="w-12 h-12 rounded-2xl bg-brand-sand flex items-center justify-center text-brand-gold shadow-inner mt-1 flex-shrink-0 group-hover:bg-brand-gold group-hover:text-white transition-colors duration-300"><MapPin className="w-6 h-6" /></div>
+                                        <div className="w-10 h-10 rounded-xl bg-brand-sand flex items-center justify-center text-brand-gold mt-0.5 flex-shrink-0 group-hover:bg-brand-gold group-hover:text-white transition-colors duration-300"><MapPin className="w-5 h-5" /></div>
                                         <div>
-                                            <p className="font-agency text-xl text-brand-brown-dark leading-none mb-2">Office Address</p>
-                                            <p className="font-lato text-base text-gray-500 leading-relaxed whitespace-pre-wrap">{contactInfo.address}</p>
+                                            <p className="font-bold text-[13.5px] text-brand-brown-dark mb-1">Office Address</p>
+                                            <p className="font-lato text-[13.5px] text-gray-500 leading-relaxed whitespace-pre-wrap">{contactInfo.address}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-start gap-5 group">
-                                        <div className="w-12 h-12 rounded-2xl bg-brand-sand flex items-center justify-center text-brand-gold shadow-inner mt-1 flex-shrink-0 group-hover:bg-brand-gold group-hover:text-white transition-colors duration-300"><Phone className="w-6 h-6" /></div>
+                                        <div className="w-10 h-10 rounded-xl bg-brand-sand flex items-center justify-center text-brand-gold mt-0.5 flex-shrink-0 group-hover:bg-brand-gold group-hover:text-white transition-colors duration-300"><Phone className="w-5 h-5" /></div>
                                         <div>
-                                            <p className="font-agency text-xl text-brand-brown-dark leading-none mb-2">Direct Contacts</p>
-                                            <a href={`mailto:${contactInfo.email}`} className="block font-lato text-base text-gray-500 hover:text-brand-gold transition-colors break-all mb-1">{contactInfo.email}</a>
-                                            <a href={`tel:${contactInfo.phone}`} className="block font-lato text-base text-gray-500 hover:text-brand-gold transition-colors">{contactInfo.phone}</a>
+                                            <p className="font-bold text-[13.5px] text-brand-brown-dark mb-1">Direct Contacts</p>
+                                            <a href={`mailto:${contactInfo.email}`} className="block font-lato text-[13.5px] text-gray-500 hover:text-brand-gold transition-colors break-all mb-1">{contactInfo.email}</a>
+                                            <a href={`tel:${contactInfo.phone}`} className="block font-lato text-[13.5px] text-gray-500 hover:text-brand-gold transition-colors">{contactInfo.phone}</a>
                                         </div>
                                     </div>
                                     {socialLinks.length > 0 && (
                                         <div className="flex items-start gap-5 pt-4 border-t border-gray-50">
-                                            <div className="w-12 h-12 rounded-2xl bg-brand-sand flex items-center justify-center text-brand-gold shadow-inner mt-1 flex-shrink-0"><Globe className="w-6 h-6" /></div>
+                                            <div className="w-10 h-10 rounded-xl bg-brand-sand flex items-center justify-center text-brand-gold mt-0.5 flex-shrink-0"><Globe className="w-5 h-5" /></div>
                                             <div>
-                                                <p className="font-agency text-xl text-brand-brown-dark leading-none mb-4">Connect Online</p>
+                                                <p className="font-bold text-[13.5px] text-brand-brown-dark mb-2">Connect Online</p>
                                                 <div className="flex gap-3 flex-wrap">
                                                     {socialLinks.map((social, idx) => {
                                                         const Icon = social.icon;
@@ -215,7 +211,7 @@ export default function ContactPage() {
                                     )}
                                 </div>
                             </div>
-                            <div className="bg-white p-2 rounded-3xl shadow-lg border border-gray-100">
+                            <div className="bg-white p-2 rounded-[22px]">
                                 <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-gray-100">
                                     <iframe src={mapEmbedUrl} width="100%" height="100%" style={{ border: 0 }} allowFullScreen="" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0"></iframe>
                                 </div>
@@ -223,15 +219,15 @@ export default function ContactPage() {
                         </div>
 
                         {/* RIGHT: Contact Form */}
-                        <div className="flex-1 bg-white rounded-3xl shadow-2xl p-8 md:p-12 border-t-8 border-brand-gold h-fit relative">
-                            <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark mb-6">Send us a Message</h2>
-                            <form onSubmit={handleFormSubmit} className="space-y-6 relative">
+                        <div className="flex-1 bg-white rounded-[22px] p-5 md:p-10 h-fit relative">
+                            <h2 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-4">Send us a message</h2>
+                            <form onSubmit={handleFormSubmit} className="space-y-4 relative">
                                 {guard.element}
-                                <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Full Name</label><input type="text" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold" placeholder="Enter your name" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} required /></div>
-                                <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email Address</label><input type="email" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold" placeholder="Enter your email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
+                                <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Full Name</label><input type="text" className="w-full bg-brand-sand border border-transparent focus:bg-white rounded-2xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold" placeholder="Enter your name" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} required /></div>
+                                <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email Address</label><input type="email" className="w-full bg-brand-sand border border-transparent focus:bg-white rounded-2xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold" placeholder="Enter your email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
                                 <CustomSelect label="Subject" options={subjects} value={formData.subject} onChange={(val) => setFormData({...formData, subject: val})} placeholder="Select Subject" />
-                                <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Message</label><textarea rows="5" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold resize-none" placeholder="How can we help you?" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required></textarea></div>
-                                <button type="submit" disabled={isSubmitting} className="w-full py-4 bg-brand-brown-dark text-white font-agency text-xl rounded-xl hover:bg-brand-gold transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2 disabled:opacity-70">
+                                <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Message</label><textarea rows="5" className="w-full bg-brand-sand border border-transparent focus:bg-white rounded-2xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold resize-none" placeholder="How can we help you?" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required></textarea></div>
+                                <button type="submit" disabled={isSubmitting} className="ui-press w-full h-12 bg-brand-brown-dark text-white text-[14px] font-bold rounded-full hover:bg-brand-gold transition-colors flex items-center justify-center gap-2 disabled:opacity-70">
                                     {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Send Message <Send className="w-4 h-4" /></>}
                                 </button>
                                 <div className="bg-brand-sand/10 border border-brand-gold/20 rounded-xl p-4 mt-6 flex gap-3 items-start">
@@ -245,89 +241,25 @@ export default function ContactPage() {
                         </div>
                     </div>
                 </section>
-                {/* 3. MEDIA TEAM (Redesigned Cards) */}
-                <section className="px-6 md:px-12 lg:px-24 mb-16 md:mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-20">
-                    <div className="text-center mb-16">
-                        <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-3 block">Behind the Scenes</span>
-                        <h2 className="font-agency text-4xl md:text-5xl text-brand-brown-dark">Our Media Team</h2>
-                        <div className="w-24 h-1 bg-brand-gold mx-auto mt-6 rounded-full"></div>
-                    </div>
-
-                    {loading ? <div className="flex justify-center py-12"><Loader2 className="w-10 h-10 animate-spin text-brand-gold" /></div> : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                            {sortedTeam.length > 0 ? (
-                                sortedTeam.map((member) => (
-                                    <div key={member.id} className="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col h-full hover:-translate-y-2">
-                                        
-                                        {/* Image Header */}
-                                        <div className="relative w-full h-72 bg-brand-sand/30 overflow-hidden">
-                                            {member.image ? (
-                                                <Image 
-                                                    src={member.image} 
-                                                    alt={member.name} 
-                                                    fill 
-                                                    className="object-cover transition-transform duration-700 group-hover:scale-105" 
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                                    <span className="font-agency text-4xl opacity-20">PHOTO</span>
-                                                </div>
-                                            )}
-                                            
-                                            {/* Role Badge (Floating) */}
-                                            {member.primaryRole && member.primaryRole !== "Esteemed Member" && (
-                                                <div className="absolute top-4 left-4">
-                                                    <span className="bg-white/90 backdrop-blur-md text-brand-brown-dark text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm border border-gray-100">
-                                                        {member.primaryRole}
-                                                    </span>
-                                                </div>
-                                            )}
-
-                                            {/* Gradient for Text Contrast */}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity"></div>
-                                            
-                                            {/* Name Overlay */}
-                                            <div className="absolute bottom-0 left-0 w-full p-6 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                                                <h3 className="font-agency text-2xl leading-none text-shadow-sm">{member.name}</h3>
-                                            </div>
-                                        </div>
-
-                                        {/* Body Content */}
-                                        <div className="p-6 flex flex-col flex-grow bg-white relative z-10">
-                                            {/* Responsibilities Section */}
-                                            <div className="flex-grow">
-                                                <div className="flex items-center gap-2 mb-3 opacity-60">
-                                                    <BadgeCheck className="w-3.5 h-3.5 text-brand-gold" />
-                                                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Core Focus</span>
-                                                </div>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {member.responsibilities && member.responsibilities.length > 0 ? (
-                                                        member.responsibilities.slice(0, 3).map((res, i) => (
-                                                            <span key={i} className="text-[10px] font-medium text-brand-brown-dark bg-brand-sand px-2 py-1 rounded border border-brand-gold/10">
-                                                                {res}
-                                                            </span>
-                                                        ))
-                                                    ) : (
-                                                        <span className="text-xs text-gray-400 italic">General Support</span>
-                                                    )}
-                                                    {member.responsibilities && member.responsibilities.length > 3 && (
-                                                        <span className="text-[10px] font-bold text-brand-gold px-1 py-1">+{member.responsibilities.length - 3}</span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            
-                                            {/* Decorative Bottom Bar */}
-                                            <div className="mt-6 w-full h-1 bg-gradient-to-r from-brand-gold/0 via-brand-gold/50 to-brand-gold/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="col-span-4 py-16 text-center bg-gray-50 rounded-3xl border border-dashed border-gray-200">
-                                    <p className="text-gray-400 font-agency text-xl">Media team directory is being updated.</p>
+                {/* 3. MEDIA TEAM */}
+                <section className="px-5 md:px-8 pb-10 md:pb-20">
+                    <div className="max-w-6xl mx-auto">
+                        <p className="text-brand-gold text-[10.5px] font-bold tracking-[0.2em] uppercase">Behind the scenes</p>
+                        <h2 className="font-agency text-[23px] md:text-4xl text-brand-brown-dark mb-3 md:mb-6">Our Media Team</h2>
+                        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-brand-gold" /></div> : (
+                            sortedTeam.length > 0 ? (
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+                                    {sortedTeam.map((member) => (
+                                        <PersonCard key={member.id} image={member.image} name={member.name}
+                                            role={member.primaryRole && member.primaryRole !== 'Esteemed Member' ? member.primaryRole : null}
+                                            tags={member.responsibilities || []} />
+                                    ))}
                                 </div>
-                            )}
-                        </div>
-                    )}
+                            ) : (
+                                <EmptyState icon={Users} title="Coming soon" text="Our media team directory is being updated." />
+                            )
+                        )}
+                    </div>
                 </section>
 
             </main>

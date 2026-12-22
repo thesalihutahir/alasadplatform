@@ -204,7 +204,7 @@ export default function EditFundPage() {
                 <div className="lg:col-span-2 space-y-8">
                     
                     {/* 1. General Info Card */}
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
+                    <div className="bg-white rounded-[22px] p-8">
                         <h2 className="font-agency text-xl text-brand-brown-dark mb-6 flex items-center gap-2">
                             <LayoutTemplate className="w-5 h-5 text-brand-gold" /> Campaign Details
                         </h2>
@@ -249,7 +249,7 @@ export default function EditFundPage() {
                     </div>
 
                     {/* 2. Financial Configuration (Bank Details) */}
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 relative overflow-hidden">
+                    <div className="bg-white rounded-[22px] p-8 relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-green-50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                         
                         <h2 className="font-agency text-xl text-brand-brown-dark mb-2 flex items-center gap-2 relative z-10">
@@ -313,7 +313,7 @@ export default function EditFundPage() {
                 <div className="space-y-8">
                     
                     {/* Status & Visibility */}
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-4">
+                    <div className="bg-white rounded-[22px] p-6 space-y-4">
                         <h2 className="font-agency text-xl text-brand-brown-dark mb-2">Fund Settings</h2>
                         
                         <div>
@@ -344,7 +344,7 @@ export default function EditFundPage() {
                     </div>
 
                     {/* Image Upload */}
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+                    <div className="bg-white rounded-[22px] p-6">
                         <h2 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                             <ImageIcon className="w-5 h-5 text-brand-gold" /> Cover Image
                         </h2>
@@ -375,7 +375,7 @@ export default function EditFundPage() {
                         <h3 className="text-xs font-bold text-brand-brown-dark uppercase tracking-wider mb-4 flex items-center gap-2">
                             <Eye className="w-4 h-4" /> Live Preview
                         </h3>
-                        <div className="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100">
+                        <div className="bg-white rounded-[22px] overflow-hidden">
                             <div className="relative w-full h-32 bg-gray-200">
                                 <Image src={imagePreview || "/fallback.webp"} alt="Preview" fill className="object-cover" />
                             </div>

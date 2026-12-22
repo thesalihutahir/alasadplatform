@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -86,43 +87,22 @@ export default function UpdatesPage() {
     const gridUpdates = filteredUpdates.length > 0 ? filteredUpdates.slice(1) : [];
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-8 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image 
-                            src="/images/heroes/blogs-updates-hero.webp" 
-                            alt="News Hero" 
-                            fill 
-                            className="object-cover object-center" 
-                            priority 
-                        />
-                        {/* Gradient Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            News & Updates
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            Stay informed about the foundation's activities, upcoming events, and project milestones.
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/blogs-updates-hero.webp" title={"News & Updates"} subtitle={"Stay informed about the foundation's activities, upcoming events, and project milestones."} />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-20">
+                    <div className="flex justify-center items-center py-10 md:py-20">
                         <Loader size="md" />
                     </div>
                 ) : (
                     <>
                         {/* 2. FEATURED UPDATE (Banner) */}
                         {featured && (
-                            <section className="px-6 md:px-12 lg:px-24 mb-16 md:mb-20 max-w-7xl mx-auto">
+                            <section className="px-6 md:px-12 lg:px-24 mb-8 md:mb-20 max-w-7xl mx-auto">
                                 <div className="bg-brand-brown-dark rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row group">
                                     {/* Image Side */}
                                     <div className="relative w-full md:w-1/2 aspect-video md:aspect-auto bg-gray-800">
@@ -138,13 +118,13 @@ export default function UpdatesPage() {
                                     </div>
 
                                     {/* Content Side */}
-                                    <div className="p-8 md:p-12 text-white flex flex-col justify-center md:w-1/2" dir={featured.language === 'Arabic' ? 'rtl' : 'ltr'} lang={(featured.language === 'Arabic' ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+                                    <div className="p-5 md:p-12 text-white flex flex-col justify-center md:w-1/2" dir={featured.language === 'Arabic' ? 'rtl' : 'ltr'} lang={(featured.language === 'Arabic' ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                                         <div className="flex items-center gap-2 mb-4 opacity-80" dir="ltr">
                                             <Calendar className="w-4 h-4" />
                                             <span className="text-sm font-bold">{getDateParts(featured.eventDate).full}</span>
                                         </div>
                                         <Link href={`/blogs/read/${featured.id}`}>
-                                            <h2 className={`font-agency text-3xl md:text-5xl leading-tight mb-4 hover:text-brand-gold transition-colors cursor-pointer ${featured.language === 'Arabic' ? 'font-tajawal font-bold' : ''}`}>
+                                            <h2 className={`font-agency text-[26px] md:text-5xl leading-tight mb-4 hover:text-brand-gold transition-colors cursor-pointer ${featured.language === 'Arabic' ? 'font-tajawal font-bold' : ''}`}>
                                                 {featured.headline}
                                             </h2>
                                         </Link>
@@ -164,7 +144,7 @@ export default function UpdatesPage() {
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
                                 <div className="flex items-center gap-2">
                                     <Clock className="w-5 h-5 text-brand-brown-dark" />
-                                    <h3 className="font-agency text-2xl text-brand-brown-dark">Recent Activity</h3>
+                                    <h3 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">Recent Activity</h3>
                                 </div>
 
                                 {/* Horizontal Language Filter */}
@@ -187,7 +167,7 @@ export default function UpdatesPage() {
                         </section>
 
                         {/* 4. NEWS GRID */}
-                        <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-12">
+                        <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-7 md:mb-12">
                             {gridUpdates.length > 0 ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                                     {gridUpdates.map((item) => {
@@ -196,12 +176,12 @@ export default function UpdatesPage() {
                                         const isArabic = item.language === 'Arabic';
 
                                         return (
-                                            <Link href={`/blogs/read/${item.id}`} key={item.id} className="bg-white rounded-2xl p-6 flex flex-row md:flex-col gap-5 items-start shadow-md border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all group h-full">
+                                            <Link href={`/blogs/read/${item.id}`} key={item.id} className="bg-white rounded-2xl p-6 flex flex-row md:flex-col gap-5 items-start hover:shadow-xl hover:-translate-y-1 transition-all group h-full">
 
                                                 {/* Date Box */}
                                                 <div className="flex-shrink-0 w-16 md:w-full md:flex md:items-center md:justify-between md:border-b md:border-gray-100 md:pb-4 md:mb-2">
                                                     <div className="bg-brand-sand/50 rounded-xl flex flex-col items-center justify-center py-2 px-1 md:px-4 md:py-3 text-brand-brown-dark md:flex-row md:gap-2">
-                                                        <span className="font-agency text-2xl md:text-3xl leading-none font-bold">{date.day}</span>
+                                                        <span className="font-agency text-[21px] md:text-3xl leading-none font-bold">{date.day}</span>
                                                         <span className="font-lato text-[10px] md:text-xs uppercase font-bold text-brand-gold">{date.month}</span>
                                                     </div>
                                                     <span className="hidden md:block text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-50 px-2 py-1 rounded">
@@ -214,7 +194,7 @@ export default function UpdatesPage() {
                                                     <span className="md:hidden text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">
                                                         {displayCat}
                                                     </span>
-                                                    <h3 className={`font-agency text-xl md:text-2xl text-brand-brown-dark leading-tight mb-3 group-hover:text-brand-gold transition-colors line-clamp-2 ${isArabic ? 'font-tajawal font-bold' : ''}`}>
+                                                    <h3 className={`font-bold text-[14px] md:text-[15px] leading-snug text-brand-brown-dark mb-3 group-hover:text-brand-gold transition-colors line-clamp-2 ${isArabic ? 'font-tajawal font-bold' : ''}`}>
                                                         {item.headline}
                                                     </h3>
                                                     <p className={`font-lato text-xs md:text-sm text-gray-600 leading-relaxed mb-4 line-clamp-3 flex-grow ${isArabic ? 'font-arabic' : ''}`}>

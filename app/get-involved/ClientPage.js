@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import { Heart, Users, Handshake, ArrowRight, ShieldCheck, Globe, Star } from 'lucide-react';
 
 export default function GetInvolvedPage() {
@@ -46,62 +47,28 @@ export default function GetInvolvedPage() {
     ];
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-12 md:mb-20">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image
-                            src="/images/heroes/get-involved-overview-hero.webp" 
-                            alt="Get Involved Hero"
-                            fill
-                            className="object-cover object-center"
-                            priority
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
+                <LightHero image="/images/heroes/get-involved-overview-hero.webp" title={"Get Involved"} subtitle={"\"The best of people are those that bring most benefit to the rest of mankind.\" \u2014 Prophet Muhammad (SAW)"} />
 
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            Get Involved
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            "The best of people are those that bring most benefit to the rest of mankind." — Prophet Muhammad (SAW)
-                        </p>
-                    </div>
-                </section>
-
-                {/* 2. ACTION GRID */}
-                <section className="px-6 md:px-12 lg:px-24 mb-16 md:mb-24 max-w-7xl mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
+                {/* 2. ACTIONS: same row card as the homepage "Get Involved" */}
+                <section className="px-5 md:px-8 mb-8 md:mb-16">
+                    <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-2.5 md:gap-5">
                         {actions.map((action) => {
                             const Icon = action.icon;
                             return (
-                                <div key={action.id} className="group bg-white rounded-3xl p-8 border border-gray-100 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center h-full">
-
-                                    <div className={`w-20 h-20 md:w-24 md:h-24 rounded-full ${action.bgColor} flex items-center justify-center mb-6 md:mb-8 group-hover:scale-110 transition-transform`}>
-                                        <Icon className={`w-10 h-10 md:w-12 md:h-12 ${action.color}`} />
-                                    </div>
-
-                                    <h2 className="font-agency text-2xl md:text-3xl text-brand-brown-dark mb-4">
-                                        {action.title}
-                                    </h2>
-
-                                    <p className="font-lato text-sm md:text-base text-gray-600 leading-relaxed mb-8 flex-grow max-w-xs mx-auto">
-                                        {action.description}
-                                    </p>
-
-                                    <Link 
-                                        href={action.link}
-                                        className={`w-full py-4 font-agency text-lg md:text-xl rounded-xl transition-colors shadow-md flex items-center justify-center gap-2 ${action.btnStyle}`}
-                                    >
-                                        {action.btnText} <ArrowRight className="w-5 h-5" />
-                                    </Link>
-                                </div>
+                                <Link key={action.id} href={action.link} data-reveal className="ui-lift group flex md:flex-col md:items-start items-center gap-3.5 rounded-[22px] bg-white p-3.5 md:p-6">
+                                    <span className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl ${action.bgColor} flex items-center justify-center shrink-0`}><Icon className={`w-6 h-6 md:w-7 md:h-7 ${action.color}`} /></span>
+                                    <span className="flex-1 min-w-0">
+                                        <span className="block font-agency text-lg md:text-2xl leading-tight text-brand-brown-dark">{action.title}</span>
+                                        <span className="block text-[12px] md:text-sm text-gray-500 line-clamp-2 md:line-clamp-none md:mt-1">{action.description}</span>
+                                    </span>
+                                    <span className="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-brand-gold text-white text-[12px] md:text-sm font-bold group-hover:bg-brand-brown-dark transition-colors">{action.btnText} <ArrowRight className="w-3.5 h-3.5" /></span>
+                                </Link>
                             );
                         })}
                     </div>
@@ -109,11 +76,11 @@ export default function GetInvolvedPage() {
 
                 {/* 3. IMPACT PREVIEW / MOTIVATION */}
                 <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                    <div className="bg-brand-brown-dark rounded-3xl p-10 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
+                    <div className="bg-brand-brown-dark rounded-3xl p-6 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
                         <div className="absolute top-0 left-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl -ml-20 -mt-20"></div>
                         <div className="absolute bottom-0 right-0 w-64 h-64 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-20 -mb-20"></div>
 
-                        <h2 className="font-agency text-2xl md:text-4xl mb-8 relative z-10">
+                        <h2 className="font-agency text-[21px] md:text-4xl mb-8 relative z-10">
                             Why Support Al-Asad?
                         </h2>
 
@@ -124,7 +91,7 @@ export default function GetInvolvedPage() {
                                 <div className="mb-4 bg-white/10 p-3 rounded-full text-brand-gold">
                                     <ShieldCheck className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-4xl md:text-5xl font-agency text-brand-gold mb-2">100%</h3>
+                                <h3 className="text-[28px] md:text-5xl font-agency text-brand-gold mb-2">100%</h3>
                                 <p className="text-xs md:text-sm font-lato uppercase tracking-widest opacity-80">Transparent & Accountable</p>
                             </div>
 
@@ -133,7 +100,7 @@ export default function GetInvolvedPage() {
                                 <div className="mb-4 bg-white/10 p-3 rounded-full text-brand-gold">
                                     <Globe className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-4xl md:text-5xl font-agency text-brand-gold mb-2">500+</h3>
+                                <h3 className="text-[28px] md:text-5xl font-agency text-brand-gold mb-2">500+</h3>
                                 <p className="text-xs md:text-sm font-lato uppercase tracking-widest opacity-80">Lives Impacted Annually</p>
                             </div>
 
@@ -142,7 +109,7 @@ export default function GetInvolvedPage() {
                                 <div className="mb-4 bg-white/10 p-3 rounded-full text-brand-gold">
                                     <Star className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-4xl md:text-5xl font-agency text-brand-gold mb-2">Jariyah</h3>
+                                <h3 className="text-[28px] md:text-5xl font-agency text-brand-gold mb-2">Jariyah</h3>
                                 <p className="text-xs md:text-sm font-lato uppercase tracking-widest opacity-80">Endless Reward</p>
                             </div>
                         </div>

@@ -178,7 +178,7 @@ export default function HomepageEditorPage() {
             <div className="space-y-8">
 
                 {/* 1. ANNOUNCEMENT TICKER */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+                <div className="bg-white rounded-[22px] p-6 sm:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                         <h2 className="font-agency text-xl text-brand-brown-dark flex items-center gap-2">
                             <Megaphone className="w-5 h-5 text-brand-gold" /> Announcement Bar
@@ -218,7 +218,7 @@ export default function HomepageEditorPage() {
                 </div>
 
                 {/* 2. HERO SECTION */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+                <div className="bg-white rounded-[22px] p-6 sm:p-8">
                     <h2 className="font-agency text-xl text-brand-brown-dark mb-6 flex items-center gap-2">
                         <LayoutTemplate className="w-5 h-5 text-brand-gold" /> Hero Section
                     </h2>
@@ -232,7 +232,7 @@ export default function HomepageEditorPage() {
                                     value={config.hero.headline} 
                                     onChange={(e) => updateConfig('hero', 'headline', e.target.value)}
                                     className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all font-agency text-xl font-bold text-brand-brown-dark" 
-                                    placeholder="Main Hero Title" 
+                                    placeholder="Leave empty for: Knowledge that / Serves the Community" 
                                 />
                             </div>
                             <div>
@@ -301,7 +301,7 @@ export default function HomepageEditorPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     
                     {/* Section Toggles */}
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+                    <div className="bg-white rounded-[22px] p-6 sm:p-8">
                         <h2 className="font-agency text-xl text-brand-brown-dark mb-6 flex items-center gap-2">
                             <Type className="w-5 h-5 text-brand-gold" /> Section Visibility
                         </h2>
@@ -326,7 +326,7 @@ export default function HomepageEditorPage() {
                     </div>
 
                     {/* Featured Content Picker */}
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+                    <div className="bg-white rounded-[22px] p-6 sm:p-8">
                         <h2 className="font-agency text-xl text-brand-brown-dark mb-6 flex items-center gap-2">
                             <MonitorPlay className="w-5 h-5 text-brand-gold" /> Featured Content
                         </h2>

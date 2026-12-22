@@ -81,7 +81,7 @@ export default function AdminProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 
                 {/* Profile Card */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col items-center text-center">
+                <div className="bg-white rounded-[22px] p-8 flex flex-col items-center text-center">
                     <div className="relative w-32 h-32 mb-6 group cursor-pointer">
                         <div className="w-full h-full rounded-full overflow-hidden border-4 border-gray-100 relative">
                             {previewUrl ? (
@@ -107,7 +107,7 @@ export default function AdminProfilePage() {
 
                 {/* Edit Form */}
                 <div className="md:col-span-2 space-y-6">
-                    <form onSubmit={handleSave} className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
+                    <form onSubmit={handleSave} className="bg-white rounded-[22px] p-8">
                         <h3 className="font-bold text-gray-800 mb-6 flex items-center gap-2"><User className="w-5 h-5 text-brand-gold" /> Personal Details</h3>
                         
                         <div className="space-y-4">
@@ -144,7 +144,7 @@ export default function AdminProfilePage() {
                         </div>
                     </form>
 
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="bg-white rounded-[22px] p-8 flex flex-col md:flex-row items-center justify-between gap-4">
                         <div>
                             <h3 className="font-bold text-gray-800 mb-1 flex items-center gap-2"><Lock className="w-4 h-4 text-brand-gold" /> Security</h3>
                             <p className="text-xs text-gray-500">Update your password to keep your account secure.</p>

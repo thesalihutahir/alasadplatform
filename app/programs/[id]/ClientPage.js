@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DetailHeader, ActionPair, PrimaryAction, SecondaryAction, InfoStrip, ShareButton, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
 import Loader from '@/components/Loader';
 // Firebase
 import { db } from '@/lib/firebase';
@@ -20,7 +21,8 @@ import {
     CheckCircle, 
     Share2, 
     Copy,
-    Check
+    Check,
+    Heart
 } from 'lucide-react';
 
 export default function ProgramDetailsPage({ initial = null }) {
@@ -108,174 +110,54 @@ export default function ProgramDetailsPage({ initial = null }) {
     if (!program) return null; 
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pb-20">
+            <main className="flex-grow">
+                <DetailHeader backHref="/programs" backLabel="Programs"
+                    cover={program.coverImage || '/fallback.webp'} coverShape="wide"
+                    chips={[program.category, program.status]}
+                    title={program.title}
+                    meta={program.excerpt || null}>
+                    {program.status === 'Active' && (
+                        <ActionPair>
+                            <PrimaryAction icon={Heart} href="/get-involved/donate">Support this</PrimaryAction>
+                            <SecondaryAction icon={Users} href="/get-involved/volunteer">Volunteer</SecondaryAction>
+                        </ActionPair>
+                    )}
+                </DetailHeader>
 
-                {/* 1. HERO HEADER (Revised) */}
-                <div className="relative w-full h-[50vh] md:h-[60vh] bg-brand-brown-dark">
-                    <Image 
-                        src={program.coverImage || "/fallback.webp"} 
-                        alt={program.title} 
-                        fill 
-                        className="object-cover opacity-50"
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20"></div>
+                <InfoStrip facts={[
+                    { icon: MapPin, label: program.location },
+                    { icon: Users, label: program.beneficiaries },
+                    { icon: Calendar, label: formatDate(program.createdAt) },
+                ]}>
+                    <ShareButton title={program.title} />
+                </InfoStrip>
 
-                    <div className="absolute inset-0 px-6 md:px-12 lg:px-24 py-12 flex flex-col justify-end max-w-7xl mx-auto">
-                        {/* Breadcrumb */}
-                        <div className="mb-auto">
-                            <Link href="/programs" className="inline-flex items-center text-white/80 hover:text-brand-gold transition-colors text-xs font-bold uppercase tracking-widest bg-black/20 px-4 py-2 rounded-full backdrop-blur-sm border border-white/10">
-                                <ArrowLeft className="w-3 h-3 mr-2" /> All Programs
-                            </Link>
-                        </div>
-
-                        {/* Badges */}
-                        <div className="flex flex-wrap gap-3 mb-4 animate-in slide-in-from-bottom-4 fade-in duration-700">
-                            <span className="bg-brand-gold text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg">
-                                {program.category}
-                            </span>
-                            <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg ${
-                                program.status === 'Active' ? 'bg-green-600 text-white' : 
-                                program.status === 'Upcoming' ? 'bg-yellow-500 text-white' : 
-                                'bg-gray-500 text-white'
-                            }`}>
-                                {program.status}
-                            </span>
-                        </div>
-
-                        {/* Title */}
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-white mb-6 leading-none drop-shadow-2xl max-w-4xl animate-in slide-in-from-bottom-6 fade-in duration-1000">
-                            {program.title}
-                        </h1>
-
-                        {/* Metadata Bar */}
-                        <div className="flex flex-wrap items-center gap-6 md:gap-10 text-white/90 text-sm md:text-base font-medium border-t border-white/20 pt-6 animate-in slide-in-from-bottom-8 fade-in duration-1000">
-                            {program.location && (
-                                <div className="flex items-center gap-2">
-                                    <MapPin className="w-5 h-5 text-brand-gold" /> {program.location}
-                                </div>
-                            )}
-                            {program.beneficiaries && (
-                                <div className="flex items-center gap-2">
-                                    <Users className="w-5 h-5 text-brand-gold" /> {program.beneficiaries}
-                                </div>
-                            )}
-                            <div className="flex items-center gap-2">
-                                <Calendar className="w-5 h-5 text-brand-gold" /> Published: {formatDate(program.createdAt)}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. CONTENT LAYOUT */}
-                <div className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto -mt-10 relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-16">
-
-                    {/* LEFT: MAIN ARTICLE */}
-                    <div className="lg:col-span-2">
-                        <div className="bg-white rounded-t-3xl shadow-sm p-6 md:p-10 border border-gray-100">
-
-                            {/* Summary Box (Refined & Smaller) */}
-                            <div className="bg-brand-sand/10 border-l-2 border-brand-gold p-4 md:p-5 rounded-r-lg mb-8">
-                                <h3 className="font-agency text-lg text-brand-brown-dark mb-1 opacity-80 uppercase tracking-wide">Summary</h3>
-                                <p className="text-base md:text-lg text-brand-brown font-medium italic leading-relaxed">
-                                    "{program.excerpt}"
-                                </p>
-                            </div>
-
-                            {/* Full Content */}
-                            <div className="prose prose-lg text-gray-600 max-w-none font-lato leading-loose whitespace-pre-wrap">
-                                {program.content}
-                            </div>
-
-                            {/* Share / Action Bar */}
-                            <div className="mt-12 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-6">
-                                <div className="flex items-center gap-4 w-full sm:w-auto">
-                                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Share:</span>
-                                    <button 
-                                        onClick={handleShare}
-                                        className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-full hover:bg-brand-gold hover:text-white transition-all text-sm font-bold text-gray-600 active:scale-95"
-                                    >
-                                        {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-                                        {copied ? "Copied Link" : "Share Program"}
-                                    </button>
-                                </div>
-
-                                {program.status === 'Active' && (
-                                    <Link 
-                                        href="/get-involved/donate"
-                                        className="w-full sm:w-auto px-8 py-3 bg-brand-brown-dark text-white font-agency text-xl rounded-xl hover:bg-brand-gold transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-center"
-                                    >
-                                        Support This Cause
-                                    </Link>
-                                )}
-                            </div>
-
-                        </div>
-                    </div>
-
-                    {/* RIGHT: SIDEBAR (Sticky on Desktop) */}
-                    <div className="lg:col-span-1 space-y-8 pt-0 lg:pt-10">
-                        <div className="lg:sticky lg:top-24 space-y-8">
-
-                            {/* Key Pillars Widget */}
-                            <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-lg">
-                                <h3 className="font-agency text-2xl text-brand-brown-dark mb-4 border-b border-gray-100 pb-2">Impact Areas</h3>
-                                <ul className="space-y-3">
-                                    {['Education', 'Welfare', 'Sustainability', 'Faith'].map((tag, i) => (
-                                        <li key={i} className="flex items-center gap-3 text-sm font-bold text-brand-brown">
-                                            <CheckCircle className="w-4 h-4 text-green-500" /> {tag}
-                                        </li>
+                <DetailBody
+                    main={
+                        <Panel title="About this program">
+                            <Prose text={program.content || program.excerpt} />
+                        </Panel>
+                    }
+                    side={<>
+                        {relatedPrograms.length > 0 && (
+                            <Panel title="Similar programs">
+                                <div className="space-y-1">
+                                    {relatedPrograms.map((related) => (
+                                        <RelatedRow key={related.id} href={`/programs/${related.id}`} image={related.coverImage || '/fallback.webp'} title={related.title} meta={related.status} />
                                     ))}
-                                </ul>
-                            </div>
-
-                            {/* Related Programs Widget */}
-                            {relatedPrograms.length > 0 && (
-                                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-                                    <h3 className="font-agency text-2xl text-brand-brown-dark mb-6 pl-2 border-l-4 border-brand-gold">
-                                        Similar Initiatives
-                                    </h3>
-                                    <div className="space-y-6">
-                                        {relatedPrograms.map((related) => (
-                                            <Link href={`/programs/${related.id}`} key={related.id} className="group flex gap-4 items-start">
-                                                <div className="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-gray-200">
-                                                    <Image src={related.coverImage || "/fallback.webp"} alt={related.title} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
-                                                </div>
-                                                <div>
-                                                    <h4 className="font-bold text-brand-brown-dark text-sm leading-tight mb-1 group-hover:text-brand-gold transition-colors line-clamp-2">
-                                                        {related.title}
-                                                    </h4>
-                                                    <div className="flex gap-2 mt-1">
-                                                        <span className="text-[10px] uppercase font-bold text-gray-400 bg-gray-50 px-2 py-0.5 rounded">
-                                                            {related.status}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </Link>
-                                        ))}
-                                    </div>
                                 </div>
-                            )}
-
-                            {/* Volunteer Call */}
-                            <div className="bg-brand-brown-dark p-8 rounded-3xl text-white text-center relative overflow-hidden shadow-xl">
-                                <div className="absolute top-0 right-0 w-24 h-24 bg-brand-gold opacity-10 rounded-full blur-2xl -mr-6 -mt-6"></div>
-                                <h3 className="font-agency text-2xl mb-3 relative z-10">Join the Team</h3>
-                                <p className="text-sm text-white/70 mb-6 relative z-10">
-                                    Be a part of this initiative. Your time and skills can make a difference.
-                                </p>
-                                <Link href="/get-involved/volunteer" className="inline-block w-full py-3 bg-white text-brand-brown-dark font-bold rounded-xl hover:bg-brand-gold hover:text-white transition-colors relative z-10">
-                                    Volunteer Now
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
+                            </Panel>
+                        )}
+                        <section data-reveal className="rounded-[22px] bg-brand-brown-dark text-white p-5 md:p-6">
+                            <h2 className="font-agency text-[21px] md:text-2xl">Join the team</h2>
+                            <p className="text-[13px] text-white/70 mt-1 mb-4">Your time and skills can make a difference.</p>
+                            <Link href="/get-involved/volunteer" className="ui-press flex items-center justify-center h-11 rounded-full bg-white text-brand-brown-dark text-[13px] font-bold hover:bg-brand-gold hover:text-white transition-colors">Volunteer now</Link>
+                        </section>
+                    </>}
+                />
             </main>
             <Footer />
         </div>

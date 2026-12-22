@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import CustomSelect from '@/components/CustomSelect'; 
 import { useModal } from '@/context/ModalContext'; 
 import { submitPublicForm, formErrorMessage } from '@/lib/forms/client';
@@ -138,41 +139,21 @@ export default function VolunteerPage() {
         }
     };
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-10 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image
-                            src="/images/heroes/get-involved-volunteer-hero.webp" 
-                            alt="Volunteer with Us"
-                            fill
-                            className="object-cover object-center"
-                            priority
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            Join the Khidmah
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            "The most beloved people to Allah are those who are most beneficial to people."
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/get-involved-volunteer-hero.webp" title={"Join the Khidmah"} subtitle={"\"The most beloved people to Allah are those who are most beneficial to people.\""} />
 
                 {/* 2. CONTENT SPLIT */}
-                <div className="px-6 md:px-12 lg:px-24 flex flex-col lg:flex-row gap-12 lg:gap-20 max-w-7xl mx-auto">
+                <div className="px-6 md:px-12 lg:px-24 flex flex-col lg:flex-row gap-7 lg:gap-20 max-w-7xl mx-auto">
 
                     {/* LEFT: INFO */}
                     <div className="flex-1 lg:sticky lg:top-32 lg:self-start space-y-8">
                         <div>
-                            <h2 className="font-agency text-3xl text-brand-brown-dark mb-4 relative inline-block">
+                            <h2 className="font-agency text-[26px] text-brand-brown-dark mb-4 relative inline-block md:text-3xl">
                                 Why Volunteer?
                                 <div className="absolute -bottom-1 left-0 w-12 h-1 bg-brand-gold rounded-full"></div>
                             </h2>
@@ -182,15 +163,15 @@ export default function VolunteerPage() {
                         </div>
                         {/* Info Cards */}
                         <div className="space-y-4">
-                            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex gap-4 hover:border-brand-gold/50 transition-colors">
+                            <div className="bg-white p-6 rounded-2xl shadow-sm flex gap-4 hover:border-brand-gold/50 transition-colors">
                                 <div className="w-10 h-10 bg-brand-sand/50 rounded-full flex items-center justify-center text-brand-brown-dark flex-shrink-0"><BookOpen className="w-5 h-5" /></div>
                                 <div><h3 className="font-agency text-xl text-brand-brown-dark mb-1">Education Unit</h3><p className="font-lato text-xs text-gray-500">Tutoring & Mentoring.</p></div>
                             </div>
-                            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex gap-4 hover:border-brand-gold/50 transition-colors">
+                            <div className="bg-white p-6 rounded-2xl shadow-sm flex gap-4 hover:border-brand-gold/50 transition-colors">
                                 <div className="w-10 h-10 bg-brand-sand/50 rounded-full flex items-center justify-center text-brand-brown-dark flex-shrink-0"><Truck className="w-5 h-5" /></div>
                                 <div><h3 className="font-agency text-xl text-brand-brown-dark mb-1">Welfare & Aid</h3><p className="font-lato text-xs text-gray-500">Food distribution & Logistics.</p></div>
                             </div>
-                            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex gap-4 hover:border-brand-gold/50 transition-colors">
+                            <div className="bg-white p-6 rounded-2xl shadow-sm flex gap-4 hover:border-brand-gold/50 transition-colors">
                                 <div className="w-10 h-10 bg-brand-sand/50 rounded-full flex items-center justify-center text-brand-brown-dark flex-shrink-0"><Laptop className="w-5 h-5" /></div>
                                 <div><h3 className="font-agency text-xl text-brand-brown-dark mb-1">Professional Skills</h3><p className="font-lato text-xs text-gray-500">Medical, Tech/IT, Legal, or Media support.</p></div>
                             </div>
@@ -199,13 +180,13 @@ export default function VolunteerPage() {
 
                     {/* RIGHT: FORM */}
                     <div className="flex-[1.5]">
-                        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 md:p-12 relative overflow-hidden">
+                        <div className="bg-white rounded-[22px] p-6 md:p-12 relative overflow-hidden">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-brand-sand/30 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
 
                             <div className="relative z-10">
                                 <div className="flex items-center gap-3 mb-2">
                                     <div className="p-2 bg-brand-gold/10 rounded-lg text-brand-brown-dark"><HeartHandshake className="w-6 h-6" /></div>
-                                    <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">Volunteer Application</h2>
+                                    <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">Volunteer Application</h2>
                                 </div>
                                 <p className="font-lato text-sm text-gray-500 mb-8 pl-1">Fill out this form to join the team.</p>
 
@@ -217,16 +198,16 @@ export default function VolunteerPage() {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                             <div>
                                                 <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Full Name *</label>
-                                                <div className="relative"><input type="text" name="fullName" value={formData.fullName} onChange={handleChange} required className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="Enter name" /><User className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
+                                                <div className="relative"><input type="text" name="fullName" value={formData.fullName} onChange={handleChange} required className="w-full bg-white rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="Enter name" /><User className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
                                             </div>
                                             <div>
                                                 <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Phone *</label>
-                                                <div className="relative"><input type="tel" name="phone" value={formData.phone} onChange={handleChange} required className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="080..." /><Phone className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
+                                                <div className="relative"><input type="tel" name="phone" value={formData.phone} onChange={handleChange} required className="w-full bg-white rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="080..." /><Phone className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
                                             </div>
                                         </div>
                                         <div>
                                             <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Email *</label>
-                                            <div className="relative"><input type="email" name="email" required value={formData.email} onChange={handleChange} className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="you@example.com" /><Mail className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
+                                            <div className="relative"><input type="email" name="email" required value={formData.email} onChange={handleChange} className="w-full bg-white rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="you@example.com" /><Mail className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" /></div>
                                         </div>
 
                                         {/* Dynamic Nationality & State */}
@@ -269,7 +250,7 @@ export default function VolunteerPage() {
                                                                 onChange={handleChange}
                                                                 required
                                                                 disabled={!formData.nationality}
-                                                                className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                                                                className="w-full bg-white rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20 disabled:bg-gray-100 disabled:cursor-not-allowed"
                                                                 placeholder="Enter your location"
                                                             />
                                                             <MapPin className="absolute left-3 top-3.5 text-gray-400 w-4 h-4" />
@@ -289,7 +270,7 @@ export default function VolunteerPage() {
                                         </div>
                                         <div>
                                             <label className="block text-xs font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Experience</label>
-                                            <textarea name="experience" value={formData.experience} onChange={handleChange} rows="4" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="Tell us about your skills..."></textarea>
+                                            <textarea name="experience" value={formData.experience} onChange={handleChange} rows="4" className="w-full bg-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/20" placeholder="Tell us about your skills..."></textarea>
                                         </div>
                                     </div>
 

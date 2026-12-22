@@ -301,7 +301,7 @@ return (
                 <div className="space-y-6">
 
                     {/* YouTube Input */}
-                    <div className={`p-6 rounded-2xl shadow-sm border transition-colors ${
+                    <div className={`p-6 rounded-[22px] border transition-colors ${
                         duplicateWarning ? 'bg-orange-50 border-orange-200' :
                         isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'
                     }`}>
@@ -337,7 +337,7 @@ return (
                     </div>
                     
                     {/* Audio File Upload (For Download Button) */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="flex items-center gap-2 text-xs font-bold text-brand-brown-dark uppercase tracking-wider mb-3">
                             <FileAudio className="w-4 h-4" /> Upload MP3 (For Download)
                         </label>
@@ -390,7 +390,7 @@ return (
                     </div>
 
                     {/* Thumbnail Preview */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <h3 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                             <Mic className="w-5 h-5 text-brand-gold" />
                             Episode Preview
@@ -421,7 +421,7 @@ return (
                 </div>
 
                 {/* RIGHT: Metadata */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4 h-fit">
+                <div className="bg-white p-6 rounded-[22px] space-y-4 h-fit">
                     <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Episode Details</h3>
                         <PublishPanel bare value={pub} onChange={setPub} />
 

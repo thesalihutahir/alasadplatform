@@ -16,7 +16,8 @@ import {
   Mail
 } from 'lucide-react'; 
 import { useState } from 'react';
-import Image from 'next/image'; 
+import Image from 'next/image';
+import LionHead from '@/components/LionHead'; 
 import { usePathname } from 'next/navigation';
 
 const ICON_BG_COLOR = 'bg-[#432e16]'; 
@@ -91,18 +92,19 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white font-lato shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+        <div className="flex justify-between items-center h-16 lg:h-20">
 
           {/* =========================================
               LEFT SIDE: Navigation (Desktop) & Menu Trigger (Mobile)
              ========================================= */}
-          <div className="flex items-center gap-6"> 
+          <div className="flex items-center gap-2 lg:gap-6"> 
 
             {/* Mobile Menu Trigger (Visible lg:hidden) */}
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className={`lg:hidden p-3 rounded-full ${ICON_BG_COLOR} text-white focus:outline-none hover:bg-[#d17600] transition-colors mr-4`}
+              className={`lg:hidden p-2.5 rounded-full ${ICON_BG_COLOR} text-white focus:outline-none hover:bg-[#d17600] transition-colors`}
               aria-expanded={isSidebarOpen}
+              aria-label="Open menu"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -145,11 +147,9 @@ export default function Header() {
                   </div>
                 );
               })}
-              
-              {/* Search Icon (Desktop) */}
-              <button className="hidden lg:block p-2 text-gray-400 hover:text-[#d17600] transition-colors">
+              <Link href="/search" aria-label="Search" className="p-2 text-gray-400 hover:text-[#d17600] transition-colors">
                 <Search className="w-4 h-4" />
-              </button>
+              </Link>
             </nav>
           </div>
 
@@ -161,7 +161,7 @@ export default function Header() {
               src="/headerlogo.svg" 
               alt="Al-Asad Education Foundation Logo" 
               // Changed size from h-20 to h-12 for better balance on desktop
-              className="h-12 lg:h-14 w-auto object-contain max-h-full transition-all duration-300" 
+              className="h-10 lg:h-14 w-auto object-contain max-h-full transition-all duration-300" 
               width={200}
               height={80}
               priority 
@@ -188,33 +188,36 @@ export default function Header() {
         <div className="flex flex-col h-full">
 
           {/* Sidebar Header */}
-          <div className="p-6 flex justify-between items-center border-b border-white/10">
-            <div className="flex items-center gap-3">
-               <div className="relative w-8 h-8 opacity-90">
-                  <Image src="/headerlogo.svg" alt="Logo" fill className="object-contain brightness-0 invert" />
-               </div>
-               <span className="font-agency text-xl tracking-wide">Menu</span>
+          <div className="p-6 flex justify-between items-center gap-4 border-b border-white/10">
+            <div className="flex items-center gap-2">
+              <button 
+                onClick={closeSidebar} 
+                aria-label="Close menu"
+                className="-ml-2 p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+              <span className="font-agency text-xl tracking-wide">Menu</span>
             </div>
-            <button 
-              onClick={closeSidebar} 
-              className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
+            <LionHead className="h-10 w-auto shrink-0 text-[#d17600]" title="Al-Asad Education Foundation" />
           </div>
 
           {/* Sidebar Links */}
           <div className="p-4 flex-grow overflow-y-auto">
             
             {/* Search Input */}
-            <div className="relative mb-6">
+            <form action="/search" method="get" role="search" className="relative mb-6" onSubmit={closeSidebar}>
+              <label htmlFor="menu-search" className="sr-only">Search</label>
               <input
-                type="text"
+                id="menu-search"
+                name="q"
+                type="search"
+                enterKeyHint="search"
                 placeholder="Search..."
                 className="w-full pl-10 pr-4 py-3 border-none rounded-xl bg-white/10 text-white placeholder-white/50 focus:ring-2 focus:ring-[#d17600] outline-none text-sm"
               />
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white/50" />
-            </div>
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white/50" aria-hidden="true" />
+            </form>
 
             <nav className="space-y-1">
               {navItems.map((item) => {
@@ -236,6 +239,7 @@ export default function Header() {
 
                       {item.children && (
                         <button 
+                          aria-label={`Show ${item.name} links`}
                           onClick={(e) => {
                             e.preventDefault();
                             toggleExpand(item.name);

@@ -185,7 +185,7 @@ export default function CreateProgramPage() {
                 <div className="lg:col-span-2 space-y-6">
 
                     {/* Title */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Program Title</label>
                         <input 
                             type="text" 
@@ -198,7 +198,7 @@ export default function CreateProgramPage() {
                     </div>
 
                     {/* Excerpt */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Short Summary (Excerpt)</label>
                         <textarea 
                             name="excerpt"
@@ -211,7 +211,7 @@ export default function CreateProgramPage() {
                     </div>
 
                     {/* Detailed Content */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 min-h-[400px] flex flex-col">
+                    <div className="bg-white p-6 rounded-[22px] min-h-[400px] flex flex-col">
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Full Description</label>
                         <div className="border-b border-gray-100 pb-2 mb-4 flex gap-2">
                              <span className="text-xs text-gray-400 italic">Markdown Supported</span>
@@ -230,7 +230,7 @@ export default function CreateProgramPage() {
                 <div className="space-y-6">
 
                     {/* Classification */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Classification</h3>
 
                         <CustomSelect 
@@ -253,7 +253,7 @@ export default function CreateProgramPage() {
                     </div>
 
                     {/* Impact Metrics */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Quick Facts</h3>
 
                         <div>
@@ -288,7 +288,7 @@ export default function CreateProgramPage() {
                     </div>
 
                     {/* Cover Image */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Cover Image</h3>
 
                         <div className="relative w-full aspect-video bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center overflow-hidden group hover:border-brand-gold transition-colors">
@@ -324,7 +324,7 @@ export default function CreateProgramPage() {
             {/* --- CONFIRMATION MODAL --- */}
             {showConfirm && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full border border-gray-100 transform scale-100 animate-in zoom-in-95 duration-200">
+                    <div className="bg-white rounded-[22px] shadow-2xl p-8 max-w-sm w-full transform scale-100 animate-in zoom-in-95 duration-200">
                         <div className="flex flex-col items-center text-center">
                             <div className="w-14 h-14 bg-brand-gold/20 rounded-full flex items-center justify-center mb-4 text-brand-gold">
                                 <AlertTriangle className="w-7 h-7" />

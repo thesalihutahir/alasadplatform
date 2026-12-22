@@ -43,11 +43,11 @@ export default function StorageHealthPage() {
                 <>
                     <div className="grid gap-4 sm:grid-cols-3">
                         {[['Files stored', scan.fileCount], ['Total size', size(scan.totalBytes)], ['Unused files', `${scan.orphanCount} (${size(scan.orphanBytes)})`]].map(([k, v]) => (
-                            <div key={k} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"><p className="text-xs font-bold uppercase tracking-wider text-gray-400">{k}</p><p className="mt-1 font-agency text-3xl text-[#432e16]">{v}</p></div>
+                            <div key={k} className="rounded-[22px] bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-gray-400">{k}</p><p className="mt-1 font-agency text-3xl text-[#432e16]">{v}</p></div>
                         ))}
                     </div>
                     {!scan.orphans.length ? <p className="flex items-center justify-center gap-2 rounded-2xl bg-green-50 p-6 text-sm font-bold text-green-700"><CheckCircle2 className="h-5 w-5" aria-hidden="true" />Everything in storage is in use.</p> : (
-                        <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                        <div className="overflow-hidden rounded-[22px] bg-white">
                             <div className="flex items-center justify-between border-b border-gray-100 p-4">
                                 <label className="flex items-center gap-2 text-xs font-bold text-gray-600"><input type="checkbox" checked={picked.size === scan.orphans.length} onChange={(e) => setPicked(e.target.checked ? new Set(scan.orphans.map((o) => o.path)) : new Set())} />Select all</label>
                                 <button onClick={del} disabled={!picked.size || !!busy} className="flex items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-40">{busy === 'del' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}Delete selected ({picked.size})</button>
