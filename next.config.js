@@ -49,6 +49,11 @@ const nextConfig = {
         ignoreBuildErrors: true,
     },
     poweredByHeader: false,
+    // Live broadcasts are watched in the app only (owner, 22 Dec 2026). The app's "We are live"
+    // notification opens /live inside the app; on the website that address goes home.
+    async redirects() {
+        return [{ source: '/live', destination: '/', permanent: false }];
+    },
     async headers() {
         return [{ source: '/:path*', headers: SECURITY_HEADERS }];
     },
