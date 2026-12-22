@@ -433,11 +433,12 @@ export function FileField({ id, label, required, note, current, onPick, onRemove
 
 const SHAPES = { wide: 'aspect-video', square: 'aspect-square max-w-[220px] mx-auto', book: 'aspect-[2/3] max-w-[170px] mx-auto' };
 /** Cover picture. value: { url, file }. */
-export function CoverField({ id = 'cover', label, value, onChange, shape = 'wide', required, note, hint }) {
+export function CoverField({ id = 'cover', label, value, onChange, shape = 'wide', required, note, hint, taken = '', busy }) { // taken: the picture used when none is chosen
     const attempted = useContext(Attempt);
     const { showError } = useModal();
     const local = useFileUrl(value.file);
-    const shown = value.file ? local : value.url && value.url !== NO_COVER ? value.url : '';
+    const shown = value.file ? local : value.url && value.url !== NO_COVER ? value.url : taken;
+    const automatic = !!taken && shown === taken;
     const bad = attempted && required && !shown;
     const pick = (file) => {
         const problem = checkFile(file, { types: IMAGE_TYPES, maxMB: 15 });
@@ -447,15 +448,17 @@ export function CoverField({ id = 'cover', label, value, onChange, shape = 'wide
         <Field label={label} required={required} note={note} hint={shown ? '' : hint} error={bad ? 'Please choose a picture.' : ''}>
             {shown ? (
                 <div id={id} className={`relative overflow-hidden rounded-2xl bg-[#F8F6F2] ${SHAPES[shape]}`}>
-                    <Image src={shown} alt="Cover preview" fill sizes="340px" unoptimized={!!value.file} className="object-cover" />
+                    <Image src={shown} alt="Cover preview" fill sizes="340px" unoptimized={shown.startsWith('blob:')} className="object-cover" />
+                    {automatic && <span className="absolute left-2 top-2 rounded-full bg-[#2b1d0d]/80 px-2.5 py-1 text-[11px] font-bold text-white">From the video</span>}
                     <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1.5">
                         <label className="ui-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 text-[12px] font-bold text-[#432e16] shadow focus-within:ring-2 focus-within:ring-[#d17600] hover:text-[#d17600]">
                             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Change<input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pick(f); }} />
                         </label>
-                        <button type="button" onClick={() => onChange({ url: '', file: null })} aria-label="Remove the picture" className="ui-press flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow hover:text-red-600"><X className="h-4 w-4" /></button>
+                        {!automatic && <button type="button" onClick={() => onChange({ url: '', file: null })} aria-label="Remove the picture" className="ui-press flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow hover:text-red-600"><X className="h-4 w-4" /></button>}
                     </div>
                 </div>
-            ) : <DropZone id={id} icon={ImagePlus} title="Choose a picture" accept="image/*" compact error={bad} onFiles={([f]) => pick(f)} />}
+            ) : busy ? <div id={id} role="status" className={`flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F8F6F2] text-[12px] text-gray-500 ${SHAPES[shape]}`}><Loader2 className="h-5 w-5 animate-spin text-[#d17600]" aria-hidden="true" />Taking a picture from the video</div>
+            : <DropZone id={id} icon={ImagePlus} title="Choose a picture" accept="image/*" compact error={bad} onFiles={([f]) => pick(f)} />}
         </Field>
     );
 }

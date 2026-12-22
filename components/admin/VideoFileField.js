@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Film, Loader2, CheckCircle, X, WifiOff } from 'lucide-react';
 import { adminPost } from '@/lib/adminApi';
-import { uploadFile } from '@/lib/adminUpload';
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 import { DropZone } from '@/components/admin/editor';
 import { VIDEO_QUALITIES, prepareVideo, uploadVideo, discardUpload, fmtSize, fmtDuration } from '@/lib/videoUpload';
@@ -29,20 +28,19 @@ export function AdminVideoPreview({ file, poster }) {
 
 /**
  * Choose a video, make it smaller, upload it.
- * value: { key, size, duration, width, height } or null. onThumbnail(url) receives a picture taken from the video.
+ * value: { key, size, duration, width, height } or null. onPicture(file, key) receives a picture taken from the video.
  */
-export default function VideoFileField({ value, onChange, onThumbnail, onBusy, missing }) {
+export default function VideoFileField({ value, onChange, onPicture, onBusy, missing }) {
     const [quality, setQuality] = useState('small');
     const [stage, setStage] = useState(''); // '' | 'prepare' | 'upload'
     const [percent, setPercent] = useState(0);
     const [detail, setDetail] = useState('');
     const [offline, setOffline] = useState(false);
     const [error, setError] = useState('');
-    const [pictureBusy, setPictureBusy] = useState(false);
     const control = useRef(null);
     const busy = !!stage;
 
-    useEffect(() => { onBusy?.(busy || pictureBusy); }, [busy, pictureBusy, onBusy]);
+    useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
     useEffect(() => () => control.current?.abort(), []);
 
     // While working: keep the screen on, and warn before the page is closed.
@@ -57,17 +55,6 @@ export default function VideoFileField({ value, onChange, onThumbnail, onBusy, m
         return () => { lock?.release?.().catch(() => {}); document.removeEventListener('visibilitychange', keepOn); window.removeEventListener('beforeunload', warn); };
     }, [busy]);
 
-    // A frame of the video becomes its cover. Saving waits for it, but never longer than 45 seconds.
-    const saveCover = async (picture) => {
-        setPictureBusy(true);
-        try {
-            const upload = uploadFile(new File([picture], 'cover.jpg', { type: 'image/jpeg' }), 'video_thumbnails');
-            const limit = new Promise((_, reject) => { setTimeout(() => reject(new Error('timeout')), 45000); });
-            onThumbnail?.(await Promise.race([upload, limit]));
-        } catch { setError('The video is uploaded, but its cover picture was not saved. Please choose one below.'); }
-        finally { setPictureBusy(false); }
-    };
-
     const choose = async (file) => {
         if (!file || busy) return;
         const c = new AbortController();
@@ -80,8 +67,8 @@ export default function VideoFileField({ value, onChange, onThumbnail, onBusy, m
                 signal: c.signal, onWaiting: setOffline,
                 onProgress: (b) => { setPercent((b / v.after) * 100); setDetail(`${fmtSize(b)} of ${fmtSize(v.after)}`); },
             });
+            if (v.picture) onPicture?.(v.picture, key);
             onChange({ key, size, duration: v.duration, width: v.width, height: v.height });
-            if (v.picture) saveCover(v.picture);
         } catch (err) {
             if (err?.name !== 'AbortError') setError(err?.message || 'The video could not be uploaded. Please try again.');
         } finally {
@@ -112,7 +99,7 @@ export default function VideoFileField({ value, onChange, onThumbnail, onBusy, m
                 </div>
             ) : value ? (
                 <div className="flex items-center gap-3 rounded-2xl bg-[#F8F6F2] p-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#d17600]">{pictureBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle className="h-5 w-5" />}</span>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#d17600]"><CheckCircle className="h-5 w-5" /></span>
                     <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-brand-brown-dark">Video uploaded</p>
                         <p className="text-xs text-gray-500">{[fmtDuration(value.duration), fmtSize(value.size), value.height ? `${Math.min(value.width, value.height)}p` : ''].filter(Boolean).join(' · ')}</p>

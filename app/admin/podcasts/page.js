@@ -16,6 +16,8 @@ import LogoReveal from '@/components/logo-reveal';
 import StatusBadge from '@/components/admin/StatusBadge';
 import CustomSelect from '@/components/CustomSelect';
 import { AdminTitle, AdminButton, AdminToolbar, AdminList, AdminRow, RowAction, GroupCard, AdminEmpty, AdminLoading, InfoSheet, fmtDate } from '@/components/admin/kit';
+import CustomVideoPlayer from '@/components/CustomVideoPlayer';
+import FillCovers from '@/components/admin/FillCovers';
 import { AdminVideoPreview } from '@/components/admin/VideoFileField';
 import { 
     PlusCircle, Search, Edit, Trash2, Mic, LayoutGrid, 
@@ -191,6 +193,8 @@ return (
                 <div className="w-40"><CustomSelect options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} icon={Filter} placeholder="Language" /></div>
             </AdminToolbar>
 
+            <FillCovers col="podcasts" items={episodes} />
+
             {isLoading ? <AdminLoading /> : activeTab === 'episodes' ? (
                 filteredContent.length === 0 ? (
                     <AdminEmpty icon={Mic} title="Nothing found" text={searchTerm ? 'Try another search or language.' : 'Add the first one.'}>
@@ -236,15 +240,12 @@ return (
                 ] : []}
                 description={selectedEpisode?.description}
                 siteHref={selectedEpisode ? `/media/podcasts/play/${selectedEpisode.id}` : undefined}
+                player={selectedEpisode?.videoFile?.key ? <AdminVideoPreview file={selectedEpisode.videoFile} poster={selectedEpisode.thumbnail} />
+                    : selectedEpisode?.videoId ? <CustomVideoPlayer videoId={selectedEpisode.videoId} title={selectedEpisode.title} autoPlay={false} resume={false} compact /> : null}
                 actions={selectedEpisode ? [
                     { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => handleEdit(selectedEpisode.id, 'episode') },
                     { label: 'Trash', icon: Trash2, tone: 'danger', onClick: () => { const id = selectedEpisode.id; setSelectedEpisode(null); handleDelete(id, 'episode'); } },
                 ] : []}>
-                {selectedEpisode?.videoFile?.key ? <AdminVideoPreview file={selectedEpisode.videoFile} poster={selectedEpisode.thumbnail} /> : selectedEpisode?.videoId && (
-                    <div className="bg-black rounded-2xl overflow-hidden aspect-video">
-                        <iframe src={`https://www.youtube-nocookie.com/embed/${selectedEpisode.videoId}`} title={selectedEpisode.title} className="w-full h-full" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
-                    </div>
-                )}
             </InfoSheet>
 
             <InfoSheet open={!!selectedShow} onClose={() => setSelectedShow(null)} image={selectedShow?.cover || '/fallback.webp'} shape="square" kicker="Show"

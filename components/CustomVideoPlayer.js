@@ -1,5 +1,6 @@
 "use client";
 
+import { PLAYER_WIDTH } from "@/components/site/playerWidth";
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -76,7 +77,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
   const hasNext = !!next?.href;
   const nextRef = useRef(next); // read when the video ends, so a change here never reloads the video
   useEffect(() => { nextRef.current = next; });
-  const poster = src ? (thumbnail || "/fallback.webp") : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  const poster = src ? thumbnail || "" : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
   const videoRef = useRef(null);
   const wrapRef = useRef(null);
   const playerRef = useRef(null);
@@ -318,7 +319,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: title || "Al-Asad Education Foundation",
         artist: "Al-Asad Education Foundation",
-        artwork: [{ src: poster, sizes: "480x360" }],
+        artwork: [{ src: poster || "/fallback.webp", sizes: "480x360" }],
       });
       const p = () => playerRef.current;
       navigator.mediaSession.setActionHandler("play", () => { userPaused.current = false; p()?.playVideo(); });
@@ -563,15 +564,15 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
     <div
       ref={wrapRef} role="region" aria-label={`Video player${title ? `: ${title}` : ""}`}
       onPointerMove={(e) => { if (e.pointerType !== "touch") poke(); }} onKeyDown={onKey}
-      className={`group select-none overflow-hidden bg-[#2b1d0d] font-lato text-white ${fullscreen ? "fixed inset-0 z-[9999] h-dvh w-screen bg-black" : `relative mx-auto w-full rounded-[22px] ring-1 ring-white/10 ${compact ? "" : "md:max-w-[max(34rem,calc((100dvh-29rem)*1.777))]"}`} ${fullscreen && !show ? "cursor-none" : ""}`}
+      className={`group select-none overflow-hidden bg-[#2b1d0d] font-lato text-white ${fullscreen ? "fixed inset-0 z-[9999] h-dvh w-screen bg-black" : `relative mx-auto w-full rounded-[22px] ring-1 ring-white/10 ${compact ? "" : PLAYER_WIDTH}`} ${fullscreen && !show ? "cursor-none" : ""}`}
     >
       <div className={`relative overflow-hidden bg-black ${fullscreen ? "h-full w-full" : "aspect-video w-full"}`}>
         {/* Cover while loading */}
-        {!ready && <div className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: `url("${poster}")` }} />}
+        {!ready && poster && <div className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: `url("${poster}")` }} />}
 
         {/* The picture never receives taps: the layer above handles everything */}
         {src
-          ? <video ref={videoRef} playsInline preload="metadata" poster={poster} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+          ? <video ref={videoRef} playsInline preload="metadata" poster={poster || undefined} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
           : <div className="pointer-events-none absolute inset-0"><div id={holderId} className="h-full w-full" /></div>}
         {!src && <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-black via-black/90 to-transparent" />}
 
@@ -638,7 +639,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
         {fullscreen && (
           <>
             <div className={`pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/70 to-transparent px-5 pb-12 pr-20 pt-4 transition-opacity duration-300 ${show ? "opacity-100" : "opacity-0"}`}>
-              <p dir={rtl ? "rtl" : "ltr"} className={`truncate ${rtl ? "text-right font-tajawal text-[19px] font-bold" : "font-agency text-[24px]"}`}>{title}</p>
+              <p dir={rtl ? "rtl" : "ltr"} className={`truncate ${rtl ? "text-right font-tajawal text-[16px] font-bold" : "font-agency text-[16px]"}`}>{title}</p>
             </div>
             <div className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-16 transition-opacity duration-300 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}>{deck}</div>
           </>

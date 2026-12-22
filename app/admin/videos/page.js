@@ -16,6 +16,7 @@ import LogoReveal from '@/components/logo-reveal';
 import StatusBadge from '@/components/admin/StatusBadge';
 import CustomSelect from '@/components/CustomSelect';
 import { AdminTitle, AdminButton, AdminToolbar, AdminList, AdminRow, RowAction, GroupCard, AdminEmpty, AdminLoading, InfoSheet, fmtDate } from '@/components/admin/kit';
+import FillCovers from '@/components/admin/FillCovers';
 import { AdminVideoPreview } from '@/components/admin/VideoFileField';
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 import { 
@@ -202,7 +203,7 @@ export default function ManageVideosPage() {
     ];
 return (
         <div className="space-y-4 max-w-7xl mx-auto pb-12">
-            <AdminTitle title="Video Library" subtitle="Manage YouTube videos and playlists. Tap any item for details." count={totalItems}>
+            <AdminTitle title="Video Library" subtitle="Manage videos and playlists. Tap any item for details." count={totalItems}>
                 <AdminButton href="/admin/videos/playlists/new" tone="light" icon={LayoutList}>New playlist</AdminButton>
                 <AdminButton href="/admin/videos/new" icon={PlusCircle}>Add video</AdminButton>
             </AdminTitle>
@@ -214,6 +215,8 @@ return (
                 sortDesc={sortOrder === 'desc'} onSort={() => setSortOrder((x) => (x === 'desc' ? 'asc' : 'desc'))}>
                 <div className="w-40"><CustomSelect options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} icon={Filter} placeholder="Language" /></div>
             </AdminToolbar>
+
+            <FillCovers col="videos" items={videos} />
 
             {isLoading ? <AdminLoading /> : activeTab === 'videos' ? (
                 filteredContent.length === 0 ? (
@@ -267,15 +270,12 @@ return (
                 ] : []}
                 description={selectedVideo?.description}
                 siteHref={selectedVideo ? `/media/videos/${selectedVideo.id}` : undefined}
+                player={selectedVideo?.videoFile?.key ? <AdminVideoPreview file={selectedVideo.videoFile} poster={selectedVideo.thumbnail} />
+                    : selectedVideo?.videoId ? <CustomVideoPlayer videoId={selectedVideo.videoId} title={selectedVideo.title} autoPlay={false} resume={false} compact /> : null}
                 actions={selectedVideo ? [
                     { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => handleEdit(selectedVideo.id, 'video') },
                     { label: 'Trash', icon: Trash2, tone: 'danger', onClick: () => { const id = selectedVideo.id; setSelectedVideo(null); handleDelete(id, 'video'); } },
                 ] : []}>
-                {selectedVideo?.videoFile?.key ? <AdminVideoPreview file={selectedVideo.videoFile} poster={selectedVideo.thumbnail} /> : selectedVideo?.videoId && (
-                    <div className="bg-black rounded-2xl overflow-hidden aspect-video">
-                        <iframe src={`https://www.youtube-nocookie.com/embed/${selectedVideo.videoId}`} title={selectedVideo.title} className="w-full h-full" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
-                    </div>
-                )}
             </InfoSheet>
 
             <InfoSheet open={!!selectedPlaylist} onClose={() => setSelectedPlaylist(null)} image={selectedPlaylist?.cover || '/fallback.webp'} shape="wide" kicker="Playlist"

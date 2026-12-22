@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AudioLines, FileText, Film, FolderOpen, Image as ImageIcon, Mic } from 'lucide-react';
 import { useModal } from '@/context/ModalContext';
 import { uploadFile } from '@/lib/adminUpload';
 import { clearUploadRecord } from '@/lib/videoUpload';
+import { pictureFromUrl } from '@/lib/videoCover';
+import { adminPost } from '@/lib/adminApi';
+import { hasCover } from '@/components/admin/FillCovers';
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 import PublishPanel from '@/components/admin/PublishPanel';
 import VideoFileField, { AdminVideoPreview } from '@/components/admin/VideoFileField';
@@ -41,11 +44,24 @@ export default function VideoForm({ kind, item, onAgain }) {
     const [pub, setPub] = usePub(item);
     const notify = useNotify({ kind, title: form.title, body: form.description || form[k.group.field], item });
     const same = useSameTitle(kind, form.title, item?.id);
-    const coverUrl = useCoverPreview(cover);
     const youtube = !video && item?.videoId ? item.videoId : '';
 
-    // The picture taken from the video fills an empty cover, or replaces a YouTube one.
-    const onThumbnail = (url) => setCover((c) => (c.file || (c.url && !fromYouTube(c.url)) ? c : { url, file: null }));
+    // Without a chosen cover, a picture from the video is used: a frame of the file, or YouTube's own picture.
+    const [taken, setTaken] = useState({ key: '', file: null });
+    const chosen = !!cover.file || (hasCover(cover.url) && !(video && fromYouTube(cover.url)));
+    const taking = !!video && !chosen && taken.key !== video.key;
+    const takenCover = video ? { url: '', file: taken.key === video.key ? taken.file : null } : { url: youtube ? `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg` : '', file: null };
+    const finalCover = chosen ? cover : takenCover;
+    const coverUrl = useCoverPreview(finalCover);
+    const wanted = taking ? video.key : '';
+    useEffect(() => {
+        if (!wanted) return undefined;
+        let alive = true;
+        adminPost('/api/admin/video-upload', { action: 'preview', key: wanted }).then((r) => pictureFromUrl(r.url)).catch(() => null)
+            .then((file) => { if (alive) setTaken({ key: wanted, file }); });
+        return () => { alive = false; };
+    }, [wanted]);
+
     const chooseAudio = async (f) => {
         setPreparing(true);
         try { const file = await prepareAudio(f, showError); if (file) setAudio({ file, url: '' }); } finally { setPreparing(false); }
@@ -53,7 +69,7 @@ export default function VideoForm({ kind, item, onAgain }) {
 
     const build = async (onProgress) => {
         const data = {
-            ...form, title: form.title.trim(), videoFile: video, thumbnail: await saveCover(cover, 'video_thumbnails'),
+            ...form, title: form.title.trim(), videoFile: video, thumbnail: await saveCover(finalCover, 'video_thumbnails'),
             // Older videos from YouTube keep playing until a file is uploaded for them.
             videoId: item?.videoId || null, url: item?.url || '',
         };
@@ -64,11 +80,11 @@ export default function VideoForm({ kind, item, onAgain }) {
 
     return (
         <EditorShell title={item ? `Edit ${podcast ? 'episode' : 'video'}` : `New ${podcast ? 'episode' : 'video'}`} subtitle={item ? form.title : k.subtitle} saver={saver} pub={pub} notify={notify}
-            waiting={videoBusy ? 'The video is still uploading' : preparing ? 'Getting the audio ready' : ''} watch={[form, video, cover, audio, pub]}
+            waiting={videoBusy ? 'The video is still uploading' : preparing ? 'Getting the audio ready' : taking ? 'Taking a cover from the video' : ''} watch={[form, video, cover, audio, pub]}
             need={[['title', 'a title', !form.title.trim()], ['video-file', 'a video', !video && !youtube]]}
             onSave={(p) => saver.save({ pub: p, notify, build, after: async () => { clearUploadRecord(); } })}
             side={<>
-                <Section title="Cover picture" hint="Taken from the video. You can choose another." icon={ImageIcon}><CoverField value={cover} onChange={setCover} /></Section>
+                <Section title="Cover picture" hint="Taken from the video if you don't choose one." icon={ImageIcon}><CoverField value={chosen ? cover : { url: '', file: null }} onChange={setCover} taken={chosen ? '' : coverUrl} busy={taking} /></Section>
                 <Section title="Organise" icon={FolderOpen}>
                     <LanguageField value={form.category} onChange={(v) => patch({ category: v, [k.group.field]: '' })} />
                     <GroupField {...k.group} value={form[k.group.field]} onChange={set(k.group.field)} language={form.category} />
@@ -90,7 +106,7 @@ export default function VideoForm({ kind, item, onAgain }) {
                         <p className="mt-2 text-[12px] text-gray-500">Plays from YouTube until you upload a file.</p>
                     </div>
                 ) : null}
-                <VideoFileField value={video} onChange={setVideo} onThumbnail={onThumbnail} onBusy={setVideoBusy} />
+                <VideoFileField value={video} onChange={setVideo} onPicture={(file, key) => setTaken({ key, file })} onBusy={setVideoBusy} />
             </Section>
             <Section title="Details" icon={FileText}>
                 <TextField id="title" label="Title" required big max={200} value={form.title} onChange={set('title')} placeholder={podcast ? 'For example: Raising children with good character' : 'For example: Friday lecture on patience'} warning={same ? `Another ${podcast ? 'episode' : 'video'} already has this title.` : ''} />
