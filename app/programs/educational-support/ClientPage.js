@@ -129,29 +129,6 @@ export default function EducationalSupportPage() {
                     </section>
                 )}
 
-                {/* 5. IMPACT STATS */}
-                <section className="mt-9 py-8 bg-white/60 md:py-14">
-                    <div className="max-w-6xl mx-auto px-6 grid grid-cols-3 gap-3 text-center divide-x divide-brand-brown-dark/10">
-                        <div className="">
-                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">500+</h3>
-                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
-                                Students Enrolled
-                            </p>
-                        </div>
-                        <div className="">
-                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">30+</h3>
-                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
-                                Huffaz Graduated
-                            </p>
-                        </div>
-                        <div className="">
-                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">100%</h3>
-                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
-                                Commitment to Excellence
-                            </p>
-                        </div>
-                    </div>
-                </section>
 
                 {/* 6. CTA */}
                 <section className="px-5 md:px-8 mt-9 mb-4">
