@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Heart, Share2, Check, Search, ArrowUpDown } from 'lucide-react';
+import { ArrowLeft, Heart, Share2, Check, Search, ArrowUpDown, ChevronRight } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment } from 'firebase/firestore';
 
@@ -169,7 +169,7 @@ export function RelatedRow({ href, image, title, meta, shape = 'square', active 
                 {image && <Image src={image} alt="" fill sizes="96px" className="object-cover group-hover:scale-105 transition-transform duration-500" />}
             </span>
             <span className="min-w-0 flex-1">
-                <span dir={rtl ? 'rtl' : 'ltr'} className={`block text-[13.5px] leading-snug font-bold text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
+                <span dir={rtl ? 'rtl' : 'ltr'} className={`text-[13.5px] leading-snug font-bold text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
                 {meta && <span className="block text-[11px] text-gray-400 mt-0.5">{meta}</span>}
             </span>
         </Link>
@@ -223,7 +223,7 @@ export function ItemRow({ href, image, title, meta, badge, shape = 'square', act
             </span>
             <span className="min-w-0 flex-1 pointer-events-none">
                 {badge && <span className="inline-block mb-1 px-2 py-0.5 rounded-md border border-brand-gold/40 text-brand-gold text-[9.5px] font-bold uppercase tracking-wider">{badge}</span>}
-                <span dir={rtl ? 'rtl' : 'ltr'} className={`block text-[14px] leading-snug font-bold text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
+                <span dir={rtl ? 'rtl' : 'ltr'} className={`text-[14px] leading-snug font-bold text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
                 {meta && <span className="block text-[11px] text-gray-400 mt-0.5">{meta}</span>}
             </span>
             {action && <span className="relative z-10 shrink-0">{action}</span>}
@@ -261,7 +261,7 @@ export function BookCard({ href, cover, title, meta, badge }) {
                 {cover && <Image src={cover} alt="" fill sizes="(max-width: 768px) 45vw, 220px" className="object-cover group-hover:scale-105 transition-transform duration-500" />}
                 {badge && <span className="absolute left-2 top-2 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur text-white text-[10px] font-bold">{badge}</span>}
             </span>
-            <span dir={rtl ? 'rtl' : 'ltr'} className={`block mt-2 text-[13.5px] md:text-[14.5px] font-bold leading-snug text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
+            <span dir={rtl ? 'rtl' : 'ltr'} className={`mt-2 text-[13.5px] md:text-[14.5px] font-bold leading-snug text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
             {meta && <span className="block text-[11px] text-gray-400 mt-0.5 truncate">{meta}</span>}
         </Link>
     );
@@ -279,4 +279,77 @@ export function ShareOnDark({ title }) {
         } catch { /* share sheet closed */ }
     };
     return <SecondaryAction icon={copied ? Check : Share2} onClick={share}>{copied ? 'Copied' : 'Share'}</SecondaryAction>;
+}
+
+/** Overview-page controls: search, language chips and sort in one compact block. */
+export function FilterBar({ search, onSearch, placeholder = 'Search…', options = [], active, onChange, sortDesc, onSort, extra }) {
+    return (
+        <div className="px-5 md:px-8">
+            <div className="max-w-6xl mx-auto bg-white rounded-[22px] p-2.5 md:p-3 flex flex-col md:flex-row md:items-center gap-2.5">
+                <label className="relative flex-1">
+                    <span className="sr-only">{placeholder}</span>
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder={placeholder}
+                        className="w-full h-11 rounded-full bg-brand-sand pl-10 pr-4 text-[13.5px] outline-none border border-transparent focus:bg-white focus:border-brand-gold/40" />
+                </label>
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    {options.map((o) => (
+                        <button key={o} type="button" onClick={() => onChange(o)} aria-pressed={active === o}
+                            className={`ui-press shrink-0 h-9 px-4 rounded-full text-[12.5px] font-bold transition-colors ${active === o ? 'bg-brand-brown-dark text-white' : 'bg-brand-sand text-brand-brown-dark hover:bg-brand-gold/15'}`}>{o}</button>
+                    ))}
+                    {extra}
+                    {onSort && (
+                        <button type="button" onClick={onSort} aria-label={sortDesc ? 'Show oldest first' : 'Show newest first'}
+                            className="ui-press shrink-0 inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-brand-sand text-[12.5px] font-bold text-brand-brown-dark hover:text-brand-gold">
+                            <ArrowUpDown className="w-3.5 h-3.5" /> <span className="hidden sm:inline">{sortDesc ? 'Newest' : 'Oldest'}</span>
+                        </button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/** Horizontal shelf (series, playlists, collections) with a See all link. */
+export function Shelf({ title, href, children }) {
+    return (
+        <section className="pt-6 md:pt-10">
+            <div className="max-w-6xl mx-auto">
+                <div className="px-5 md:px-8 flex items-end justify-between mb-3">
+                    <h2 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark">{title}</h2>
+                    {href && <Link href={href} className="text-[12.5px] text-gray-500 hover:text-brand-gold inline-flex items-center">See all <ChevronRight className="w-4 h-4" /></Link>}
+                </div>
+                <div className="flex gap-3 md:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar px-5 md:px-8 pb-1 scroll-px-5">{children}</div>
+            </div>
+        </section>
+    );
+}
+
+/** Card on a shelf (app: Featured card). */
+export function ShelfCard({ href, image, title, kind, count, shape = 'square', grid = false }) {
+    const rtl = isArabic(title);
+    return (
+        <Link href={href} data-reveal={grid ? '' : undefined} className={`ui-lift group rounded-[22px] bg-white p-2 ${grid ? 'block w-full' : 'snap-start shrink-0 w-[160px] md:w-[210px]'}`}>
+            <span className={`relative block ${shape === 'book' ? 'aspect-[2/3]' : 'aspect-square'} rounded-2xl overflow-hidden bg-brand-sand`}>
+                {image && <Image src={image} alt="" fill sizes="220px" className="object-cover group-hover:scale-105 transition-transform duration-500" />}
+                {typeof count === 'number' && <span className="absolute right-2 bottom-2 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur text-white text-[10px] font-bold">{count}</span>}
+            </span>
+            <span className="block px-1.5 pt-2.5 pb-1.5">
+                {kind && <span className="block text-[9.5px] font-bold uppercase tracking-wider text-brand-gold">{kind}</span>}
+                <span dir={rtl ? 'rtl' : 'ltr'} className={`mt-0.5 leading-tight text-brand-brown-dark line-clamp-2 ${rtl ? 'font-tajawal font-bold text-[14px] text-right' : 'font-agency text-[16.5px] md:text-[18px]'}`}>{title}</span>
+            </span>
+        </Link>
+    );
+}
+
+/** "Showing x of y" + Load more. */
+export function LoadMore({ shown, total, onMore, noun = 'items' }) {
+    return (
+        <div className="pt-5 pb-2 text-center">
+            <p className="text-[11.5px] font-bold text-gray-400">Showing {shown} of {total} {noun}</p>
+            {shown < total && (
+                <button type="button" onClick={onMore} className="ui-press mt-3 h-11 px-6 rounded-full bg-white text-[13px] font-bold text-brand-brown-dark hover:text-brand-gold">Load more</button>
+            )}
+        </div>
+    );
 }

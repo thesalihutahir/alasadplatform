@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
+import { DarkHero } from '@/components/site/ui';
+import { FilterBar, Shelf, ShelfCard, ItemRow, EmptyState, LoadMore } from '@/components/site/detail';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -122,221 +123,36 @@ export default function PodcastsPage() {
                 {/* 1. HERO SECTION */}
                 <DarkHero image="/images/heroes/media-podcasts-hero.webp" title={"Podcast Library"} subtitle={"Series, discussions, and reflections, curated by language and theme."} badge="Podcast Archive" />
 
+                <FilterBar search={searchTerm} onSearch={setSearchTerm} placeholder="Search episodes…"
+                    options={filters} active={activeFilter} onChange={setActiveFilter}
+                    sortDesc={sortOrder === 'desc'} onSort={() => setSortOrder((p) => (p === 'desc' ? 'asc' : 'desc'))} />
+
                 {loading ? (
-                    <div className="flex justify-center items-center py-10 md:py-20">
-                        <Loader size="md" />
-                    </div>
+                    <div className="flex justify-center items-center py-16"><Loader size="md" /></div>
                 ) : (
                     <>
-{/* 2. SERIES SHELF */}
-                        {shows.length > 0 && (
-                            <section className="px-5 md:px-12 lg:px-24 mb-6 border-b border-gray-100 pb-6 md:pb-12 md:mb-16">
-                                <div className="flex items-center justify-between mb-6">
-                                    <h2 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">
-                                        Featured Shows
-                                    </h2>
-                                    <Link
-                                        href="/media/podcasts/shows"
-                                        className="text-xs font-bold text-gray-500 hover:text-brand-gold transition-colors flex items-center gap-1"
-                                    >
-                                        View All <ChevronRight className="w-3 h-3" />
-                                    </Link>
-                                </div>
-
-                                <div className="flex overflow-x-auto gap-4 pb-2 scrollbar-hide snap-x">
-                                    {shows
-                                        .sort((a, b) => (b.count || 0) - (a.count || 0))
-                                        .slice(0, 5)
-                                        .map((show) => (
-                                            <Link
-                                                key={show.id}
-                                                href={`/media/podcasts/shows/${show.id}`}
-                                                className="snap-center flex-shrink-0 w-[160px] group"
-                                            >
-                                                <div className="relative w-full aspect-[4/3] bg-gray-100 rounded-xl overflow-hidden mb-3 border border-gray-100 group-hover:border-brand-gold/30 transition-all">
-                                                    <Image
-                                                        src={show.cover || "/fallback.webp"}
-                                                        alt={show.title}
-                                                        fill
-                                                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                                    />
-                                                    <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-sm text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 border border-white/10">
-                                                        <ListMusic className="w-3 h-3 text-brand-gold" /> {show.count || 0}
-                                                    </div>
-                                                </div>
-                                                <h3
-                                                    className="font-bold text-sm text-brand-brown-dark leading-tight line-clamp-2 group-hover:text-brand-gold transition-colors"
-                                                    dir={getDir(show.title)} lang={(getDir(show.title)) === 'rtl' ? 'ar' : undefined}
-                                                >
-                                                    {show.title}
-                                                </h3>
-                                            </Link>
-                                        ))}
-                                </div>
-                            </section>
+                        {shows.length > 0 && !searchTerm && (
+                            <Shelf title="Shows" href="/media/podcasts/shows">
+                                {[...shows].sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 8).map((g) => (
+                                    <ShelfCard key={g.id} href={`/media/podcasts/shows/${g.id}`} image={g.cover || '/fallback.webp'} kind={`${g.category || ''} show`.trim()} title={g.title} count={typeof g.count === 'number' ? g.count : undefined} />
+                                ))}
+                            </Shelf>
                         )}
 
-                        {/* 3. CONTROL BAR */}
-                        <section className="px-6 md:px-12 lg:px-24 mb-7 flex flex-col lg:flex-row gap-5 items-start md:mb-12 md:gap-12">
-
-                            {/* LEFT RAIL */}
-                            <div className="w-full lg:w-[280px] lg:sticky lg:top-24 flex-shrink-0 space-y-8">
-
-                                <div>
-                                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Search</h3>
-                                    <div className="relative group">
-                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-brand-gold transition-colors" />
-                                        <input
-                                            type="text"
-                                            placeholder="Find an episode..."
-                                            value={searchTerm}
-                                            onChange={(e) => setSearchTerm(e.target.value)}
-                                            className="w-full pl-9 pr-8 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-gold/50 transition-all shadow-sm"
-                                        />
-                                        {searchTerm && (
-                                            <button
-                                                onClick={() => setSearchTerm('')}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors"
-                                            >
-                                                <X className="w-3 h-3" />
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Filter By</h3>
-                                    <div className="flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 scrollbar-hide">
-                                        {filters.map((filter) => (
-                                            <button
-                                                key={filter}
-                                                onClick={() => setActiveFilter(filter)}
-                                                className={`px-3 py-1.5 lg:px-4 lg:py-2 rounded-lg text-xs lg:text-sm font-bold text-left transition-all flex items-center justify-between group flex-shrink-0 whitespace-nowrap ${
-                                                    activeFilter === filter
-                                                        ? 'bg-brand-brown-dark text-white shadow-md'
-                                                        : 'bg-white border border-gray-100 text-gray-600 hover:bg-gray-50 hover:text-brand-brown-dark'
-                                                }`}
-                                            >
-                                                {filter}
-                                                {activeFilter === filter && <div className="w-1.5 h-1.5 rounded-full bg-brand-gold hidden lg:block"></div>}
-                                            </button>
+                        <section className="pt-6 md:pt-10 px-5 md:px-8">
+                            <div className="max-w-6xl mx-auto">
+                                <h2 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-3">{searchTerm ? 'Results' : 'All episodes'}</h2>
+                                {visibleEpisodes.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4">
+                                        {visibleEpisodes.map((item) => (
+                                            <ItemRow key={item.id} href={`/media/podcasts/play/${item.id}`} image={item.thumbnail || '/fallback.webp'} shape="wide"
+                                                badge={item.category} title={item.title} meta={[formatDate(item.date), item.show].filter(Boolean).join(' · ')} />
                                         ))}
                                     </div>
-                                </div>
-                            </div>
-{/* RIGHT: RESULTS LIST */}
-                            <div className="flex-grow w-full">
-
-                                {/* Header Row */}
-                                <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-                                    <h2 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">Recent Episodes</h2>
-                                    <button
-                                        onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
-                                        className="flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-brand-brown-dark transition-colors"
-                                    >
-                                        <ArrowUpDown className="w-3 h-3" />
-                                        {sortOrder === 'desc' ? 'Newest' : 'Oldest'}
-                                    </button>
-                                </div>
-
-                                {/* LIST ROWS */}
-                                {visibleEpisodes.length > 0 ? (
-                                    <div className="flex flex-col gap-4">
-                                        {visibleEpisodes.map((ep) => {
-                                            const dir = getDir(ep.title);
-                                            const isExpanded = expandedIds.has(ep.id);
-                                            return (
-                                                <Link
-                                                    key={ep.id}
-                                                    href={`/media/podcasts/play/${ep.id}`}
-                                                    className="group relative flex items-start gap-4 p-3 rounded-xl border border-gray-100 hover:shadow-md hover:border-brand-gold/20 transition-all duration-300 bg-white"
-                                                >
-                                                    {/* Thumbnail */}
-                                                    <div className="relative w-32 aspect-video rounded-lg overflow-hidden bg-black flex-shrink-0 border border-gray-50">
-                                                        <Image
-                                                            src={ep.thumbnail || "/fallback.webp"}
-                                                            alt={ep.title}
-                                                            fill
-                                                            className="object-cover opacity-90 group-hover:opacity-100 scale-110 group-hover:scale-125 transition-transform duration-700"
-                                                        />
-                                                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <div className="w-8 h-8 bg-black/50 backdrop-blur rounded-full flex items-center justify-center text-white border border-white/10">
-                                                                <Play className="w-3 h-3 fill-current ml-0.5" />
-                                                            </div>
-                                                        </div>
-                                                        {ep.duration && (
-                                                            <div className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 rounded">
-                                                                {ep.duration}
-                                                            </div>
-                                                        )}
-                                                    </div>
-
-                                                    {/* Info Stack */}
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
-                                                        <div className="flex flex-wrap items-center gap-2 mb-1" dir="ltr">
-                                                            <span className="text-[9px] font-bold text-brand-gold border border-brand-gold/20 px-1.5 py-0.5 rounded uppercase tracking-wider">
-                                                                {ep.category || 'Podcast'}
-                                                            </span>
-                                                            <span className="text-[10px] text-gray-400 font-medium flex items-center gap-1">
-                                                                <Calendar className="w-3 h-3" /> {formatDate(ep.date)}
-                                                            </span>
-                                                            {ep.show && (
-                                                                <span className="text-[10px] text-gray-400 font-medium flex items-center gap-1 truncate">
-                                                                    <Mic className="w-3 h-3" /> {ep.show}
-                                                                </span>
-                                                            )}
-                                                        </div>
-
-                                                        <div className="relative pr-6">
-                                                            <h4 className={`text-sm md:text-base font-bold text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${dir === 'rtl' ? 'font-tajawal' : 'font-lato'}`}>
-                                                                {ep.title}
-                                                            </h4>
-
-                                                            {/* Expand Button */}
-                                                            <button
-                                                                onClick={(e) => toggleExpand(e, ep.id)}
-                                                                aria-label="Show full title"
-                                                                className="absolute right-0 top-0 p-1 text-gray-300 hover:text-brand-gold transition-colors"
-                                                            >
-                                                                {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-center md:py-16">
-                                        <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-3 shadow-sm text-gray-300">
-                                            <Search className="w-5 h-5" />
-                                        </div>
-                                        <h3 className="font-agency text-lg text-gray-500">No episodes found</h3>
-                                        <p className="text-xs text-gray-400 mt-1">Try clearing filters or search terms.</p>
-                                        <button
-                                            onClick={() => { setSearchTerm(''); setActiveFilter('All Episodes'); }}
-                                            className="mt-4 text-xs font-bold text-brand-gold hover:underline"
-                                        >
-                                            Clear All Filters
-                                        </button>
-                                    </div>
+                                    <EmptyState icon={Search} title="No episodes found" text="Try another word, or choose All." />
                                 )}
-
-                                {/* FOOTER STATUS & LOAD MORE */}
-                                <div className="py-10 text-center space-y-4">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                                        Showing {visibleEpisodes.length} of {filteredEpisodes.length} Episodes
-                                    </p>
-                                    {visibleCount < sortedEpisodes.length && (
-                                        <button
-                                            onClick={() => setVisibleCount(prev => prev + 6)}
-                                            className="px-8 py-2.5 bg-white border border-gray-200 text-brand-brown-dark rounded-full font-bold text-xs hover:border-brand-brown-dark transition-all uppercase tracking-wider shadow-sm"
-                                        >
-                                            Load More Episodes
-                                        </button>
-                                    )}
-                                </div>
-
+                                <LoadMore shown={visibleEpisodes.length} total={sortedEpisodes.length} onMore={() => setVisibleCount((n) => n + 10)} noun="episodes" />
                             </div>
                         </section>
                     </>

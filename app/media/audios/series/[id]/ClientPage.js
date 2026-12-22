@@ -115,7 +115,7 @@ const handleDownload = async (e, audioItem) => {
     }
 
     const filename = audioItem.fileName || `${audioItem.title || 'audio'}.mp3`;
-    window.location.href = buildForcedDownloadUrl(audioItem.audioUrl, filename);
+    window.location.assign(buildForcedDownloadUrl(audioItem.audioUrl, filename));
 };
     const toggleSortOrder = () => {
         setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'));

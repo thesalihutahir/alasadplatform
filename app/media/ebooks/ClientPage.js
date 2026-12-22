@@ -5,13 +5,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
+import { DarkHero } from '@/components/site/ui';
+import { FilterBar, Shelf, ShelfCard, BookCard, EmptyState, LoadMore } from '@/components/site/detail';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { getDocs } from '@/lib/publicReads';
-import { Book, Download, Library, Filter, Loader2, ChevronRight, Globe, Lock, Building2, ChevronDown, Check } from 'lucide-react';
+import { Book, Download, Library, Filter, Loader2, ChevronRight, Globe, Lock, Building2, ChevronDown, Check, BookOpen } from 'lucide-react';
 
 // --- CUSTOM SELECT COMPONENT (Internal) ---
 const CustomFilterSelect = ({ options, value, onChange, icon: Icon, placeholder }) => {
@@ -79,6 +80,7 @@ export default function EbooksPage() {
     
     // Filters
     const [activeLang, setActiveLang] = useState("All");
+    const [bookSearch, setBookSearch] = useState("");
     const [activeAccess, setActiveAccess] = useState("All"); 
     const [activePublisher, setActivePublisher] = useState("All"); 
     
@@ -165,7 +167,8 @@ export default function EbooksPage() {
         return storedCount || 0;
     };
 
-    const visibleBooks = filteredBooks.slice(0, visibleCount);
+    const q = bookSearch.trim().toLowerCase();
+    const shownBooks = q ? filteredBooks.filter((b) => `${b.title || ''} ${b.author || ''}`.toLowerCase().includes(q)) : filteredBooks;
 
     return (
         <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
@@ -173,183 +176,46 @@ export default function EbooksPage() {
 
             <main className="flex-grow pb-16">
 
-                {/* 1. HERO SECTION */}
-                <LightHero image="/images/heroes/media-ebooks-hero.webp" title={"eBooks & Publications"} subtitle={"Read and download scholarly articles, books, and pamphlets. Build your digital Islamic library today."} />
+                <DarkHero image="/images/heroes/media-ebooks-hero.webp" title="eBooks & Publications" subtitle="Read and download books, papers and pamphlets, free." badge="Library" />
+
+                <FilterBar search={bookSearch} onSearch={setBookSearch} placeholder="Search books or authors…"
+                    options={languages} active={activeLang} onChange={setActiveLang} />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-10 md:py-20">
-                        <Loader size="md" />
-                    </div>
+                    <div className="flex justify-center items-center py-16"><Loader size="md" /></div>
                 ) : (
                     <>
-                        {/* 2. PRIMARY LANGUAGE FILTER */}
-                        <section className="px-6 md:px-12 lg:px-24 mb-10 max-w-7xl mx-auto">
-                            <div className="flex justify-center">
-                                <div className="bg-white p-2 rounded-full shadow-sm border border-gray-100 flex gap-2">
-                                    {languages.map((lang) => (
-                                        <button 
-                                            key={lang} 
-                                            onClick={() => setActiveLang(lang)}
-                                            className={`px-6 py-2 rounded-full text-xs font-bold transition-all ${
-                                                activeLang === lang 
-                                                ? 'bg-brand-brown-dark text-white shadow-md' 
-                                                : 'bg-transparent text-gray-500 hover:bg-gray-50'
-                                            }`}
-                                        >
-                                            {lang}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* 3. FEATURED COLLECTIONS */}
-                        {filteredCollections.length > 0 && (
-                            <section className="px-6 md:px-12 lg:px-24 mb-7 md:mb-20 max-w-7xl mx-auto">
-                                <div className="flex justify-between items-end mb-6 border-b border-gray-100 pb-2">
-                                    <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">
-                                        Featured Collections
-                                    </h2>
-                                    <Link href="/media/ebooks/collections" className="text-xs font-bold text-gray-400 uppercase tracking-widest hidden md:flex items-center gap-1 hover:text-brand-gold transition-colors">
-                                        View All <ChevronRight className="w-3 h-3" />
-                                    </Link>
-                                </div>
-
-                                <div className="flex overflow-x-auto gap-4 pb-6 md:grid md:grid-cols-3 md:gap-8 scrollbar-hide snap-x pt-2 pl-2">
-                                    {filteredCollections.slice(0, 3).map((col) => (
-                                        <Link 
-                                            href={`/media/ebooks/collections/${col.id}`}
-                                            key={col.id} 
-                                            className="snap-center min-w-[240px] md:min-w-0 bg-white rounded-2xl p-4 flex items-center gap-4 cursor-pointer group hover:bg-brand-sand/40 transition-colors border border-gray-100 hover:border-brand-gold/20 shadow-sm"
-                                        >
-                                            <div className="relative w-20 h-28 md:w-24 md:h-32 flex-shrink-0 shadow-lg group-hover:shadow-2xl transition-all duration-300 transform group-hover:-translate-y-1 group-hover:rotate-2">
-                                                <Image 
-                                                    src={col.cover || "/fallback.webp"} 
-                                                    alt={col.title} 
-                                                    fill 
-                                                    className="object-cover rounded-md"
-                                                />
-                                                {/* Stack Effect */}
-                                                <div className="absolute top-1 -right-1 w-full h-full bg-gray-200 rounded-md -z-10 border border-gray-300"></div>
-                                                <div className="absolute top-2 -right-2 w-full h-full bg-gray-100 rounded-md -z-20 border border-gray-300"></div>
-                                            </div>
-
-                                            <div>
-                                                <h3 className="font-bold text-[14px] md:text-[15px] leading-snug text-brand-brown-dark group-hover:text-brand-gold transition-colors line-clamp-2">
-                                                    {col.title}
-                                                </h3>
-                                                <p className="text-xs text-gray-500 mt-2 font-bold uppercase tracking-wider flex items-center gap-1">
-                                                    <Library className="w-3 h-3" /> {getCollectionBookCount(col.title, col.bookCount)} Books
-                                                </p>
-                                            </div>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </section>
+                        {filteredCollections.length > 0 && !bookSearch && (
+                            <Shelf title="Collections" href="/media/ebooks/collections">
+                                {filteredCollections.slice(0, 8).map((col) => (
+                                    <ShelfCard key={col.id} href={`/media/ebooks/collections/${col.id}`} image={col.cover || '/fallback.webp'} shape="book" kind={`${col.category || ''} collection`.trim()} title={col.title} count={getCollectionBookCount(col.title, col.bookCount)} />
+                                ))}
+                            </Shelf>
                         )}
 
-                        {/* 4. SOFT FILTERS & BOOKS GRID */}
-                        <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                             <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 md:mb-8 gap-4">
-                                <h2 className="font-agency text-[21px] md:text-3xl text-brand-brown-dark">
-                                    Recent Uploads
-                                </h2>
-                                
-                                {/* Soft Filters with Custom Select */}
-                                <div className="flex flex-wrap gap-3">
-                                    <CustomFilterSelect 
-                                        options={accessOptions}
-                                        value={activeAccess}
-                                        onChange={setActiveAccess}
-                                        icon={Lock}
-                                        placeholder="Access Type"
-                                    />
-                                    <CustomFilterSelect 
-                                        options={publisherOptions}
-                                        value={activePublisher}
-                                        onChange={setActivePublisher}
-                                        icon={Building2}
-                                        placeholder="Publisher"
-                                    />
+                        <section className="pt-6 md:pt-10 px-5 md:px-8">
+                            <div className="max-w-6xl mx-auto">
+                                <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+                                    <h2 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark">{bookSearch ? 'Results' : 'All books'}</h2>
+                                    <div className="flex flex-wrap gap-2">
+                                        <CustomFilterSelect options={accessOptions} value={activeAccess} onChange={setActiveAccess} icon={Lock} placeholder="Access" />
+                                        <CustomFilterSelect options={publisherOptions} value={activePublisher} onChange={setActivePublisher} icon={Building2} placeholder="Publisher" />
+                                    </div>
                                 </div>
+                                {shownBooks.length > 0 ? (
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-5 md:gap-x-6 md:gap-y-8">
+                                        {shownBooks.slice(0, visibleCount).map((book) => (
+                                            <BookCard key={book.id} href={`/media/ebooks/read/${book.id}`} cover={book.coverUrl || '/fallback.webp'} title={book.title} meta={book.author} badge={book.language} />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <EmptyState icon={BookOpen} title="No books found" text="Try another word, or choose All." />
+                                )}
+                                <LoadMore shown={Math.min(visibleCount, shownBooks.length)} total={shownBooks.length} onMore={() => setVisibleCount((n) => n + 10)} noun="books" />
                             </div>
-
-                            {visibleBooks.length > 0 ? (
-                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-8 md:gap-x-8 md:gap-y-12">
-                                    {visibleBooks.map((book) => (
-                                        <div key={book.id} className="group flex flex-col items-start cursor-pointer">
-
-                                            {/* Book Cover Card */}
-                                            <div className="relative w-full aspect-[2/3] bg-gray-200 rounded-lg md:rounded-xl overflow-hidden shadow-md mb-4 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl border border-gray-100">
-                                                <Image
-                                                    src={book.coverUrl || "/fallback.webp"}
-                                                    alt={book.title}
-                                                    fill
-                                                    className="object-cover"
-                                                />
-
-                                                {/* Hover Overlay */}
-                                                <Link 
-                                                    href={`/media/ebooks/read/${book.id}`}
-                                                    className="absolute inset-0 bg-brand-brown-dark/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3 backdrop-blur-[1px]"
-                                                >
-                                                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-brown-dark hover:bg-brand-gold hover:text-white transition-colors shadow-lg transform hover:scale-110">
-                                                        <Book className="w-5 h-5" />
-                                                    </div>
-                                                    <span className="text-white text-xs font-bold uppercase tracking-widest">Read Details</span>
-                                                </Link>
-
-                                                {/* Language Badge */}
-                                                <div className="absolute top-2 left-2 bg-black/70 text-white text-[9px] md:text-[10px] font-bold px-2 py-1 rounded backdrop-blur-md shadow-sm pointer-events-none">
-                                                    {book.language}
-                                                </div>
-                                            </div>
-
-                                            {/* Book Info */}
-                                            <Link href={`/media/ebooks/read/${book.id}`} className="block w-full">
-                                                <h3 className="font-bold text-[14px] md:text-[15px] leading-snug text-brand-brown-dark mb-1 group-hover:text-brand-gold transition-colors line-clamp-2">
-                                                    {book.title}
-                                                </h3>
-                                                <p className="font-lato text-xs md:text-sm text-gray-500 mb-2 line-clamp-1">
-                                                    by {book.author}
-                                                </p>
-
-                                                <div className="mt-auto flex flex-wrap items-center gap-2">
-                                                    <span className="text-[9px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded border border-gray-200 uppercase">
-                                                        {book.fileFormat || 'PDF'}
-                                                    </span>
-                                                    {book.year && (
-                                                        <span className="text-[9px] font-bold text-gray-400">
-                                                            {book.year}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </Link>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="text-center py-12 text-gray-400">
-                                    <Book className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                                    <p>No books found matching your criteria.</p>
-                                </div>
-                            )}
                         </section>
-
-                        {/* 6. LOAD MORE */}
-                        {visibleCount < filteredBooks.length && (
-                            <section className="py-12 text-center">
-                                <button 
-                                    onClick={() => setVisibleCount(prev => prev + 10)}
-                                    className="px-8 py-3 bg-white border border-gray-200 text-brand-brown-dark rounded-full font-bold text-sm hover:bg-brand-brown-dark hover:text-white transition-colors shadow-sm uppercase tracking-wide"
-                                >
-                                    Load More Books
-                                </button>
-                            </section>
-                        )}
                     </>
                 )}
-
             </main>
 
             <Footer />
