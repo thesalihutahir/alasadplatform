@@ -87,6 +87,7 @@ await t('going live sets the public status, notifies once, and ending clears it'
   assert.equal(r.notified, true);
   assert.deepEqual(w.pushes, [{ topic: 'all', title: 'We are live now', body: 'Tafsir night', image: null, path: '/live' }]);
   const pub = w.docs.get('general_settings/live');
+  assert.equal(pub.orientation, 'landscape');
   assert.equal(pub.active, true); assert.equal(pub.title, 'Tafsir night');
   assert.ok(!JSON.stringify(pub).includes(KEY), 'the key never reaches the public doc');
   // again (reconnect / add link): no second notification
@@ -148,6 +149,8 @@ await t('public status: an old "live" flag counts as over; embed picks the video
   assert.equal(publicStatus({ active: true, startedAt: new Date(now - (MAX_LIVE_HOURS * 3600_000 + 1)) }, now).active, false);
   assert.equal(publicStatus({ active: true }, now).active, false);
   assert.equal(publicStatus(null, now).active, false);
+  assert.equal(publicStatus({ active: true, startedAt: now }, now).orientation, 'landscape');
+  assert.equal(publicStatus({ orientation: 'portrait' }, now).orientation, 'portrait');
   assert.match(facebookEmbed({ videoUrl: 'https://www.facebook.com/a/videos/1/' }), /^https:\/\/www\.facebook\.com\/plugins\/video\.php\?href=https%3A/);
   assert.match(facebookEmbed({ pageUrl: 'https://www.facebook.com/alasad' }), /plugins\/page\.php/);
   assert.equal(facebookEmbed({}), '');

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { doc } from 'firebase/firestore';
 import { Facebook, Radio, PlayCircle, ExternalLink } from 'lucide-react';
@@ -30,7 +31,7 @@ export default function LivePage() {
   }, []);
 
   const watchUrl = live.videoUrl || pageUrl || FALLBACK_PAGE;
-  const embed = live.active ? facebookEmbed({ videoUrl: live.videoUrl, pageUrl }) : '';
+  const embed = live.active && live.videoUrl ? facebookEmbed({ videoUrl: live.videoUrl }) : '';
 
   return (
     <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
@@ -49,22 +50,33 @@ export default function LivePage() {
                   <span className="text-[12px] text-white/60">{since(live.startedAt)}</span>
                 </div>
                 <h1 className="px-4 md:px-6 pb-3 font-agency text-[22px] md:text-3xl leading-tight">{live.title || 'We are live'}</h1>
-                {live.videoUrl ? (
-                  <div className="relative w-full aspect-video bg-black">
+                {/* Landscape (16:9) frame, or a 9:16 one when the phone streams upright: Facebook's player when the live link is known,
+                    otherwise a branded card that opens the live on Facebook. */}
+                <div className={live.orientation === 'portrait'
+                  ? 'relative mx-auto aspect-[9/16] h-[min(78vh,720px)] max-w-full bg-black'
+                  : 'relative mx-auto w-full max-w-[calc(72vh*16/9)] aspect-video bg-black'}>
+                  {live.videoUrl ? (
                     <iframe src={embed} title={live.title || 'Live video'} className="absolute inset-0 w-full h-full border-0"
                       allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen />
-                  </div>
-                ) : embed ? (
-                  <div className="bg-white flex justify-center">
-                    <iframe src={embed} title="Our Facebook Page" className="w-full max-w-[500px] h-[700px] border-0" allow="encrypted-media; picture-in-picture; web-share" />
-                  </div>
-                ) : null}
+                  ) : (
+                    <a href={watchUrl} target="_blank" rel="noopener noreferrer" className="group absolute inset-0 flex items-center justify-center">
+                      <Image src="/images/chairman/sheikh2.webp" alt="" fill sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover opacity-45" />
+                      <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/40" aria-hidden="true" />
+                      <span className="relative flex flex-col items-center gap-3 text-center px-6">
+                        <span className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-[#1877F2] flex items-center justify-center shadow-xl transition-transform group-hover:scale-105">
+                          <PlayCircle className="w-8 h-8 md:w-10 md:h-10" />
+                        </span>
+                        <span className="text-[14px] md:text-lg font-bold">Tap to watch live on Facebook</span>
+                      </span>
+                    </a>
+                  )}
+                </div>
                 <div className="flex flex-wrap items-center gap-2.5 px-4 md:px-6 py-4">
                   <a href={watchUrl} target="_blank" rel="noopener noreferrer"
                     className="ui-press inline-flex items-center gap-2 rounded-full bg-[#1877F2] px-5 py-2.5 text-[13px] font-bold">
                     <Facebook className="w-4 h-4" /> Watch on Facebook <ExternalLink className="w-3.5 h-3.5 opacity-70" />
                   </a>
-                  {!live.videoUrl && <p className="text-[12px] text-white/60">The live video is at the top of our Facebook Page.</p>}
+                  {!live.videoUrl && <p className="text-[12px] text-white/60">The live is at the top of our Facebook Page.</p>}
                 </div>
               </div>
             ) : (
