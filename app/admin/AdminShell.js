@@ -9,6 +9,7 @@ import LogoReveal from '@/components/logo-reveal';
 import LionHead from '@/components/LionHead';
 import AccessRestricted from '@/components/AccessRestricted';
 import VersionHistory from '@/components/admin/VersionHistory';
+import NotificationsBell from '@/components/admin/NotificationsBell';
 import { NAV_GROUPS, guardFor, titleFor, EDIT_ROUTE_COLLECTIONS } from '@/lib/adminNav';
 import { can } from '@/lib/permissions';
 import { RESTRICTED_MESSAGE } from '@/lib/permissions';
@@ -93,7 +94,10 @@ export default function AdminShell({ children }) {
                         <button onClick={() => setIsSidebarOpen(false)} aria-label="Close menu" className="lg:hidden text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
                         <span className="font-agency text-lg tracking-wide pt-1 whitespace-nowrap">Admin Panel</span>
                     </div>
-                    <LionHead className="h-10 w-auto shrink-0 text-[#d17600]" />
+                    <div className="flex items-center gap-3 shrink-0">
+                        <NotificationsBell tone="dark" media="(min-width: 1024px)" />
+                        <LionHead className="h-10 w-auto shrink-0 text-[#d17600]" />
+                    </div>
                 </div>
 
                 <nav className="flex-grow min-h-0 p-4 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-white/20">
@@ -155,7 +159,8 @@ export default function AdminShell({ children }) {
                         <button onClick={() => setIsSidebarOpen(true)} aria-label="Open menu" className="w-10 h-10 flex items-center justify-center bg-[#F8F6F2] rounded-full text-[#432e16] hover:bg-[#d17600]/10"><Menu className="w-5 h-5" /></button>
                         <span className="font-agency text-xl text-[#432e16] pt-1 truncate min-w-0">{pageTitle}</span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
+                        <NotificationsBell media="(max-width: 1023.98px)" />
                         <button onClick={() => logout()} aria-label="Sign out" title="Sign out" className="p-2 rounded-lg text-red-500 hover:bg-red-50"><LogOut className="w-5 h-5" /></button>
                         <Link href="/admin/profile" aria-label="My profile" className="relative w-9 h-9 rounded-full bg-[#432e16] text-white flex items-center justify-center text-sm font-bold overflow-hidden ring-2 ring-[#d17600]/30">
                             {user?.photoURL ? <Image src={user.photoURL} alt="" fill sizes="36px" className="object-cover" /> : <span>{getInitials(user?.displayName)}</span>}

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Users, Globe, ChevronRight, Briefcase, LayoutTemplate, ShieldAlert, BarChart3, Power, Lock, BookOpenText, Building2 } from 'lucide-react';
+import { Users, Globe, ChevronRight, Briefcase, LayoutTemplate, ShieldAlert, BarChart3, Power, Lock, BookOpenText, Building2, Quote } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import PageHeader from '@/components/admin/PageHeader';
 
@@ -10,6 +10,7 @@ const OPTIONS = [
     { title: 'Contact & Social', description: 'Office address, phone numbers, emails and social media links shown across the site.', icon: Globe, href: '/admin/settings/contact', color: 'text-blue-600', bg: 'bg-blue-50', cap: 'settings.read' },
     { title: 'Homepage', description: 'Hero section, announcement ticker, featured content and which sections appear.', icon: LayoutTemplate, href: '/admin/settings/homepage', color: 'text-emerald-600', bg: 'bg-emerald-50', cap: 'settings.read' },
     { title: 'About & Mission', description: 'About text in English, Hausa and Arabic, mission, vision and photos. Also feeds the homepage and the apps.', icon: BookOpenText, href: '/admin/settings/about', color: 'text-amber-700', bg: 'bg-amber-50', cap: 'settings.read' },
+    { title: 'Chairman’s Message', description: 'The chairman’s photo, name and message on the About page and in the apps.', icon: Quote, href: '/admin/settings/chairman', color: 'text-[#d17600]', bg: 'bg-orange-50', cap: 'settings.read' },
     { title: 'Partner Logos', description: 'Partner organisations and logos for the About page. Hidden while the list is empty.', icon: Building2, href: '/admin/settings/partner-logos', color: 'text-teal-600', bg: 'bg-teal-50', cap: 'settings.read' },
     { title: 'Media Team', description: 'Team members displayed on the contact page.', icon: Users, href: '/admin/settings/team', color: 'text-purple-600', bg: 'bg-purple-50', cap: 'directory.read' },
     { title: 'Leadership', description: 'Executive profiles for the "About Us" leadership section.', icon: Briefcase, href: '/admin/settings/leadership', color: 'text-amber-600', bg: 'bg-amber-50', cap: 'directory.read' },

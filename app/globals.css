@@ -148,6 +148,13 @@ html {
   hyphens: manual;                /* Arabic is never hyphenated */
   word-spacing: normal;
 }
+/* OWNER RULE (22 Dec 2026): Arabic long write-ups use Amiri (the blog font); Tajawal is only
+   for headings and short lines. Typeset blocks set lang/dir themselves, so this covers every one. */
+.typeset:lang(ar), .typeset[dir="rtl"] { font-family: 'Amiri', serif; }
+/* Admin forms: Arabic paragraphs are typed in Amiri, short Arabic fields in Tajawal */
+textarea[dir="rtl"], [dir="rtl"] textarea { font-family: 'Amiri', serif; font-size: 17px; line-height: 1.8; }
+input[dir="rtl"], [dir="rtl"] input:not([type="checkbox"]):not([type="radio"]) { font-family: 'Tajawal', sans-serif; }
+
 /* Short or centred blocks inside long text keep their own alignment */
 .typeset h1, .typeset h2, .typeset h3, .typeset h4, .typeset h5, .typeset h6,
 .typeset figcaption, .typeset th, .typeset td, .typeset pre { text-align: start; -webkit-hyphens: manual; hyphens: manual; }

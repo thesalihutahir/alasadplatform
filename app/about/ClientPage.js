@@ -11,7 +11,8 @@ import { db } from '@/lib/firebase';
 import { collection, query, orderBy, where, doc } from 'firebase/firestore';
 import { getDocs, getDoc } from '@/lib/publicReads';
 import { ABOUT_LANGS, mergeAbout, paragraphs, partnerList } from '@/lib/aboutContent';
-import { Quote, Target, Eye, Heart, Book, Star, Users, Loader2, GraduationCap, Radio, HandHeart, MapPin, CalendarDays, BadgeCheck, Sparkles, ExternalLink } from 'lucide-react';
+import { mergeChairman, chairmanText, CHAIRMAN_LABELS } from '@/lib/chairmanContent';
+import { Target, Eye, Heart, Book, Star, Users, Loader2, GraduationCap, Radio, HandHeart, MapPin, CalendarDays, BadgeCheck, Sparkles, ExternalLink } from 'lucide-react';
 
 // Section labels for the translated part of the page.
 const LABELS = {
@@ -34,6 +35,7 @@ export default function AboutPage() {
     const [about, setAbout] = useState(() => mergeAbout(null));
     const [partners, setPartners] = useState([]);
     const [lang, setLang] = useState('en');
+    const [chairman, setChairman] = useState(() => mergeChairman(null));
 
     useEffect(() => {
         const load = async () => {
@@ -49,14 +51,18 @@ export default function AboutPage() {
         };
         load();
         getDoc(doc(db, 'general_settings', 'about')).then((s) => { if (s.exists()) setAbout(mergeAbout(s.data())); }).catch(() => {});
+        getDoc(doc(db, 'general_settings', 'chairman')).then((s) => { if (s.exists()) setChairman(mergeChairman(s.data())); }).catch(() => {});
         getDoc(doc(db, 'general_settings', 'partners')).then((s) => { if (s.exists()) setPartners(partnerList(s.data())); }).catch(() => {});
     }, []);
 
     const t = about[lang];
+    const chair = chairmanText(chairman, lang);
+    const chairRtl = chair.lang === 'ar';
+    const chairLabel = CHAIRMAN_LABELS[lang] || CHAIRMAN_LABELS.en;
     const L = LABELS[lang];
     const dir = ABOUT_LANGS.find((l) => l.id === lang)?.dir || 'ltr';
     const rtl = dir === 'rtl';
-    const textFont = rtl ? 'font-tajawal' : 'font-lato';
+    const textFont = rtl ? 'font-arabic' : 'font-lato'; // Arabic long text: Amiri (Tajawal only for headings)
     const headFont = rtl ? 'font-tajawal font-bold' : 'font-agency';
 
     return (
@@ -84,13 +90,13 @@ export default function AboutPage() {
                         <div className="bg-white rounded-[22px] p-5 md:p-8">
                             <p className="text-brand-gold text-[11px] font-bold tracking-[0.2em] uppercase mb-1">{L.story}</p>
                             <h2 className={`${headFont} text-[26px] md:text-4xl leading-tight text-brand-brown-dark mb-4`}>{t.tagline}</h2>
-                            <Typeset key={lang + t.story} lang={lang} dir={dir} className={`space-y-3 text-[15px] md:text-[16px] leading-[1.7] text-gray-700 ${textFont}`}>
+                            <Typeset key={lang + t.story} lang={lang} dir={dir} className={`space-y-3 ${rtl ? 'text-[18px] md:text-[19px] leading-[1.85]' : 'text-[15px] md:text-[16px] leading-[1.7]'} text-gray-700 ${textFont}`}>
                                 {paragraphs(t.story).map((p, i) => <p key={i}>{p}</p>)}
                             </Typeset>
-                            <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
-                                <Fact icon={CalendarDays} label={L.est} value={about.established} />
-                                <Fact icon={MapPin} label={L.where} value={about.location} />
-                                <Fact icon={BadgeCheck} label={L.reg} value={about.registration} />
+                            <div className="mt-5 flex flex-wrap gap-2" dir={dir}>
+                                <Fact icon={CalendarDays} label={L.est} value={t.established} rtl={rtl} />
+                                <Fact icon={MapPin} label={L.where} value={t.location} rtl={rtl} />
+                                <Fact icon={BadgeCheck} label={L.reg} value={about.registration} rtl={rtl} latin />
                             </div>
                         </div>
                     </section>
@@ -101,12 +107,12 @@ export default function AboutPage() {
                             <div className="absolute -top-10 -right-10 w-36 h-36 bg-brand-gold/15 rounded-full blur-2xl" />
                             <span className="relative w-10 h-10 rounded-xl bg-white/10 text-brand-gold flex items-center justify-center mb-3"><Eye className="w-5 h-5" /></span>
                             <h3 className={`relative ${headFont} text-[22px] md:text-[26px] mb-1.5`}>{L.vision}</h3>
-                            <Typeset as="p" key={lang + t.vision} lang={lang} dir={dir} className={`relative text-[14.5px] leading-relaxed text-white/80 ${textFont}`}>{t.vision}</Typeset>
+                            <Typeset as="p" key={lang + t.vision} lang={lang} dir={dir} className={`relative ${rtl ? 'text-[17.5px] leading-[1.85]' : 'text-[14.5px] leading-relaxed'} text-white/80 ${textFont}`}>{t.vision}</Typeset>
                         </div>
                         <div data-reveal className="bg-white rounded-[22px] p-5 md:p-6">
                             <span className="w-10 h-10 rounded-xl bg-brand-gold/10 text-brand-gold flex items-center justify-center mb-3"><Target className="w-5 h-5" /></span>
                             <h3 className={`${headFont} text-[22px] md:text-[26px] text-brand-brown-dark mb-1.5`}>{L.mission}</h3>
-                            <Typeset as="p" key={lang + t.mission} lang={lang} dir={dir} className={`text-[14.5px] leading-relaxed text-gray-600 ${textFont}`}>{t.mission}</Typeset>
+                            <Typeset as="p" key={lang + t.mission} lang={lang} dir={dir} className={`${rtl ? 'text-[17.5px] leading-[1.85]' : 'text-[14.5px] leading-relaxed'} text-gray-600 ${textFont}`}>{t.mission}</Typeset>
                         </div>
                     </section>
 
@@ -120,7 +126,7 @@ export default function AboutPage() {
                                     <div key={i} data-reveal className="bg-white rounded-[22px] p-4 md:p-5">
                                         <span className="w-10 h-10 rounded-xl bg-brand-sand text-brand-gold flex items-center justify-center mb-3"><Icon className="w-5 h-5" /></span>
                                         <h3 className={`text-[15px] font-bold text-brand-brown-dark mb-1 ${rtl ? 'font-tajawal' : ''}`}>{p.title}</h3>
-                                        <Typeset as="p" key={lang + p.text} lang={lang} dir={dir} className={`text-[13px] leading-relaxed text-gray-500 ${textFont}`}>{p.text}</Typeset>
+                                        <Typeset as="p" key={lang + p.text} lang={lang} dir={dir} className={`${rtl ? 'text-[16px] leading-[1.8]' : 'text-[13px] leading-relaxed'} text-gray-500 ${textFont}`}>{p.text}</Typeset>
                                     </div>
                                 );
                             })}
@@ -145,28 +151,37 @@ export default function AboutPage() {
                     </section>
                 )}
 
-                {/* Chairman's message */}
-                <section className="px-5 md:px-8 mt-8 max-w-4xl mx-auto">
-                    <div className="bg-white rounded-[22px] overflow-hidden grid md:grid-cols-5">
-                        <div className="relative md:col-span-2 h-[300px] md:h-auto bg-brand-brown-dark">
-                            <Image src="/images/chairman/sheikh2.webp" alt="Sheikh Goni Dr. Muneer Ja‘afar Katsina" fill sizes="(max-width:768px) 100vw, 360px" className="object-cover object-top" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                            <div className="absolute bottom-4 left-4 right-4 text-white">
-                                <p className="font-agency text-[22px] leading-none mb-1">Sheikh Goni Dr. Muneer</p>
-                                <p className="text-[10.5px] uppercase tracking-widest text-brand-gold font-bold">Chairman</p>
+                {/* Chairman's message (Admin > Settings > Chairman's Message) */}
+                <section id="chairman" className="px-5 md:px-8 mt-8 max-w-4xl mx-auto scroll-mt-24">
+                    <article data-reveal className="rounded-[24px] overflow-hidden bg-white">
+                        <header className="relative overflow-hidden bg-brand-brown-dark text-white p-5 md:p-8">
+                            <span className="absolute -right-14 -top-14 w-48 h-48 rounded-full border-[20px] border-brand-gold/15" aria-hidden="true" />
+                            <div className="relative flex items-center gap-4 md:gap-6">
+                                <span className="relative shrink-0 w-[92px] h-[112px] md:w-[136px] md:h-[164px] rounded-[18px] overflow-hidden bg-white/10 ring-2 ring-brand-gold/50">
+                                    <Image src={chairman.photo} alt={chairman.name} fill sizes="(max-width:768px) 92px, 136px" className="object-cover object-top" />
+                                </span>
+                                <div className="min-w-0">
+                                    <p className={`text-brand-gold font-bold ${lang === 'ar' ? 'font-tajawal text-[13px]' : 'text-[10.5px] uppercase tracking-[0.2em]'}`} dir={lang === 'ar' ? 'rtl' : undefined}>{chairLabel.kicker}</p>
+                                    <h2 className="font-agency text-[22px] md:text-[30px] leading-[1.1] mt-1">{chairman.name}</h2>
+                                    <p className="text-[12.5px] md:text-[13.5px] text-white/65 mt-1">{chairman.role}</p>
+                                </div>
                             </div>
+                            {chair.quote && (
+                                <blockquote dir={chairRtl ? 'rtl' : 'ltr'} className={`relative mt-5 md:mt-7 border-brand-gold ${chairRtl ? 'border-r-2 pr-4 text-right' : 'border-l-2 pl-4'}`}>
+                                    <p className={chairRtl ? 'font-arabic text-[20px] md:text-[24px] leading-[1.8] text-white/95' : 'font-agency text-[19px] md:text-[25px] leading-snug text-white/95'}>&ldquo;{chair.quote}&rdquo;</p>
+                                </blockquote>
+                            )}
+                        </header>
+                        <div className="p-5 md:p-8">
+                            <Typeset lang={chair.lang} dir={chairRtl ? 'rtl' : 'ltr'}
+                                className={`space-y-3 ${chairRtl ? 'font-arabic text-[18px] md:text-[19px] leading-[1.85]' : 'text-[14.5px] md:text-[15.5px] leading-[1.7]'} text-gray-600`}>
+                                {paragraphs(chair.message).map((para, i) => <p key={i}>{para}</p>)}
+                            </Typeset>
+                            {chairman.signature && (
+                                <p lang="ar" dir="rtl" className="font-arabic text-[22px] md:text-[26px] text-brand-gold mt-5 pt-4 border-t border-gray-100 text-right">{chairman.signature}</p>
+                            )}
                         </div>
-                        <div className="md:col-span-3 p-5 md:p-7 relative">
-                            <Quote className="absolute top-4 right-4 w-12 h-12 text-brand-sand rotate-180" />
-                            <h3 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-3 relative">From the Chairman</h3>
-                            <div className="space-y-3 text-[14.5px] leading-relaxed text-gray-600 italic relative">
-                                <p>&ldquo;Islamic education is not merely the transfer of information, it is the cultivation of hearts, minds and conduct.&rdquo;</p>
-                                <p>&ldquo;Al-Asad Education Foundation was established with the conviction that true reform begins with sound knowledge, sincere intention and consistent action. Our efforts have remained focused on teaching Islam with depth, balance and relevance, while addressing the real needs of people and communities.&rdquo;</p>
-                                <p>&ldquo;Education should inspire responsibility, humility and service, not arrogance or division. Our work is a trust, and we remain committed to fulfilling it with integrity and excellence, seeking the pleasure of Allah above all.&rdquo;</p>
-                            </div>
-                            <p lang="ar" dir="rtl" className="font-arabic text-2xl text-brand-brown-dark/80 mt-4 pt-4 border-t border-gray-100">الشيخ منير جعفر</p>
-                        </div>
-                    </div>
+                    </article>
                 </section>
 
                 {/* Qur'an verse */}
@@ -254,13 +269,13 @@ export default function AboutPage() {
     );
 }
 
-function Fact({ icon: Icon, label, value }) {
+function Fact({ icon: Icon, label, value, rtl, latin }) {
     if (!value) return null;
     return (
-        <span className="inline-flex items-center gap-2 h-9 pl-2 pr-3 rounded-full bg-brand-sand text-[12px]">
-            <Icon className="w-4 h-4 text-brand-gold" />
+        <span className={`inline-flex items-center gap-2 h-9 ps-2.5 pe-3 rounded-full bg-brand-sand ${rtl ? 'font-tajawal text-[13px]' : 'text-[12px]'}`}>
+            <Icon className="w-4 h-4 text-brand-gold shrink-0" />
             <span className="text-gray-400 font-bold">{label}</span>
-            <span className="font-bold text-brand-brown-dark">{value}</span>
+            <bdi dir={latin ? 'ltr' : undefined} className={`font-bold text-brand-brown-dark ${latin ? 'font-lato text-[12px]' : ''}`}>{value}</bdi>
         </span>
     );
 }
