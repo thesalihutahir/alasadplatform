@@ -184,6 +184,24 @@ await t('Facebook helper: splits the stream address and reads the link', async (
   assert.match(seen[0][0], /graph\.facebook\.com\/v\d+\.\d+\/P1\/live_videos$/);
 });
 
+await t('broadcast logo: allowed admins upload a real picture; phones see the change', async () => {
+  const w = world();
+  await updateConfig(w.deps, SUPER, { key: KEY, allowed: ['a1'] });
+  const dataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  await fails(updateConfig(w.deps, OTHER, { logo: { dataUrl } }), 'forbidden');
+  await fails(updateConfig(w.deps, ADMIN, { logo: { dataUrl }, key: KEY }), 'forbidden');
+  await fails(updateConfig(w.deps, ADMIN, { logo: { dataUrl: 'data:image/png;base64,' + Buffer.from('not a png').toString('base64') } }), 'invalid');
+  await fails(updateConfig(w.deps, ADMIN, { logo: { dataUrl: 'data:image/svg+xml;base64,PHN2Zz4=' } }), 'invalid');
+  await fails(updateConfig(w.deps, ADMIN, { logo: { dataUrl: 'data:image/png;base64,' + Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(600 * 1024)]).toString('base64') } }), 'invalid');
+  const before = (await getState(w.deps, ADMIN)).logoRev;
+  await updateConfig(w.deps, ADMIN, { logo: { dataUrl, chip: false } });
+  const ov = await liveOverview(w.deps, ADMIN);
+  assert.equal(ov.logo.dataUrl, dataUrl); assert.equal(ov.logo.chip, false);
+  assert.ok((await getState(w.deps, ADMIN)).logoRev > before);
+  await updateConfig(w.deps, SUPER, { logo: null });
+  assert.equal((await liveOverview(w.deps, SUPER)).logo, null);
+});
+
 await t('public status: an old "live" flag counts as over; orientation defaults to landscape', () => {
   const now = new Date('2026-12-22T17:00:00Z');
   assert.equal(publicStatus({ active: true, startedAt: new Date(now - 60_000) }, now).active, true);
