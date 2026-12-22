@@ -129,23 +129,6 @@ export default function TrainingInnovationPage() {
                     </section>
                 )}
 
-                {/* 5. IMPACT STATS */}
-                <section className="mt-9 py-8 bg-white/60 md:py-14">
-                    <div className="max-w-4xl mx-auto px-6 grid grid-cols-2 gap-7 text-center divide-x divide-brand-brown-dark/10 md:gap-12">
-                        <div className="p-4">
-                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">150+</h3>
-                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
-                                Youths Trained
-                            </p>
-                        </div>
-                        <div className="p-4">
-                            <h3 className="font-agency text-[34px] md:text-6xl text-brand-gold mb-2">10+</h3>
-                            <p className="font-lato text-brand-brown-dark text-[10.5px] md:text-sm uppercase tracking-wider font-bold opacity-70">
-                                Workshops Held
-                            </p>
-                        </div>
-                    </div>
-                </section>
 
                 {/* 6. CTA */}
                 <section className="px-5 md:px-8 mt-9 mb-4">
