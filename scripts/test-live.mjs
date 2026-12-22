@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
+import { splitStreamUrl, makeFacebook } from '../lib/live/facebook.js';
 
 let passed = 0; let failed = 0;
 async function t(name, fn) {
@@ -141,6 +142,42 @@ await t('live control: a second allowed admin changes the lower third; both phon
   await setStatus(w.deps, SUPER, { state: 'ended' });
   const d = await getState(w.deps, ADMIN);
   assert.equal(d.state, 'idle'); assert.equal(d.lowerThird.show, false);
+});
+
+await t('connected Page: the live is created on Facebook, its link fills in by itself, and ending ends it there', async () => {
+  const w = world();
+  const calls = [];
+  w.deps.facebook = {
+    createLive: async ({ title }) => { calls.push(['create', title]); return { id: 'LV1', server: 'rtmps://live-api-s.facebook.com:443/rtmp/', key: 'FB-ONE-TIME', link: 'https://www.facebook.com/alasad/videos/987/' }; },
+    setTitle: async (id, title) => { calls.push(['title', id, title]); },
+    endLive: async (id) => { calls.push(['end', id]); },
+  };
+  await updateConfig(w.deps, SUPER, { allowed: ['a1'] });
+  const ov = await liveOverview(w.deps, ADMIN);
+  assert.equal(ov.mode, 'page'); assert.equal(ov.keySet, true);
+  const got = await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Tafsir' });
+  assert.equal(got.key, 'FB-ONE-TIME'); assert.equal(got.videoUrl, 'https://www.facebook.com/alasad/videos/987/');
+  await setStatus(w.deps, ADMIN, { state: 'live', title: 'Tafsir night' });
+  assert.equal(w.docs.get('general_settings/live').videoUrl, 'https://www.facebook.com/alasad/videos/987/');
+  assert.deepEqual(calls.at(-1), ['title', 'LV1', 'Tafsir night']);
+  await setStatus(w.deps, SUPER, { state: 'ended' });
+  assert.deepEqual(calls.at(-1), ['end', 'LV1']);
+  assert.equal(w.docs.get('live_config/main').fbLive, null);
+});
+
+await t('Facebook helper: splits the stream address and reads the link', async () => {
+  assert.deepEqual(splitStreamUrl('rtmps://live-api-s.facebook.com:443/rtmp/FB-123?s_bl=1&a=b'), { server: 'rtmps://live-api-s.facebook.com:443/rtmp/', key: 'FB-123?s_bl=1&a=b' });
+  assert.throws(() => splitStreamUrl('https://x'));
+  const seen = [];
+  const fetchImpl = async (url, opt) => {
+    seen.push([String(url).split('?')[0], opt?.method || 'GET']);
+    if (opt?.method === 'POST') return { ok: true, json: async () => ({ id: 'LV9', secure_stream_url: 'rtmps://live-api-s.facebook.com:443/rtmp/KEY9' }) };
+    return { ok: true, json: async () => ({ permalink_url: '/alasad/videos/555/' }) };
+  };
+  const fb = makeFacebook({ fetchImpl, env: { FB_PAGE_ID: 'P1', FB_PAGE_TOKEN: 'T' } });
+  const r = await fb.createLive({ title: 'x' });
+  assert.deepEqual(r, { id: 'LV9', server: 'rtmps://live-api-s.facebook.com:443/rtmp/', key: 'KEY9', link: 'https://www.facebook.com/alasad/videos/555/' });
+  assert.match(seen[0][0], /graph\.facebook\.com\/v\d+\.\d+\/P1\/live_videos$/);
 });
 
 await t('public status: an old "live" flag counts as over; orientation defaults to landscape', () => {

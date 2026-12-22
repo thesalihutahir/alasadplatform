@@ -119,11 +119,11 @@ export default function LivePage() {
                             {live.updatedBy && <span className="text-[12px] text-gray-500">Last change by {live.updatedBy}</span>}
                             <button type="button" onClick={endLive} className={`${btn} ml-auto bg-red-50 text-red-700 hover:bg-red-100`}><Square className="h-4 w-4" />End live</button>
                         </div>
-                        <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                        {info.mode !== 'page' && <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                             <TextField id="lv-link" label="Facebook link of this live" note="(lets the app play it inside the app)" icon={Link2} type="url" inputMode="url"
                                 value={link} onChange={setLink} placeholder="https://www.facebook.com/…/videos/…" hint="On Facebook, open the live, tap Share › Copy link, and paste it here." />
                             <button type="button" onClick={saveLink} disabled={busy === 'link'} className={`${btn} bg-[#432e16] text-white`}>{busy === 'link' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Save link</button>
-                        </div>
+                        </div>}
                     </>
                 ) : (
                     <p className="text-[13px] text-gray-600">The controls below work while someone is live. You can prepare the lower third now.</p>
@@ -168,11 +168,13 @@ export default function LivePage() {
 
             {info.canManage && settings && (
                 <Section title="Live settings" hint="Super Admins only. Every change is in the activity log." icon={KeyRound}>
-                    <div>
+                    {info.mode === 'page' ? (
+                        <p className="rounded-2xl bg-green-50 px-4 py-3 text-[13px] font-bold text-green-800">Connected to the Facebook Page. Each live is created on the Page automatically, and its link reaches the app by itself.</p>
+                    ) : <div>
                         <TextField id="lv-key" label="Facebook stream key" type="password" value={settings.key} onChange={(v) => setSettings((s) => ({ ...s, key: v }))}
                             placeholder={info.keySet ? `Saved (${info.keyHint}). Paste a new key to replace it.` : 'Paste the persistent stream key'}
                             hint="Facebook › Live Producer › Use a persistent stream key. It is never shown again here; only the Admin app receives it when going live." />
-                    </div>
+                    </div>}
                     <div>
                         <p className="mb-2 flex items-center gap-2 text-[13px] font-bold text-[#432e16]"><Users className="h-4 w-4 text-[#d17600]" />Who can go live</p>
                         <p className="mb-2 text-[12px] text-gray-500">Super Admins always can. Tick the admins who may too.</p>
