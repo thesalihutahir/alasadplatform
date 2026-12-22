@@ -7,6 +7,7 @@ import { useModal } from '@/context/ModalContext';
 import PageHeader from '@/components/admin/PageHeader';
 import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
 import { Section, TextField, Switch, Choices } from '@/components/admin/editor';
+import LiveTestPreview from '@/components/admin/LiveTestPreview';
 
 const LANGS = [['en', 'English'], ['ha', 'Hausa'], ['ar', 'Arabic']];
 const since = (ms) => {
@@ -151,7 +152,7 @@ export default function LivePage() {
                             {live.updatedBy && <span className="text-[12px] text-gray-500">Last change by {live.updatedBy}</span>}
                             <button type="button" onClick={endLive} className={`${btn} ml-auto bg-red-50 text-red-700 hover:bg-red-100`}><Square className="h-4 w-4" />End live</button>
                         </div>
-                        {live.test && <p className="text-[13px] text-gray-600">This test is hidden on Facebook: only the Page&apos;s admins can reach it. Nobody was notified and it is not shown in the app. It is deleted from Facebook when it ends.</p>}
+                        {live.test && <p className="text-[13px] text-gray-600">This test is hidden on Facebook, so it does not show on the Page. Watch it below. Nobody was notified and it is not shown in the app. It is deleted from Facebook when it ends.</p>}
                         {info.mode !== 'page' && <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                             <TextField id="lv-link" label="Facebook link of this live" note="(lets the app play it inside the app)" icon={Link2} type="url" inputMode="url"
                                 value={link} onChange={setLink} placeholder="https://www.facebook.com/…/videos/…" hint="On Facebook, open the live, tap Share › Copy link, and paste it here." />
@@ -162,6 +163,12 @@ export default function LivePage() {
                     <p className="text-[13px] text-gray-600">The controls below work while someone is live. You can prepare the lower third now.</p>
                 )}
             </Section>
+
+            {on && live.test && (
+                <Section title="Watch the private test" hint="Facebook keeps the test hidden, so it does not show on the Page. Watch it here." icon={Radio}>
+                    <LiveTestPreview />
+                </Section>
+            )}
 
             <div className="grid gap-5 lg:grid-cols-2">
                 <Section title="Lower third" hint="The name strip at the bottom of the picture. Arabic shows on the right." icon={Captions}>
