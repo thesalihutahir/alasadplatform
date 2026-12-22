@@ -215,10 +215,6 @@ export default function HomePage({ variant = 'foundation' }) {
                                 ))
                                 : latest.map((item) => <LatestCard key={`${item.key}-${item.id}`} item={item} />)}
                         </div>
-                        <div className="px-5 md:px-8 mt-4 flex gap-3">
-                            <Link href="/media/gallery" className="flex-1 py-3 rounded-full border border-dashed border-brand-brown-dark/25 text-center font-agency text-[17px] text-brand-brown-dark hover:bg-white hover:border-solid transition-all">Photo Gallery</Link>
-                            <Link href="/blogs" className="flex-1 py-3 rounded-full border border-dashed border-brand-brown-dark/25 text-center font-agency text-[17px] text-brand-brown-dark hover:bg-white hover:border-solid transition-all">Blogs &amp; Research</Link>
-                        </div>
                     </div>
                 </section>
                 )}
@@ -259,7 +255,7 @@ export default function HomePage({ variant = 'foundation' }) {
                         <div data-reveal className="bg-white rounded-[22px] p-5 md:p-8 mb-3 md:mb-6">
                             <span className="text-brand-gold text-[10.5px] font-bold tracking-[0.2em] uppercase">Who we are</span>
                             <h2 id="vm-heading" className="font-agency text-[23px] md:text-4xl text-brand-brown-dark leading-tight mt-1 mb-2">{about.en.tagline}</h2>
-                            <p className="font-lato text-[14px] md:text-[16px] leading-[1.7] text-gray-600">{about.en.summary}</p>
+                            <p lang="en" className="typeset font-lato text-[14px] md:text-[16px] leading-[1.7] text-gray-600">{about.en.summary}</p>
                             <div className="mt-4 flex flex-wrap items-center gap-2">
                                 <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-brand-sand text-[11.5px] font-bold text-brand-brown-dark"><MapPin className="w-3.5 h-3.5 text-brand-gold" />{about.location}</span>
                                 <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-brand-sand text-[11.5px] font-bold text-brand-brown-dark">Since the {about.established}</span>

@@ -97,7 +97,7 @@ export default function Header() {
           {/* =========================================
               LEFT SIDE: Navigation (Desktop) & Menu Trigger (Mobile)
              ========================================= */}
-          <div className="flex items-center gap-2 lg:gap-6"> 
+          <div className="flex items-center gap-2 lg:gap-6 shrink-0"> 
 
             {/* Mobile Menu Trigger (Visible lg:hidden) */}
             <button
@@ -156,12 +156,12 @@ export default function Header() {
           {/* =========================================
               RIGHT SIDE: Logo (Both Mobile & Desktop)
              ========================================= */}
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex items-center justify-end min-w-0 ml-4">
             <Image 
               src="/headerlogo.svg" 
               alt="Al-Asad Education Foundation Logo" 
-              // Changed size from h-20 to h-12 for better balance on desktop
-              className="h-10 lg:h-14 w-auto object-contain max-h-full transition-all duration-300" 
+              // Shrinks on narrow phones so it never touches the menu button
+              className="h-8 min-[400px]:h-9 sm:h-10 lg:h-14 w-auto max-w-full object-contain object-right transition-all duration-300" 
               width={200}
               height={80}
               priority 

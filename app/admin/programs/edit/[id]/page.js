@@ -9,6 +9,7 @@ import { db, storage } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { updateDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Context
 import { useModal } from '@/context/ModalContext';
 import { safeFileName } from '@/lib/adminUpload';
@@ -149,8 +150,9 @@ export default function EditProgramPage() {
 
             // 1. Upload New Cover Image (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `programs/covers/${Date.now()}_${safeFileName(imageFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `programs/covers/${Date.now()}_${safeFileName(jpgImageFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgImageFile);
 
                 await new Promise((resolve, reject) => {
                     uploadTask.on('state_changed', 

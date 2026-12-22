@@ -8,6 +8,7 @@ import { storage, auth } from '@/lib/firebase';
 import { checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
 import PageHeader from '@/components/admin/PageHeader';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { User, Mail, Camera, Save, Loader2, Lock, Shield } from 'lucide-react';
 
@@ -43,8 +44,9 @@ export default function AdminProfilePage() {
 
             // Upload Image if changed
             if (imageFile) {
+                const jpgImageFile = await toJpeg(imageFile);
                 const storageRef = ref(storage, `admins/${user.uid}_${Date.now()}`);
-                await uploadBytesResumable(storageRef, imageFile);
+                await uploadBytesResumable(storageRef, jpgImageFile);
                 photoURL = await getDownloadURL(storageRef);
             }
 

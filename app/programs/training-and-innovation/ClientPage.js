@@ -68,7 +68,7 @@ export default function TrainingInnovationPage() {
                                 Empowering Minds,<br />
                                 <span className="text-brand-gold">Building Futures.</span>
                             </h2>
-                            <div className="space-y-4 text-[15px] text-gray-600 leading-relaxed font-lato">
+                            <div lang="en" className="typeset space-y-3 text-[15px] text-gray-600 leading-relaxed font-lato">
                                 <p>
                                     In a rapidly evolving world, religious education must be paired with practical capability. Our Training & Innovation programs are designed to equip students and community members with the digital, vocational, and entrepreneurial skills needed to thrive in the modern economy.
                                 </p>

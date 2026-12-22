@@ -180,7 +180,7 @@ export default function FundDonationWizard({ fundId }) {
                             {fund.tagline && <p className="text-white/80 font-lato text-base md:text-lg">{fund.tagline}</p>}
                         </div>
                     </div>
-                    <div className="prose prose-lg text-gray-600 leading-relaxed font-lato">
+                    <div lang="en" className="typeset prose prose-lg text-gray-600 leading-relaxed font-lato">
                         <h3 className="font-agency text-2xl text-brand-brown-dark">About this Fund</h3>
                         <p>{fund.description}</p>
                     </div>

@@ -157,7 +157,7 @@ export default function VolunteerPage() {
                                 Why Volunteer?
                                 <div className="absolute -bottom-1 left-0 w-12 h-1 bg-brand-gold rounded-full"></div>
                             </h2>
-                            <p className="font-lato text-base text-gray-600 leading-relaxed mb-4 text-justify md:text-left">
+                            <p className="font-lato text-base text-gray-600 leading-relaxed mb-4 typeset">
                                 Volunteering at Al-Asad Foundation is more than just a task; it is an act of worship (Ibadah). Join us in uplifting the ignorant through knowledge and feeding the hungry through charity.
                             </p>
                         </div>

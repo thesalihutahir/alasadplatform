@@ -119,9 +119,9 @@ export function RowAction({ icon: Icon, label, onClick, href, tone = 'default', 
  * quick actions on the right stay available for the most common jobs.
  * shape: square | wide | book | round | icon
  */
-export function AdminRow({ image, icon: Icon, shape = 'square', title, meta, chips = [], status, onOpen, actions, index }) {
+export function AdminRow({ image, icon: Icon, shape = 'square', title, meta, chips = [], status, onOpen, actions, index, phoneActions = false }) {
     const rtl = isArabic(title);
-    const box = shape === 'wide' ? 'w-[92px] aspect-video rounded-xl' : shape === 'book' ? 'w-11 aspect-[2/3] rounded-lg' : shape === 'round' ? 'w-11 h-11 rounded-full' : 'w-12 h-12 rounded-xl';
+    const box = shape === 'wide' ? 'w-[72px] sm:w-[92px] aspect-video rounded-xl' : shape === 'book' ? 'w-11 aspect-[2/3] rounded-lg' : shape === 'round' ? 'w-11 h-11 rounded-full' : 'w-12 h-12 rounded-xl';
     return (
         <div role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); onOpen?.(); } }}
             className="group min-w-0 flex items-center gap-3 p-2.5 md:p-3 rounded-[18px] bg-white cursor-pointer hover:shadow-[0_8px_22px_-14px_rgba(67,46,22,.35)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d17600]/50">
@@ -133,15 +133,16 @@ export function AdminRow({ image, icon: Icon, shape = 'square', title, meta, chi
                 <span dir={rtl ? 'rtl' : 'ltr'} className={`block text-[13.5px] md:text-[14px] leading-snug font-bold text-[#432e16] line-clamp-2 group-hover:text-[#d17600] transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
                 {meta && <span className="block text-[11.5px] text-gray-400 mt-0.5 truncate">{meta}</span>}
                 {(chips.length > 0 || status) && (
-                    <span className="flex flex-wrap items-center gap-1 mt-1.5">
+                    <span className="flex flex-nowrap items-center gap-1 mt-1.5 overflow-hidden">
                         {status}
                         {chips.filter(Boolean).map((c) => (
-                            <span key={c} className="px-2 py-0.5 rounded-full bg-[#F8F6F2] text-[10px] font-bold text-[#655037]">{c}</span>
+                            <span key={c} className="shrink-0 max-w-[60%] truncate px-2 py-0.5 rounded-full bg-[#F8F6F2] text-[10px] font-bold text-[#655037]">{c}</span>
                         ))}
                     </span>
                 )}
             </span>
-            {actions && <span className="shrink-0 flex items-center">{actions}</span>}
+            {/* On phones the row opens a sheet with the same actions, so the title gets the full width */}
+            {actions && <span className={`shrink-0 items-center ${phoneActions ? 'flex' : 'hidden sm:flex'}`}>{actions}</span>}
         </div>
     );
 }

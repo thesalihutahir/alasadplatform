@@ -10,6 +10,7 @@ import { doc, getDoc, collection, query, orderBy } from 'firebase/firestore';
 import { updateDoc } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { optimiseAudioWithNotice } from '@/lib/audioOptimise';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -169,13 +170,16 @@ export default function EditPodcastPage() {
         }
     };
 
-    const handleAudioChange = (e) => {
-        const file = e.target.files[0];
+    const handleAudioChange = async (e) => {
+        let file = e.target.files[0];
         if (file) {
-            if (file.size > 50 * 1024 * 1024) {
-                showError("File is too large. Max 50MB.");
+            if (file.size > 300 * 1024 * 1024) {
+                showError("File is too large. Max 300MB.");
                 return;
             }
+            const { file: optimisedFile } = await optimiseAudioWithNotice(file);
+            if (optimisedFile.size > 50 * 1024 * 1024) { showError("Even after optimising, this audio is larger than 50MB. Please split it into parts."); return; }
+            file = optimisedFile;
             setAudioFile(file);
         }
     };

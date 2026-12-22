@@ -10,6 +10,7 @@ import { collection, query, orderBy, doc, where } from 'firebase/firestore';
 import { deleteDoc, addDoc, serverTimestamp, writeBatch } from '@/lib/adminWrites';
 import { onSnapshot, getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal'; 
@@ -229,8 +230,9 @@ export default function ManageGalleryPage() {
         try {
             let coverUrl = "/fallback.webp";
             if (albumCoverFile) {
-                const storageRef = ref(storage, `album_covers/${Date.now()}_${safeFileName(albumCoverFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, albumCoverFile);
+                const jpgAlbumCoverFile = await toJpeg(albumCoverFile);
+                const storageRef = ref(storage, `album_covers/${Date.now()}_${safeFileName(jpgAlbumCoverFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgAlbumCoverFile);
                 uploadTask.on('state_changed', (snap) => setUploadProgress((snap.bytesTransferred / snap.totalBytes) * 100));
                 await uploadTask;
                 coverUrl = await getDownloadURL(uploadTask.snapshot.ref);

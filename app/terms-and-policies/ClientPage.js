@@ -71,7 +71,7 @@ export default function LegalPage() {
                                     1. Introduction
                                 </h2>
                             </div>
-                            <div className="prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-justify md:text-left text-gray-600">
+                            <div className="typeset prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-gray-600">
                                 <p>
                                     Welcome to the Al-Asad Education Foundation platform. By accessing our website, you agree to comply with these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws.
                                 </p>
@@ -91,7 +91,7 @@ export default function LegalPage() {
                                     2. Privacy Policy
                                 </h2>
                             </div>
-                            <div className="prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-justify md:text-left text-gray-600">
+                            <div className="typeset prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-gray-600">
                                 <p className="mb-4">
                                     Your privacy is critically important to us. It is Al-Asad Education Foundation's policy to respect your privacy regarding any information we may collect while operating our website.
                                 </p>
@@ -122,7 +122,7 @@ export default function LegalPage() {
                                     3. Donation & Refund Policy
                                 </h2>
                             </div>
-                            <div className="prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-justify md:text-left text-gray-600">
+                            <div className="typeset prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-gray-600">
                                 <p>
                                     All donations made to Al-Asad Education Foundation are utilized for the specific programs mentioned or for the general welfare of the community. We practice strict financial transparency and accountability in line with Islamic principles of Amanah (Trust).
                                 </p>
@@ -142,7 +142,7 @@ export default function LegalPage() {
                                     4. Intellectual Property
                                 </h2>
                             </div>
-                            <div className="prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-justify md:text-left text-gray-600">
+                            <div className="typeset prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-gray-600">
                                 <p>
                                     The materials on Al-Asad Education Foundation's website (including lectures, articles, audio, video, and imagery) are protected by copyright.
                                 </p>

@@ -9,6 +9,7 @@ import { doc, getDoc, collection, query, where } from 'firebase/firestore';
 import { updateDoc, deleteDoc } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Context for Custom Modal
 import { useModal } from '@/context/ModalContext';
 import { safeFileName } from '@/lib/adminUpload';
@@ -130,8 +131,9 @@ export default function EditTeamMemberPage() {
 
             // Upload new image if selected
             if (imageFile) {
-                const storageRef = ref(storage, `team/${Date.now()}_${safeFileName(imageFile.name)}`);
-                await uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `team/${Date.now()}_${safeFileName(jpgImageFile.name)}`);
+                await uploadBytesResumable(storageRef, jpgImageFile);
                 imageUrl = await getDownloadURL(storageRef);
             }
 

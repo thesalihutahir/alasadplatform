@@ -9,6 +9,7 @@ import { db, storage } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { updateDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Context
 import { useModal } from '@/context/ModalContext';
 import { safeFileName } from '@/lib/adminUpload';
@@ -135,8 +136,9 @@ export default function EditFundPage() {
 
             // 1. Upload New Image (Only if changed)
             if (imageFile) {
-                const storageRef = ref(storage, `funds/${Date.now()}_${safeFileName(imageFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `funds/${Date.now()}_${safeFileName(jpgImageFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgImageFile);
 
                 await new Promise((resolve, reject) => {
                     uploadTask.on('state_changed', 

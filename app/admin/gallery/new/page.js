@@ -10,6 +10,7 @@ import { collection, query, orderBy } from 'firebase/firestore';
 import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -117,8 +118,9 @@ export default function UploadPhotosPage() {
                 const file = fileObj.file;
                 
                 // 1. Upload to Storage
-                const storageRef = ref(storage, `gallery/${Date.now()}_${index}_${safeFileName(file.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, file);
+                const jpgFile = await toJpeg(file);
+                const storageRef = ref(storage, `gallery/${Date.now()}_${index}_${safeFileName(jpgFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgFile);
 
                 // Wait for upload
                 await uploadTask; 

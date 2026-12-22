@@ -10,6 +10,7 @@ import { collection, query, orderBy, where } from 'firebase/firestore';
 import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -215,8 +216,9 @@ export default function UploadBookPage() {
         try {
             const docRef = ref(storage, `ebooks/docs/${Date.now()}_${safeFileName(docFile.name)}`);
             const docUploadTask = uploadBytesResumable(docRef, docFile);
-            const coverRef = ref(storage, `ebooks/covers/${Date.now()}_${safeFileName(coverFile.name)}`);
-            const coverUploadTask = uploadBytesResumable(coverRef, coverFile);
+            const jpgCoverFile = await toJpeg(coverFile);
+            const coverRef = ref(storage, `ebooks/covers/${Date.now()}_${safeFileName(jpgCoverFile.name)}`);
+            const coverUploadTask = uploadBytesResumable(coverRef, jpgCoverFile);
 
             docUploadTask.on('state_changed', (snapshot) => {
                 const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
