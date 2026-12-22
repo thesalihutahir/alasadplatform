@@ -9,7 +9,7 @@ import Overlay from '@/components/admin/Overlay';
 const when = (ms) => (ms ? new Date(ms).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }) : '');
 const ACTION = { update: 'Edited', trash: 'Moved to Trash', restore: 'Restored a version' };
 
-/** Floating "Version history" button + drawer, shown on every edit page. */
+/** "History" button + drawer, in the header of every edit page. */
 export default function VersionHistory({ path }) {
     const { showConfirm, showError, showSuccess } = useModal();
     const [open, setOpen] = useState(false);
@@ -41,11 +41,9 @@ export default function VersionHistory({ path }) {
 
     return (
         <>
-            <button
-                onClick={() => setOpen(true)}
-                className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#432e16] px-4 py-3 text-xs font-bold text-white shadow-xl hover:bg-[#d17600] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d17600]"
-            >
-                <History className="h-4 w-4" aria-hidden="true" /> Version history
+            <button type="button" onClick={() => setOpen(true)} aria-label="Version history" title="Version history"
+                className="ui-press flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-3.5 text-[13px] font-bold text-[#432e16] hover:text-[#d17600]">
+                <History className="h-[18px] w-[18px]" aria-hidden="true" /><span className="hidden xl:inline">History</span>
             </button>
             {open && (
                 <Overlay layer="drawer" label="Version history" onClose={() => setOpen(false)}>

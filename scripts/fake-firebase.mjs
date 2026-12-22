@@ -57,6 +57,19 @@ export function createFakes() {
     };
     return q;
   }
+  let txQueue = Promise.resolve();
+  const runTx = async (fn) => {
+    const ops = [];
+    const tx = {
+      get: async (x) => x.get(),
+      set: (ref, data, opts) => ops.push(() => ref.set(data, opts)),
+      update: (ref, patch) => ops.push(() => ref.update(patch)),
+      delete: (ref) => ops.push(() => ref.delete()),
+    };
+    const r = await fn(tx);
+    for (const o of ops) await o();
+    return r;
+  };
   const db = {
     collection: (name) => collRef(name),
     doc: (path) => docRef(path),
@@ -75,18 +88,9 @@ export function createFakes() {
         commit: async () => { for (const o of ops) await o(); },
       };
     },
-    runTransaction: async (fn) => {
-      const ops = [];
-      const tx = {
-        get: async (x) => x.get(),
-        set: (ref, data, opts) => ops.push(() => ref.set(data, opts)),
-        update: (ref, patch) => ops.push(() => ref.update(patch)),
-        delete: (ref) => ops.push(() => ref.delete()),
-      };
-      const r = await fn(tx);
-      for (const o of ops) await o();
-      return r;
-    },
+    // One at a time, like Firestore: a second transaction on the same data sees the first one's result.
+    runTransaction: (fn) => { const run = txQueue.then(() => runTx(fn)); txQueue = run.catch(() => {}); return run; },
+
     recursiveDelete: async (ref) => { for (const k of [...store.keys()]) if (k === ref.path || k.startsWith(ref.path + '/')) store.delete(k); },
   };
 

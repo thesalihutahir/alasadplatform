@@ -22,14 +22,15 @@ export function ModalProvider({ children }) {
     };
 
     // 1. Existing Success Modal
-    const showSuccess = ({ title, message, confirmText, onConfirm }) => {
+    const showSuccess = ({ title, message, confirmText, onConfirm, cancelText, onCancel }) => {
         setModalConfig({
             isOpen: true,
             type: 'success',
             title,
             message,
             confirmText: confirmText || "Continue",
-            cancelText: null, // No cancel button for success
+            cancelText: cancelText || null, // optional second button, for example "Add another"
+            onCancel: cancelText ? () => { onCancel?.(); closeModal(); } : null,
             onConfirm: () => {
                 if (onConfirm) onConfirm();
                 closeModal();
@@ -60,6 +61,7 @@ export function ModalProvider({ children }) {
         setModalConfig({
             isOpen: true,
             type: 'error',
+            onCancel: null,
             title: cfg.title || 'Something went wrong',
             message: cfg.message || 'Please try again.',
             confirmText: cfg.confirmText || 'OK',

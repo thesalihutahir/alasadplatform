@@ -1,0 +1,106 @@
+"use client";
+
+import { useState } from 'react';
+import { AudioLines, FileText, Film, FolderOpen, Image as ImageIcon, Mic } from 'lucide-react';
+import { useModal } from '@/context/ModalContext';
+import { uploadFile } from '@/lib/adminUpload';
+import { clearUploadRecord } from '@/lib/videoUpload';
+import CustomVideoPlayer from '@/components/CustomVideoPlayer';
+import PublishPanel from '@/components/admin/PublishPanel';
+import VideoFileField, { AdminVideoPreview } from '@/components/admin/VideoFileField';
+import { prepareAudio } from '@/components/admin/forms/AudioForm';
+import {
+    EditorShell, Section, TextField, LanguageField, GroupField, DateField, FileField, CoverField, NotifyField,
+    useForm, useSaver, useNotify, usePub, useSameTitle, useCoverPreview, pick, saveCover, today, mb,
+} from '@/components/admin/editor';
+
+const fromYouTube = (url) => /ytimg\.com|youtube\.com/.test(url || '');
+const KINDS = {
+    videos: {
+        noun: 'Video', back: '/admin/videos', subtitle: 'Upload a video from this device', group: { field: 'playlist', col: 'video_playlists', noun: 'playlist', label: 'Playlist', extra: { count: 0 } },
+        fields: { title: '', category: 'English', playlist: '', date: today(), description: '' }, counters: { views: 0 },
+    },
+    podcasts: {
+        noun: 'Episode', back: '/admin/podcasts', subtitle: 'Upload a podcast episode', group: { field: 'show', col: 'podcast_shows', noun: 'show', label: 'Show', extra: { host: 'Al-Asad Foundation', episodeCount: 0 } },
+        fields: { title: '', category: 'English', show: '', season: '', episodeNumber: '', date: today(), description: '' }, counters: { plays: 0 },
+    },
+};
+
+/** Videos and podcast episodes: the same form, with a season, an episode number and an audio version for podcasts. */
+export default function VideoForm({ kind, item, onAgain }) {
+    const k = KINDS[kind];
+    const podcast = kind === 'podcasts';
+    const { showError } = useModal();
+    const saver = useSaver({ col: kind, item, back: k.back, noun: k.noun, onAgain });
+    const [form, set, patch] = useForm(pick(item, { ...k.fields, date: today() }));
+    const [video, setVideo] = useState(item?.videoFile || null);
+    const [videoBusy, setVideoBusy] = useState(false);
+    const [cover, setCover] = useState({ url: item?.thumbnail || '', file: null });
+    const [audio, setAudio] = useState({ file: null, url: item?.audioUrl || '' });
+    const [preparing, setPreparing] = useState(false);
+    const [pub, setPub] = usePub(item);
+    const notify = useNotify({ kind, title: form.title, body: form.description || form[k.group.field], item });
+    const same = useSameTitle(kind, form.title, item?.id);
+    const coverUrl = useCoverPreview(cover);
+    const youtube = !video && item?.videoId ? item.videoId : '';
+
+    // The picture taken from the video fills an empty cover, or replaces a YouTube one.
+    const onThumbnail = (url) => setCover((c) => (c.file || (c.url && !fromYouTube(c.url)) ? c : { url, file: null }));
+    const chooseAudio = async (f) => {
+        setPreparing(true);
+        try { const file = await prepareAudio(f, showError); if (file) setAudio({ file, url: '' }); } finally { setPreparing(false); }
+    };
+
+    const build = async (onProgress) => {
+        const data = {
+            ...form, title: form.title.trim(), videoFile: video, thumbnail: await saveCover(cover, 'video_thumbnails'),
+            // Older videos from YouTube keep playing until a file is uploaded for them.
+            videoId: item?.videoId || null, url: item?.url || '',
+        };
+        if (podcast) data.audioUrl = audio.file ? await uploadFile(audio.file, 'podcast_audios', { onProgress }) : audio.url;
+        return { data: item ? data : { ...data, ...k.counters }, image: data.thumbnail };
+    };
+    const audioFile = audio.file ? { name: audio.file.name, size: mb(audio.file.size) } : audio.url ? { name: 'Audio version' } : null;
+
+    return (
+        <EditorShell title={item ? `Edit ${podcast ? 'episode' : 'video'}` : `New ${podcast ? 'episode' : 'video'}`} subtitle={item ? form.title : k.subtitle} saver={saver} pub={pub} notify={notify}
+            waiting={videoBusy ? 'The video is still uploading' : preparing ? 'Getting the audio ready' : ''} watch={[form, video, cover, audio, pub]}
+            need={[['title', 'a title', !form.title.trim()], ['video-file', 'a video', !video && !youtube]]}
+            onSave={(p) => saver.save({ pub: p, notify, build, after: async () => { clearUploadRecord(); } })}
+            side={<>
+                <Section title="Cover picture" hint="Taken from the video. You can choose another." icon={ImageIcon}><CoverField value={cover} onChange={setCover} /></Section>
+                <Section title="Organise" icon={FolderOpen}>
+                    <LanguageField value={form.category} onChange={(v) => patch({ category: v, [k.group.field]: '' })} />
+                    <GroupField {...k.group} value={form[k.group.field]} onChange={set(k.group.field)} language={form.category} />
+                    {podcast && (
+                        <div className="grid grid-cols-2 gap-3">
+                            <TextField id="season" label="Season" inputMode="numeric" max={10} value={form.season} onChange={set('season')} placeholder="1" />
+                            <TextField id="episode" label="Episode" inputMode="numeric" max={10} value={form.episodeNumber} onChange={set('episodeNumber')} placeholder="1" />
+                        </div>
+                    )}
+                    <DateField label="Date" value={form.date} onChange={set('date')} />
+                </Section>
+                <PublishPanel value={pub} onChange={setPub} />
+                <NotifyField value={notify} status={pub.status} image={coverUrl} />
+            </>}>
+            <Section title="Video" icon={Film}>
+                {video ? <AdminVideoPreview file={video} poster={coverUrl} /> : youtube ? (
+                    <div>
+                        <CustomVideoPlayer videoId={youtube} title={form.title} autoPlay={false} resume={false} compact />
+                        <p className="mt-2 text-[12px] text-gray-500">Plays from YouTube until you upload a file.</p>
+                    </div>
+                ) : null}
+                <VideoFileField value={video} onChange={setVideo} onThumbnail={onThumbnail} onBusy={setVideoBusy} />
+            </Section>
+            <Section title="Details" icon={FileText}>
+                <TextField id="title" label="Title" required big max={200} value={form.title} onChange={set('title')} placeholder={podcast ? 'For example: Raising children with good character' : 'For example: Friday lecture on patience'} warning={same ? `Another ${podcast ? 'episode' : 'video'} already has this title.` : ''} />
+                <TextField id="description" label="Description" note="(optional)" rows={5} max={5000} value={form.description} onChange={set('description')} placeholder="What is it about?" />
+            </Section>
+            {podcast && (
+                <Section title="Audio version" hint="Optional. For people who prefer to listen." icon={Mic}>
+                    <FileField id="audio-file" current={audioFile} busy={preparing} onPick={chooseAudio} onRemove={() => setAudio({ file: null, url: '' })} accept="audio/*" title="Choose an audio file" hint="It is made smaller before upload." icon={AudioLines} />
+                </Section>
+            )}
+        </EditorShell>
+    );
+}
