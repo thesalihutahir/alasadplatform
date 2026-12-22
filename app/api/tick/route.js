@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { realDeps } from '@/lib/admin/deps';
+import { getMessaging } from 'firebase-admin/messaging';
 import { publishDue } from '@/lib/admin/maintenanceService';
 
 export const runtime = 'nodejs';
@@ -12,7 +13,7 @@ export async function GET() {
   if (now - lastRun < 30_000) return NextResponse.json({ ok: true, skipped: true });
   lastRun = now;
   try {
-    const result = await publishDue(realDeps());
+    const result = await publishDue({ ...realDeps(), sendPush: (message) => getMessaging().send(message) });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     console.error('tick failed:', err?.message || err);

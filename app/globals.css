@@ -95,6 +95,9 @@ html {
 }
 .aef-wave-live { animation: aef-wave-live 0.6s ease-in-out infinite; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .aef-wave-live { animation: none; } }
+/* Video player filling the window (iPhone): nothing on the page may sit above it. */
+.aef-player-full, .aef-player-full body { overflow: hidden; }
+.aef-player-full .ui-rise { animation: none; }
 
 /* Horizontal card rails: scroll without a visible scrollbar */
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

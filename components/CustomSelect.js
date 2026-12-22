@@ -20,6 +20,7 @@ export default function CustomSelect({
     disabled = false,
     compact = false,
     id,
+    ariaLabel,
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const [active, setActive] = useState(-1);
@@ -67,6 +68,8 @@ export default function CustomSelect({
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
                 aria-controls={listId}
+                aria-label={label ? undefined : ariaLabel}
+                id={id}
                 aria-labelledby={label ? `${listId}-label` : undefined}
                 aria-disabled={disabled}
                 tabIndex={disabled ? -1 : 0}

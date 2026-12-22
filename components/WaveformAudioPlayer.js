@@ -12,7 +12,7 @@ const storeKey = (id) => `aef:audio:${id}`;
 
 // Stable bar heights per track (a visual waveform; the real audio is not decoded,
 // so it works with any storage setup and costs no extra download).
-function barsFor(seed, count) {
+export function barsFor(seed, count) {
     let h = 2166136261;
     for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
     const rand = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; };

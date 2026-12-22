@@ -148,14 +148,14 @@ export default function CustomDatePicker({ label, value, onChange, dir }) {
     return (
         <div className="relative group" ref={calendarRef}>
             {label && <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{label}</label>}
-            <div 
+            <button type="button" aria-haspopup="dialog" aria-expanded={isOpen} aria-label={typeof label === 'string' ? `${label}: ${displayValue}` : displayValue}
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-full p-3 bg-white border border-gray-200 rounded-xl text-sm flex justify-between items-center cursor-pointer transition-all hover:border-brand-gold/50 ${isOpen ? 'ring-2 ring-brand-gold/20 border-brand-gold' : ''}`}
                 dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}
             >
                 <span className={`${!value ? 'text-gray-400' : 'text-gray-700 font-bold'}`}>{displayValue}</span>
                 <Calendar className="w-4 h-4 text-gray-400" />
-            </div>
+            </button>
 
             {isOpen && (
                 <div className="absolute z-50 top-full mt-2 w-full min-w-[280px] bg-white border border-gray-100 rounded-xl shadow-2xl p-4 animate-in fade-in zoom-in-95 duration-100">

@@ -293,7 +293,8 @@ export default function PodcastPlayPage({ initial = null }) {
                 <DetailHeader
                     backHref={playlistId ? `/media/podcasts/shows/${playlistId}` : '/media/podcasts'} backLabel={playlistId ? 'Show' : 'Podcasts'}
                     backdrop={episode.thumbnail || '/fallback.webp'} coverShape="wide"
-                    top={<div className="rounded-2xl overflow-hidden"><CustomVideoPlayer src={episode.videoFile?.key ? `/api/video/podcasts/${episode.id}` : undefined} videoId={episode.videoId} thumbnail={episode.thumbnail} title={episode.title} /></div>}
+                    top={<CustomVideoPlayer src={episode.videoFile?.key ? `/api/video/podcasts/${episode.id}` : undefined} videoId={episode.videoId} thumbnail={episode.thumbnail} title={episode.title}
+                        next={nextEpisode ? { href: `/media/podcasts/play/${nextEpisode.id}`, title: nextEpisode.title, image: nextEpisode.thumbnail } : null} />}
                     chips={[episode.category, episode.show ? 'Podcast' : null]}
                     title={episode.title}
                     meta={episode.show ? (playlistId ? <Link href={`/media/podcasts/shows/${playlistId}`} className="hover:text-brand-gold">{episode.show}</Link> : episode.show) : null}

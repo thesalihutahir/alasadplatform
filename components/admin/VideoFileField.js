@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Upload, Loader2, CheckCircle, X, WifiOff, ImagePlus } from 'lucide-react';
+import { Film, Loader2, CheckCircle, X, WifiOff } from 'lucide-react';
 import { adminPost } from '@/lib/adminApi';
-import { uploadFile, checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
+import { uploadFile } from '@/lib/adminUpload';
+import CustomVideoPlayer from '@/components/CustomVideoPlayer';
+import { DropZone } from '@/components/admin/editor';
 import { VIDEO_QUALITIES, prepareVideo, uploadVideo, discardUpload, fmtSize, fmtDuration } from '@/lib/videoUpload';
 
 /** Plays an uploaded video inside the admin, including drafts the public cannot see yet. */
@@ -20,18 +22,16 @@ export function AdminVideoPreview({ file, poster }) {
     }, [key]);
     const { url, error } = loaded.key === key ? loaded : {};
     return (
-        <div className="relative bg-black rounded-2xl overflow-hidden aspect-video flex items-center justify-center text-white text-xs">
-            {url ? <video src={url} poster={poster || undefined} controls playsInline preload="metadata" className="absolute inset-0 w-full h-full" />
-                : error ? <p className="px-6 text-center">{error}</p> : <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading video" />}
-        </div>
+        url ? <CustomVideoPlayer src={url} thumbnail={poster || undefined} autoPlay={false} resume={false} compact />
+            : <div className="flex aspect-video items-center justify-center rounded-[22px] bg-[#2b1d0d] text-xs text-white">{error ? <p className="px-6 text-center">{error}</p> : <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading video" />}</div>
     );
 }
 
 /**
  * Choose a video, make it smaller, upload it.
- * value: { key, size, duration, width, height } or null. onThumbnail(url, automatic) receives a cover picture.
+ * value: { key, size, duration, width, height } or null. onThumbnail(url) receives a picture taken from the video.
  */
-export default function VideoFileField({ value, onChange, onThumbnail, onBusy }) {
+export default function VideoFileField({ value, onChange, onThumbnail, onBusy, missing }) {
     const [quality, setQuality] = useState('small');
     const [stage, setStage] = useState(''); // '' | 'prepare' | 'upload'
     const [percent, setPercent] = useState(0);
@@ -63,14 +63,12 @@ export default function VideoFileField({ value, onChange, onThumbnail, onBusy })
         try {
             const upload = uploadFile(new File([picture], 'cover.jpg', { type: 'image/jpeg' }), 'video_thumbnails');
             const limit = new Promise((_, reject) => { setTimeout(() => reject(new Error('timeout')), 45000); });
-            onThumbnail?.(await Promise.race([upload, limit]), true);
-        } catch { setError('The video is uploaded, but its cover picture was not saved. Please choose a cover picture.'); }
+            onThumbnail?.(await Promise.race([upload, limit]));
+        } catch { setError('The video is uploaded, but its cover picture was not saved. Please choose one below.'); }
         finally { setPictureBusy(false); }
     };
 
-    const choose = async (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
+    const choose = async (file) => {
         if (!file || busy) return;
         const c = new AbortController();
         control.current = c;
@@ -93,23 +91,10 @@ export default function VideoFileField({ value, onChange, onThumbnail, onBusy })
 
     const cancel = async () => { control.current?.abort(); await discardUpload(); };
 
-    const choosePicture = async (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        const problem = checkFile(file, { types: IMAGE_TYPES, maxMB: 15 });
-        if (problem) { if (file) setError(problem); return; }
-        setPictureBusy(true); setError('');
-        try { onThumbnail?.(await uploadFile(file, 'video_thumbnails'), false); }
-        catch { setError('The picture could not be uploaded. Please try again.'); }
-        finally { setPictureBusy(false); }
-    };
-
     return (
-        <div className={`p-6 rounded-[22px] border transition-colors ${value ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'}`}>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Video file</p>
-
+        <div id="video-file">
             {busy ? (
-                <div role="status">
+                <div role="status" className="rounded-2xl bg-[#F8F6F2] p-4">
                     <div className="flex items-center justify-between gap-3 mb-2">
                         <p className="flex items-center gap-2 text-sm font-bold text-brand-brown-dark">
                             {offline ? <WifiOff className="w-4 h-4 text-orange-600" /> : <Loader2 className="w-4 h-4 animate-spin text-brand-gold" />}
@@ -126,40 +111,31 @@ export default function VideoFileField({ value, onChange, onThumbnail, onBusy })
                     </div>
                 </div>
             ) : value ? (
-                <div className="flex items-center gap-3">
-                    <CheckCircle className="w-6 h-6 shrink-0 text-green-600" />
+                <div className="flex items-center gap-3 rounded-2xl bg-[#F8F6F2] p-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#d17600]">{pictureBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle className="h-5 w-5" />}</span>
                     <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-brand-brown-dark">Video uploaded</p>
                         <p className="text-xs text-gray-500">{[fmtDuration(value.duration), fmtSize(value.size), value.height ? `${Math.min(value.width, value.height)}p` : ''].filter(Boolean).join(' · ')}</p>
                     </div>
-                    <button type="button" onClick={() => onChange(null)} className="inline-flex items-center gap-1 text-xs font-bold text-gray-500 hover:text-red-600"><X className="w-4 h-4" /> Remove</button>
+                    <button type="button" onClick={() => onChange(null)} className="ui-press inline-flex h-9 items-center gap-1 rounded-full bg-white px-3 text-[12px] font-bold text-[#432e16] hover:text-red-600"><X className="w-4 h-4" /> Remove</button>
                 </div>
             ) : (
                 <>
                     <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
                         <legend className="sr-only">Quality</legend>
                         {Object.entries(VIDEO_QUALITIES).map(([id, q]) => (
-                            <label key={id} className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer ${quality === id ? 'border-brand-gold bg-brand-sand' : 'border-gray-200 bg-white'}`}>
+                            <label key={id} className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-colors ${quality === id ? 'border-brand-gold bg-[#d17600]/5' : 'border-gray-200 bg-white'}`}>
                                 <input type="radio" name="video-quality" checked={quality === id} onChange={() => setQuality(id)} className="accent-[#d17600]" />
                                 <span><span className="block text-sm font-bold text-brand-brown-dark">{q.label}</span><span className="block text-xs text-gray-500">{q.hint}</span></span>
                             </label>
                         ))}
                     </fieldset>
-                    <label className="flex flex-col items-center justify-center gap-1 py-6 px-4 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 text-center cursor-pointer hover:border-brand-gold focus-within:border-brand-gold">
-                        <Upload className="w-7 h-7 text-brand-gold" aria-hidden="true" />
-                        <span className="text-sm font-bold text-brand-brown-dark">Choose a video</span>
-                        <span className="text-xs text-gray-500">It is made smaller on this device, then uploaded.</span>
-                        <input type="file" accept="video/*" onChange={choose} className="sr-only" />
-                    </label>
+                    <DropZone icon={Film} title="Choose a video" hint="It is made smaller on this device, then uploaded." accept="video/*" onFiles={([f]) => choose(f)} error={missing} />
                 </>
             )}
 
             {error && <p role="alert" className="mt-3 text-xs font-bold text-red-600">{error}</p>}
 
-            <label className={`mt-4 inline-flex items-center gap-2 text-xs font-bold text-brand-brown-dark hover:text-brand-gold cursor-pointer ${pictureBusy ? 'opacity-60 pointer-events-none' : ''}`}>
-                {pictureBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />} {pictureBusy ? 'Saving the cover picture…' : 'Choose a cover picture'}
-                <input type="file" accept="image/*" onChange={choosePicture} className="sr-only" />
-            </label>
         </div>
     );
 }

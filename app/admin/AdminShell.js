@@ -8,9 +8,8 @@ import { useAuth } from '@/context/AuthContext';
 import LogoReveal from '@/components/logo-reveal';
 import LionHead from '@/components/LionHead';
 import AccessRestricted from '@/components/AccessRestricted';
-import VersionHistory from '@/components/admin/VersionHistory';
 import NotificationsBell from '@/components/admin/NotificationsBell';
-import { NAV_GROUPS, guardFor, titleFor, EDIT_ROUTE_COLLECTIONS } from '@/lib/adminNav';
+import { NAV_GROUPS, guardFor, titleFor } from '@/lib/adminNav';
 import { can } from '@/lib/permissions';
 import { RESTRICTED_MESSAGE } from '@/lib/permissions';
 import { ROLE_LABEL } from '@/lib/roles';
@@ -71,8 +70,6 @@ export default function AdminShell({ children }) {
     const allowed = !needed || can(user, needed);
     const roleLabel = user.isPrimary ? 'Primary Super Admin' : (ROLE_LABEL[user.role] || 'Admin');
     const getInitials = (name) => (name ? name.charAt(0).toUpperCase() : 'A');
-    const editCollection = EDIT_ROUTE_COLLECTIONS.find(([re]) => re.test(pathname))?.[1];
-    const editId = editCollection ? pathname.split('/').filter(Boolean).pop() : null;
     const pageTitle = titleFor(pathname);
 
     return (
@@ -87,7 +84,7 @@ export default function AdminShell({ children }) {
 
             <aside
                 aria-label="Admin navigation"
-                className={`fixed lg:sticky top-0 left-0 h-dvh w-72 bg-[#432e16] text-white z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-2xl ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+                className={`fixed lg:sticky top-0 left-0 h-dvh w-72 bg-[#432e16] text-white z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col lg:shadow-2xl ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
             >
                 <div className="p-6 border-b border-white/10 flex items-center justify-between gap-4 bg-[#3a2813]">
                     <div className="flex items-center gap-3">
@@ -170,7 +167,6 @@ export default function AdminShell({ children }) {
                 <main id="admin-main" className="flex-grow px-4 py-5 md:p-8 max-w-7xl mx-auto w-full">
                     {allowed ? children : <AccessRestricted role={roleLabel} message={RESTRICTED_MESSAGE} />}
                 </main>
-                {allowed && editCollection && editId && <VersionHistory path={`${editCollection}/${editId}`} />}
             </div>
         </div>
     );
