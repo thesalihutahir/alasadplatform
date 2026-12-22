@@ -255,6 +255,22 @@ await t('private test check: says which stage was reached and what Facebook repo
   await assert.rejects(testPreview(w.deps, ADMIN), (e) => e.code === 'no_test');
 });
 
+await t('private test check: Facebook\'s "received the video signal" counts, extra ?options still match, refused reports are kept', async () => {
+  const r = readPreview({ ingest_streams: [{ secure_stream_url: 'rtmps://live-api-s.facebook.com:443/rtmp/FB-9?s_bl=1&s_sw=0' }], errors: { data: [{ error_type: 'info', error_message: 'Live Service received the video signal', creation_time: '2026-12-22T22:59:21+0000' }] } }, 'rtmps://live-api-s.facebook.com:443/rtmp/FB-9?s_bl=1&a=x');
+  assert.equal(r.receiving, true); assert.equal(r.addressMatches, true);
+  const w = world();
+  w.deps.facebook = { createLive: async () => ({ id: 'T5', server: 'rtmps://x/rtmp/', key: 'K', link: '' }), setTitle: async () => {}, endLive: async () => {}, deleteLive: async () => {}, preview: async () => readPreview({}) };
+  await updateConfig(w.deps, SUPER, { allowed: ['a1'] });
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'T', test: true });
+  await fails(setStatus(w.deps, ADMIN, { state: 'live', title: '', test: true }), 'invalid');
+  assert.match((await testPreview(w.deps, ADMIN)).statusError, /title/);
+  // A lower third switched on without a name no longer stops the live.
+  const ok = await setStatus(w.deps, ADMIN, { state: 'live', title: 'T', test: true, lowerThird: { show: true, name: '' } });
+  assert.equal(ok.state, 'live'); assert.equal(ok.lowerThird.show, false);
+  const p = await testPreview(w.deps, ADMIN);
+  assert.equal(p.appSaidLive, true); assert.equal(p.statusError, '');
+});
+
 await t('Facebook helper: a refused detailed check falls back to the basics', async () => {
   const fb = makeFacebook({ env: { FB_PAGE_ID: 'P', FB_PAGE_TOKEN: 'T' }, fetchImpl: async (url) => {
     if (String(url).includes('ingest_streams')) return { ok: false, status: 400, json: async () => ({ error: { message: 'bad field' } }) };

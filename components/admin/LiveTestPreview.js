@@ -53,7 +53,7 @@ export default function LiveTestPreview() {
             <ol className="space-y-1.5 rounded-2xl bg-[#faf6f0] px-4 py-3 text-[13px]">
                 {[
                     ['Test created on Facebook (hidden) and its address given to the phone', true],
-                    ['The phone said it went live', p.appSaidLive],
+                    [p.appSaidLive || !p.statusError ? 'The phone said it went live' : `The phone tried to say it went live, but the website refused: ${p.statusError}`, p.appSaidLive],
                     ['Facebook is receiving the picture', p.receiving],
                     ['Facebook has a preview ready', Boolean(p.previewUrl)],
                 ].map(([label, done], i) => (
@@ -62,12 +62,12 @@ export default function LiveTestPreview() {
                     </li>
                 ))}
             </ol>
-            {(p.facebookError || p.partial || p.addressMatches === false || (p.messages || []).length > 0) && (
+            {(p.facebookError || p.partial || (p.addressMatches === false && !p.receiving) || (p.messages || []).length > 0) && (
                 <div className="space-y-1 rounded-2xl border border-gray-200 px-4 py-3 text-[12px] text-gray-700">
                     <p className="font-bold text-[#432e16]">What Facebook reports</p>
                     {p.facebookError && <p>Facebook refused the check: {p.facebookError}</p>}
                     {p.partial && <p>Part of the check was refused: {p.partial}</p>}
-                    {p.addressMatches === false && <p className="text-red-700">The stream address given to the phone is not one Facebook lists for this test.</p>}
+                    {p.addressMatches === false && !p.receiving && <p className="text-red-700">The stream address given to the phone is not one Facebook lists for this test.</p>}
                     {(p.messages || []).map((m) => <p key={`${m.at}-${m.message}`}>{m.at ? `${new Date(m.at).toLocaleTimeString()} · ` : ''}{m.message || m.type}{m.code ? ` (code ${m.code})` : ''}</p>)}
                 </div>
             )}
