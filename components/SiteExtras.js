@@ -6,7 +6,6 @@ import Script from 'next/script';
 import { doc } from 'firebase/firestore';
 import { getDoc } from '@/lib/publicReads';
 import { db } from '@/lib/firebase';
-import LiveBanner from '@/components/LiveBanner';
 
 const GA_RE = /^G-[A-Z0-9]{6,14}$/;
 const PIXEL_RE = /^\d{8,20}$/;
@@ -65,7 +64,6 @@ export default function SiteExtras() {
   if (isAdmin) return null;
   return (
     <>
-      <LiveBanner hidden={pathname === '/live'} />
       {ids.ga && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${ids.ga}`} strategy="afterInteractive" />

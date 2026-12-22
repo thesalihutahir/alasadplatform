@@ -5,7 +5,7 @@
 // unexpected reports, rename the header to "Content-Security-Policy" to enforce it.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com https://js.paystack.co https://www.googletagmanager.com https://connect.facebook.net https://apis.google.com https://challenges.cloudflare.com https://www.facebook.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com https://js.paystack.co https://www.googletagmanager.com https://connect.facebook.net https://apis.google.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://paystack.com https://*.paystack.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
@@ -49,6 +49,11 @@ const nextConfig = {
         ignoreBuildErrors: true,
     },
     poweredByHeader: false,
+    // Live broadcasts are watched in the app only (owner, 22 Dec 2026). The app's "We are live"
+    // notification opens /live inside the app; on the website that address goes home.
+    async redirects() {
+        return [{ source: '/live', destination: '/', permanent: false }];
+    },
     async headers() {
         return [{ source: '/:path*', headers: SECURITY_HEADERS }];
     },

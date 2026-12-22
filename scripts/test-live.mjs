@@ -2,7 +2,7 @@
 // public status, live control overlay).
 import assert from 'node:assert/strict';
 import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, FACEBOOK_RTMPS } from '../lib/live/service.js';
-import { publicStatus, facebookEmbed, MAX_LIVE_HOURS } from '../lib/live/status.js';
+import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
 
 let passed = 0; let failed = 0;
 async function t(name, fn) {
@@ -143,7 +143,7 @@ await t('live control: a second allowed admin changes the lower third; both phon
   assert.equal(d.state, 'idle'); assert.equal(d.lowerThird.show, false);
 });
 
-await t('public status: an old "live" flag counts as over; embed picks the video or the Page', () => {
+await t('public status: an old "live" flag counts as over; orientation defaults to landscape', () => {
   const now = new Date('2026-12-22T17:00:00Z');
   assert.equal(publicStatus({ active: true, startedAt: new Date(now - 60_000) }, now).active, true);
   assert.equal(publicStatus({ active: true, startedAt: new Date(now - (MAX_LIVE_HOURS * 3600_000 + 1)) }, now).active, false);
@@ -151,9 +151,6 @@ await t('public status: an old "live" flag counts as over; embed picks the video
   assert.equal(publicStatus(null, now).active, false);
   assert.equal(publicStatus({ active: true, startedAt: now }, now).orientation, 'landscape');
   assert.equal(publicStatus({ orientation: 'portrait' }, now).orientation, 'portrait');
-  assert.match(facebookEmbed({ videoUrl: 'https://www.facebook.com/a/videos/1/' }), /^https:\/\/www\.facebook\.com\/plugins\/video\.php\?href=https%3A/);
-  assert.match(facebookEmbed({ pageUrl: 'https://www.facebook.com/alasad' }), /plugins\/page\.php/);
-  assert.equal(facebookEmbed({}), '');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
