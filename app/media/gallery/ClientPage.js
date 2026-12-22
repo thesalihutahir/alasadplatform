@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
+import PhotoViewer from '@/components/site/PhotoViewer';
 import Footer from '@/components/Footer';
 import { DarkHero } from '@/components/site/ui';
 import { Shelf, ShelfCard, EmptyState } from '@/components/site/detail';
@@ -164,49 +165,9 @@ export default function GalleryPage() {
 
                 {/* 4. LIGHTBOX MODAL */}
                 {selectedPhoto && (
-                    <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
-                        {/* Close Button */}
-                        <button 
-                            onClick={closeLightbox}
-                            aria-label="Close"
-                            className="absolute top-4 right-4 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors z-50"
-                        >
-                            <X className="w-6 h-6" />
-                        </button>
-
-                        {/* Image Container */}
-                        <div className="relative w-full h-full max-w-5xl max-h-[85vh] flex items-center justify-center">
-                            <Image 
-                                src={selectedPhoto.url} 
-                                alt="Gallery View" 
-                                fill 
-                                className="object-contain"
-                            />
-                        </div>
-
-                        {/* Bottom Bar (Actions) */}
-                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent p-6 md:p-8 flex justify-between items-end">
-                            <div className="text-white">
-                                <h3 className="font-agency text-xl md:text-2xl mb-1">{getAlbumName(selectedPhoto.albumId)}</h3>
-                                <p className="text-xs text-white/60 font-lato">{formatDate(selectedPhoto.createdAt)}</p>
-                            </div>
-                            
-                            <div className="flex gap-4">
-                                <button 
-                                    onClick={() => handleDownload(selectedPhoto.url, selectedPhoto.name)}
-                                    className="flex items-center gap-2 px-4 py-2 bg-white text-black rounded-full font-bold text-xs uppercase tracking-wider hover:bg-brand-gold hover:text-white transition-colors"
-                                >
-                                    <Download className="w-4 h-4" /> <span className="hidden md:inline">Download</span>
-                                </button>
-                                <button 
-                                    onClick={() => handleShare(selectedPhoto.url)}
-                                    className="p-2 bg-white/10 text-white rounded-full hover:bg-white/20 transition-colors"
-                                >
-                                    <Share2 className="w-5 h-5" />
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    <PhotoViewer photos={photos} index={Math.max(0, photos.findIndex((p) => p.id === selectedPhoto.id))}
+                        onIndex={(i) => setSelectedPhoto(photos[i])} onClose={closeLightbox}
+                        title={getAlbumName(selectedPhoto.albumId) || 'Gallery'} subtitle={formatDate(selectedPhoto.createdAt)} />
                 )}
 
             </main>
