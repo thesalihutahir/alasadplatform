@@ -147,11 +147,11 @@ export default function ManagePartnersPage() {
                     <p className="font-lato text-sm text-gray-500">Manage collaboration requests from organizations.</p>
                 </div>
                 <div className="flex gap-2">
-                    <div className="bg-white border border-gray-100 px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px]">
+                    <div className="bg-white px-4 py-2 rounded-[22px] text-center min-w-[80px]">
                         <span className="block text-lg font-bold text-brand-gold">{partners.length}</span>
                         <span className="text-[10px] text-gray-400 uppercase tracking-wider">Total</span>
                     </div>
-                    <div className="bg-white border border-gray-100 px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px]">
+                    <div className="bg-white px-4 py-2 rounded-[22px] text-center min-w-[80px]">
                         <span className="block text-lg font-bold text-blue-600">{partners.filter(p => p.status === 'New').length}</span>
                         <span className="text-[10px] text-gray-400 uppercase tracking-wider">New</span>
                     </div>
@@ -159,7 +159,7 @@ export default function ManagePartnersPage() {
             </div>
 
             {/* FILTERS */}
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-3 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-3 rounded-[22px]">
                 <div className="flex bg-gray-50 p-1 rounded-xl w-full md:w-auto overflow-x-auto">
                     {['All', 'New', 'Contacted', 'Partnered', 'Declined'].map(status => (
                         <button key={status} onClick={() => setStatusFilter(status)} className={`px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${statusFilter === status ? 'bg-white text-brand-brown-dark shadow-sm' : 'text-gray-500 hover:text-brand-brown-dark'}`}>
@@ -174,7 +174,7 @@ export default function ManagePartnersPage() {
             </div>
 
             {/* TABLE */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[400px]">
+            <div className="bg-white rounded-[22px] overflow-hidden min-h-[400px]">
                 {isLoading ? (
                     <div className="flex items-center justify-center h-64 scale-75"><LogoReveal /></div>
                 ) : (
@@ -323,7 +323,7 @@ export default function ManagePartnersPage() {
             {/* --- CONFIRMATION MODAL --- */}
             {actionConfig && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full border border-gray-100 transform scale-100 animate-in zoom-in-95 duration-200">
+                    <div className="bg-white rounded-[22px] shadow-2xl p-8 max-w-sm w-full transform scale-100 animate-in zoom-in-95 duration-200">
                         <div className="flex flex-col items-center text-center">
                             <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-4 ${actionConfig.type === 'delete' ? 'bg-red-100 text-red-600' : 'bg-brand-gold/20 text-brand-gold'}`}>
                                 <AlertTriangle className="w-7 h-7" />

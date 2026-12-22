@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import LogoReveal from '@/components/logo-reveal';
+import LionHead from '@/components/LionHead';
 import AccessRestricted from '@/components/AccessRestricted';
 import VersionHistory from '@/components/admin/VersionHistory';
 import { NAV_GROUPS, guardFor, titleFor, EDIT_ROUTE_COLLECTIONS } from '@/lib/adminNav';
@@ -74,7 +75,7 @@ export default function AdminShell({ children }) {
     const pageTitle = titleFor(pathname);
 
     return (
-        <div className="min-h-screen bg-gray-50 flex font-lato">
+        <div className="min-h-screen bg-[#F8F6F2] flex font-lato">
             <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:bg-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg">Skip to content</a>
 
             <div
@@ -87,14 +88,12 @@ export default function AdminShell({ children }) {
                 aria-label="Admin navigation"
                 className={`fixed lg:sticky top-0 left-0 h-dvh w-72 bg-[#432e16] text-white z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-2xl ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
             >
-                <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#3a2813]">
+                <div className="p-6 border-b border-white/10 flex items-center justify-between gap-4 bg-[#3a2813]">
                     <div className="flex items-center gap-3">
-                        <div className="relative w-8 h-8">
-                            <Image src="/headerlogo.svg" alt="" fill className="object-contain brightness-0 invert" />
-                        </div>
-                        <span className="font-agency text-2xl tracking-wide pt-1">Admin Panel</span>
+                        <button onClick={() => setIsSidebarOpen(false)} aria-label="Close menu" className="lg:hidden text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
+                        <span className="font-agency text-lg tracking-wide pt-1 whitespace-nowrap">Admin Panel</span>
                     </div>
-                    <button onClick={() => setIsSidebarOpen(false)} aria-label="Close menu" className="lg:hidden text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
+                    <LionHead className="h-10 w-auto shrink-0 text-[#d17600]" />
                 </div>
 
                 <nav className="flex-grow min-h-0 p-4 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-white/20">
@@ -150,10 +149,10 @@ export default function AdminShell({ children }) {
                 </div>
             </aside>
 
-            <div className="flex-grow flex flex-col min-w-0 h-dvh overflow-y-auto bg-gray-50">
-                <header className="lg:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+            <div className="flex-grow flex flex-col min-w-0 h-dvh overflow-y-auto bg-[#F8F6F2]">
+                <header className="lg:hidden bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-[0_1px_0_rgba(67,46,22,.06)]">
                     <div className="flex items-center gap-3">
-                        <button onClick={() => setIsSidebarOpen(true)} aria-label="Open menu" className="p-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200"><Menu className="w-6 h-6" /></button>
+                        <button onClick={() => setIsSidebarOpen(true)} aria-label="Open menu" className="w-10 h-10 flex items-center justify-center bg-[#F8F6F2] rounded-full text-[#432e16] hover:bg-[#d17600]/10"><Menu className="w-5 h-5" /></button>
                         <span className="font-agency text-xl text-[#432e16] pt-1">{pageTitle}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -163,7 +162,7 @@ export default function AdminShell({ children }) {
                         </Link>
                     </div>
                 </header>
-                <main id="admin-main" className="flex-grow p-6 md:p-10 max-w-7xl mx-auto w-full">
+                <main id="admin-main" className="flex-grow px-4 py-5 md:p-8 max-w-7xl mx-auto w-full">
                     {allowed ? children : <AccessRestricted role={roleLabel} message={RESTRICTED_MESSAGE} />}
                 </main>
                 {allowed && editCollection && editId && <VersionHistory path={`${editCollection}/${editId}`} />}

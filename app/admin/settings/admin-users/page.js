@@ -123,7 +123,7 @@ export default function AdminUsersPage() {
                     { label: 'Super Admins', used: seats.supers, max: LIMITS.SUPER_TOTAL, note: 'Includes the primary account. Only the primary Super Admin can appoint these.' },
                     { label: 'Admins', used: seats.admins, max: LIMITS.ADMIN_TOTAL, note: 'Day-to-day content managers. Pending and suspended people still count toward the limit.' },
                 ].map((c) => (
-                    <div key={c.label} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div key={c.label} className="rounded-[22px] bg-white p-5">
                         <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{c.label}</p>
                         <p className="mt-1 font-agency text-4xl text-[#432e16]">{c.used}<span className="text-xl text-gray-400"> / {c.max}</span></p>
                         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
@@ -135,7 +135,7 @@ export default function AdminUsersPage() {
             </div>
 
             {/* List */}
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-[22px] bg-white">
                 {loading ? (
                     <div className="space-y-3 p-6" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-gray-100" />)}</div>
                 ) : (

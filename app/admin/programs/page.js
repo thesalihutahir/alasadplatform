@@ -14,6 +14,8 @@ import { useModal } from '@/context/ModalContext';
 import LogoReveal from '@/components/logo-reveal'; 
 
 import CustomSelect from '@/components/CustomSelect';
+import StatusBadge from '@/components/admin/StatusBadge';
+import { AdminTitle, AdminButton, AdminToolbar, AdminList, AdminRow, RowAction, AdminEmpty, AdminLoading, InfoSheet } from '@/components/admin/kit';
 import { 
     PlusCircle, Search, Edit, Trash2, Users, Target, Loader2, AlertTriangle, 
     X, Eye, Calendar, MapPin, FileText, Layers, Filter, Activity, 
@@ -21,7 +23,8 @@ import {
 } from 'lucide-react';
 
 export default function ManageProgramsPage() {
-    const { showSuccess, showConfirm, showError } = useModal(); 
+    const { showSuccess, showConfirm, showError } = useModal();
+    const router = useRouter();
 
     // --- STATE ---
     const [programs, setPrograms] = useState([]);
@@ -32,8 +35,6 @@ export default function ManageProgramsPage() {
 
     // Modal States
     const [viewProgram, setViewProgram] = useState(null); 
-    const [deleteConfig, setDeleteConfig] = useState(null); 
-    const [isDeleting, setIsDeleting] = useState(false);
 
     // Options for Filters
     const statusOptions = [
@@ -65,23 +66,20 @@ export default function ManageProgramsPage() {
 
     // 2. Handle Delete
     const confirmDelete = (id) => {
-        setDeleteConfig({ id });
-    };
-
-    const executeDelete = async () => {
-        if (!deleteConfig) return;
-        setIsDeleting(true);
-        try {
-            await deleteDoc(doc(db, "programs", deleteConfig.id));
-            showSuccess({ title: "Deleted", message: "Program has been removed successfully." });
-            setDeleteConfig(null);
-            if (viewProgram) setViewProgram(null); 
-        } catch (error) {
-            console.error("Error deleting program:", error);
-            showError("Failed to delete program.");
-        } finally {
-            setIsDeleting(false);
-        }
+        showConfirm({
+            title: 'Move to Trash?', type: 'danger', confirmText: 'Move to Trash', cancelText: 'Cancel',
+            message: 'The programme leaves the website immediately and can be restored from the Trash for 30 days.',
+            onConfirm: async () => {
+                try {
+                    await deleteDoc(doc(db, 'programs', id));
+                    setViewProgram(null);
+                    showSuccess({ title: 'Moved to Trash', message: 'You can restore it from the Trash page within 30 days.' });
+                } catch (error) {
+                    console.error('Error deleting program:', error);
+                    showError('Failed to delete program.');
+                }
+            },
+        });
     };
 
     // Filter Logic
@@ -98,238 +96,48 @@ export default function ManageProgramsPage() {
         return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     };
 return (
-        <div className="space-y-6 max-w-7xl mx-auto pb-12 relative">
+        <div className="space-y-4 max-w-7xl mx-auto pb-12">
+            <AdminTitle title="Programs" subtitle="Manage programmes under each pillar. Tap any programme for details." count={programs.length}>
+                <AdminButton href="/admin/programs/new" icon={PlusCircle}>New programme</AdminButton>
+            </AdminTitle>
 
-            {/* 1. HEADER & ACTIONS */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="font-agency text-3xl text-brand-brown-dark">Manage Programs</h1>
-                    <p className="font-lato text-sm text-gray-500">Oversee Educational, Community, and Innovation initiatives.</p>
-                </div>
-                {/* Updated Action Bar with Flex Stretch */}
-                <div className="flex gap-2 h-10">
-                    <div className="bg-white border border-gray-100 px-4 rounded-xl text-center shadow-sm min-w-[80px] flex flex-col justify-center h-full">
-                        <span className="block text-lg font-bold text-brand-gold leading-none">{programs.length}</span>
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wider leading-none mt-0.5">Total</span>
-                    </div>
-                    <Link 
-                        href="/admin/programs/new" 
-                        className="flex items-center justify-center gap-2 px-5 bg-brand-gold text-white rounded-xl text-sm font-bold hover:bg-brand-brown-dark transition-colors shadow-md h-full"
-                    >
-                        <PlusCircle className="w-4 h-4" />
-                        Create New Program
-                    </Link>
-                </div>
-            </div>
+            <AdminToolbar search={searchTerm} onSearch={setSearchTerm} placeholder="Search programmes…">
+                <div className="w-36"><CustomSelect options={pillarOptions} value={pillarFilter} onChange={setPillarFilter} icon={Layers} placeholder="Pillar" /></div>
+                <div className="w-36"><CustomSelect options={statusOptions} value={statusFilter} onChange={setStatusFilter} icon={Filter} placeholder="Status" /></div>
+            </AdminToolbar>
 
-            {/* 2. FILTERS */}
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-3 rounded-2xl border border-gray-100 shadow-sm relative z-20">
-                
-                {/* Custom Selects - Replaced overflow-x-auto with flex-wrap */}
-                <div className="flex bg-gray-50 p-1 rounded-xl w-full md:w-auto flex-wrap gap-2">
-                    <div className="min-w-[150px] flex-1 md:flex-none">
-                        <CustomSelect 
-                            options={statusOptions}
-                            value={statusFilter}
-                            onChange={setStatusFilter}
-                            icon={Activity}
-                            placeholder="Status"
-                        />
-                    </div>
-                    <div className="min-w-[160px] flex-1 md:flex-none">
-                        <CustomSelect 
-                            options={pillarOptions}
-                            value={pillarFilter}
-                            onChange={setPillarFilter}
-                            icon={Filter}
-                            placeholder="Pillar"
-                        />
-                    </div>
-                </div>
-
-                <div className="relative w-full md:w-auto md:min-w-[300px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input 
-                        type="text" 
-                        placeholder="Search programs..." 
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50"
-                    />
-                </div>
-            </div>
-
-            {/* 3. PROGRAMS TABLE */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[400px] relative z-10">
-                {isLoading ? (
-                    <div className="flex items-center justify-center h-64 scale-75"><LogoReveal /></div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left whitespace-nowrap">
-                            <thead className="bg-gray-50 border-b border-gray-100">
-                                <tr>
-                                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Program Details</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Pillar (Type)</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100">
-                                {filteredPrograms.length === 0 ? (
-                                    <tr><td colSpan="4" className="px-6 py-20 text-center text-gray-400">No programs found.</td></tr>
-                                ) : (
-                                    filteredPrograms.map((program) => (
-                                        <tr 
-                                            key={program.id} 
-                                            className="hover:bg-gray-50 transition-colors group cursor-pointer"
-                                            onClick={() => setViewProgram(program)}
-                                        >
-                                            <td className="px-6 py-4 max-w-sm">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 border border-gray-200">
-                                                        <Image src={program.coverImage || "/fallback.webp"} alt={program.title} fill className="object-cover" />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <h3 className="font-bold text-brand-brown-dark text-sm line-clamp-1">{program.title}</h3>
-                                                        <div className="flex items-center gap-3 mt-1">
-                                                            <div className="flex items-center gap-1 text-[10px] text-gray-500">
-                                                                <Target className="w-3 h-3" /> {program.location || "No Loc"}
-                                                            </div>
-                                                            <div className="flex items-center gap-1 text-[10px] text-gray-500">
-                                                                <Users className="w-3 h-3" /> {program.beneficiaries || "-"}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`inline-block px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide border ${
-                                                    program.category === 'Educational Support' ? 'bg-blue-50 text-blue-600 border-blue-100' :
-                                                    program.category === 'Community Development' ? 'bg-green-50 text-green-600 border-green-100' :
-                                                    'bg-purple-50 text-purple-600 border-purple-100'
-                                                }`}>
-                                                    {program.category}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
-                                                    program.status === 'Active' ? 'bg-green-100 text-green-700' : 
-                                                    program.status === 'Upcoming' ? 'bg-yellow-100 text-yellow-700' :
-                                                    program.status === 'Completed' ? 'bg-gray-100 text-gray-600' :
-                                                    'bg-red-50 text-red-600'
-                                                }`}>
-                                                    <span className={`w-1.5 h-1.5 rounded-full ${
-                                                        program.status === 'Active' ? 'bg-green-500' : 
-                                                        program.status === 'Upcoming' ? 'bg-yellow-500' :
-                                                        program.status === 'Completed' ? 'bg-gray-400' :
-                                                        'bg-red-500'
-                                                    }`}></span>
-                                                    {program.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                                                <div className="flex justify-end gap-2">
-                                                    <button onClick={() => setViewProgram(program)} className="p-2 text-gray-400 hover:text-brand-brown-dark hover:bg-gray-100 rounded-lg transition-colors" title="View Details">
-                                                        <Eye className="w-4 h-4" />
-                                                    </button>
-                                                    <Link href={`/admin/programs/edit/${program.id}`}>
-                                                        <button className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
-                                                            <Edit className="w-4 h-4" />
-                                                        </button>
-                                                    </Link>
-                                                    <button 
-                                                        onClick={() => confirmDelete(program.id)}
-                                                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" 
-                                                        title="Delete"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </div>
-
-            {/* --- VIEW DETAILS MODAL --- */}
-            {viewProgram && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
-                        <div className="bg-brand-brown-dark px-6 py-4 flex justify-between items-center text-white flex-shrink-0">
-                            <h3 className="font-agency text-xl">Program Details</h3>
-                            <button onClick={() => setViewProgram(null)} className="p-1 hover:bg-white/10 rounded-full transition-colors"><X className="w-5 h-5" /></button>
-                        </div>
-                        <div className="p-0 overflow-y-auto">
-                            <div className="relative w-full aspect-video bg-gray-100">
-                                <Image src={viewProgram.coverImage || "/fallback.webp"} alt={viewProgram.title} fill className="object-cover" />
-                                <div className="absolute top-4 left-4">
-                                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase shadow-md ${
-                                        viewProgram.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-white text-gray-700'
-                                    }`}>
-                                        <span className={`w-2 h-2 rounded-full ${viewProgram.status === 'Active' ? 'bg-green-500' : 'bg-gray-400'}`}></span>
-                                        {viewProgram.status}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="p-6 space-y-6">
-                                <div>
-                                    <h2 className="text-2xl font-bold text-brand-brown-dark mb-2">{viewProgram.title}</h2>
-                                    <div className="flex flex-wrap gap-4 text-sm text-gray-500">
-                                        <div className="flex items-center gap-1"><Layers className="w-4 h-4 text-brand-gold" /> {viewProgram.category}</div>
-                                        <div className="flex items-center gap-1"><MapPin className="w-4 h-4 text-brand-gold" /> {viewProgram.location || "N/A"}</div>
-                                        <div className="flex items-center gap-1"><Users className="w-4 h-4 text-brand-gold" /> {viewProgram.beneficiaries || "N/A"}</div>
-                                        <div className="flex items-center gap-1"><Calendar className="w-4 h-4 text-brand-gold" /> Created: {formatDate(viewProgram.createdAt)}</div>
-                                    </div>
-                                </div>
-                                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                                    <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">Short Summary</h4>
-                                    <p className="text-sm text-gray-600 leading-relaxed italic">{viewProgram.excerpt}</p>
-                                </div>
-                                <div>
-                                    <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2 flex items-center gap-2"><FileText className="w-4 h-4"/> Full Description</h4>
-                                    <div className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{viewProgram.content}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-3 flex-shrink-0">
-                            <button onClick={() => confirmDelete(viewProgram.id)} className="px-4 py-2 text-red-600 font-bold text-sm hover:bg-red-50 rounded-lg transition-colors">Delete Program</button>
-                            <Link href={`/admin/programs/edit/${viewProgram.id}`}>
-                                <button className="px-6 py-2 bg-brand-gold text-white font-bold text-sm rounded-lg hover:bg-brand-brown-dark transition-colors shadow-sm">
-                                    Edit Program
-                                </button>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+            {isLoading ? <AdminLoading /> : filteredPrograms.length === 0 ? (
+                <AdminEmpty icon={Target} title="No programmes found" text={searchTerm ? 'Try another search or filter.' : 'Add the first programme.'}>
+                    {!searchTerm && <AdminButton href="/admin/programs/new" icon={PlusCircle}>New programme</AdminButton>}
+                </AdminEmpty>
+            ) : (
+                <AdminList>
+                    {filteredPrograms.map((p) => (
+                        <AdminRow key={p.id} shape="wide" icon={Target} image={p.coverImage} title={p.title}
+                            meta={[p.location, formatDate(p.createdAt)].filter(Boolean).join(' · ')}
+                            chips={[p.category]} status={<StatusBadge status={p.status || 'Draft'} />}
+                            onOpen={() => setViewProgram(p)}
+                            actions={<>
+                                <RowAction icon={Edit} label="Edit" onClick={() => router.push(`/admin/programs/edit/${p.id}`)} />
+                                <RowAction icon={Trash2} label="Move to trash" tone="danger" onClick={() => confirmDelete(p.id)} />
+                            </>} />
+                    ))}
+                </AdminList>
             )}
 
-            {/* --- DELETE CONFIRMATION MODAL --- */}
-            {deleteConfig && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full border border-gray-100 transform scale-100 animate-in zoom-in-95 duration-200">
-                        <div className="flex flex-col items-center text-center">
-                            <div className="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4">
-                                <AlertTriangle className="w-7 h-7" />
-                            </div>
-                            <h3 className="font-agency text-2xl text-brand-brown-dark mb-2">Delete Program?</h3>
-                            <p className="text-gray-500 font-lato text-sm mb-6">
-                                It will be removed from the public website immediately and moved to the Trash, where it can be restored for 30 days.
-                            </p>
-                            <div className="flex gap-3 w-full">
-                                <button onClick={() => setDeleteConfig(null)} className="flex-1 py-2.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>
-                                <button onClick={executeDelete} disabled={isDeleting} className="flex-1 py-2.5 bg-red-600 text-white font-bold rounded-xl shadow-lg hover:bg-red-700 transition-colors flex justify-center items-center gap-2">
-                                    {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete'}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
-
+            <InfoSheet open={!!viewProgram} onClose={() => setViewProgram(null)} shape="wide" image={viewProgram?.coverImage}
+                kicker="Programme" title={viewProgram?.title} chips={[viewProgram?.category, viewProgram?.status]}
+                facts={viewProgram ? [
+                    { label: 'Location', value: viewProgram.location },
+                    { label: 'Beneficiaries', value: viewProgram.beneficiaries },
+                    { label: 'Created', value: formatDate(viewProgram.createdAt) },
+                ] : []}
+                description={viewProgram?.excerpt}
+                siteHref={viewProgram ? `/programs/${viewProgram.id}` : undefined}
+                actions={viewProgram ? [
+                    { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => router.push(`/admin/programs/edit/${viewProgram.id}`) },
+                    { label: 'Trash', icon: Trash2, tone: 'danger', onClick: () => confirmDelete(viewProgram.id) },
+                ] : []} />
         </div>
     );
 }

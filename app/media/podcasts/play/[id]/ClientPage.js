@@ -9,6 +9,7 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Imported Custom Player (Reused for consistent look)
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
+import { DetailHeader, InfoStrip, LikeButton, ShareButton, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
 // Firebase
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment, collection, query, where, orderBy, limit, addDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
@@ -19,7 +20,7 @@ import { getStorage, ref as storageRef, getMetadata } from 'firebase/storage';
 
 import { 
     Play, Calendar, Clock, Download, Share2, Heart, 
-    MessageCircle, Send, Check, ArrowLeft, Mic, ListMusic, Headphones, ChevronUp, ChevronDown 
+    MessageCircle, Send, Check, ArrowLeft, Mic, ListMusic, Headphones, ChevronUp, ChevronDown, Film, ListVideo
 } from 'lucide-react';
 
 // --- HELPER: Date Formatter ---
@@ -62,79 +63,6 @@ const parseStoragePathFromFirebaseDownloadUrl = (url) => {
 };
 
 // --- COMPONENT: Social Share (Updated for Native Share) ---
-const SocialShare = ({ title }) => {
-    const [copied, setCopied] = useState(false);
-    const [url, setUrl] = useState('');
-
-    useEffect(() => {
-        if (typeof window !== 'undefined') setUrl(window.location.href);
-    }, []);
-
-    const handleShare = async () => {
-        if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: title,
-                    url: url
-                });
-            } catch (err) {
-                console.error("Error sharing natively:", err);
-            }
-        } else {
-            // Fallback for browsers that don't support native sharing
-            navigator.clipboard.writeText(url);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        }
-    };
-
-    if (!url) return null;
-
-    return (
-        <button 
-            onClick={handleShare} 
-            className="flex items-center gap-2 text-brand-gold hover:text-brand-brown-dark transition-colors text-xs font-bold uppercase tracking-wider flex-shrink-0"
-        >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-            {copied ? 'Copied' : 'Share'}
-        </button>
-    );
-};
-// --- COMPONENT: Like Button ---
-const LikeButton = ({ postId, initialLikes }) => {
-    const [likes, setLikes] = useState(initialLikes || 0);
-    const [liked, setLiked] = useState(false);
-
-    useEffect(() => {
-        const hasLiked = localStorage.getItem(`liked_podcast_${postId}`);
-        if (hasLiked) setLiked(true);
-    }, [postId]);
-
-    const handleLike = async () => {
-        if (liked) return;
-        setLikes(prev => prev + 1);
-        setLiked(true);
-        localStorage.setItem(`liked_podcast_${postId}`, 'true');
-        try {
-            const postRef = doc(db, "podcasts", postId);
-            await updateDoc(postRef, { likes: increment(1) });
-        } catch (error) { console.error("Error liking:", error); }
-    };
-
-    return (
-        <button 
-            onClick={handleLike} 
-            disabled={liked} 
-            className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all text-xs font-bold uppercase tracking-wider ${
-                liked ? 'bg-red-50 text-red-500' : 'bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-500'
-            }`}
-        >
-            <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
-            <span>{likes} Likes</span>
-        </button>
-    );
-};
-// --- COMPONENT: Comments Section (Enhanced) ---
 const CommentsSection = ({ postId, isArabic }) => {
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState('');
@@ -168,20 +96,20 @@ const CommentsSection = ({ postId, isArabic }) => {
     };
 
     return (
-        <div className="mt-7 border-t border-gray-100 pt-8 md:mt-12" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
-            <h3 className={`font-agency text-[21px] text-brand-brown-dark mb-6 flex items-center gap-2 md:text-2xl ${isArabic ? 'font-tajawal' : ''}`}>
+        <div dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+            <h3 className={`font-agency text-[21px] text-brand-brown-dark mb-3 flex items-center gap-2 md:text-2xl ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5 text-brand-gold" /> {isArabic ? 'التعليقات' : 'Discussion'}
             </h3>
 
             {/* Comment Form */}
-            <form onSubmit={handlePostComment} className="mb-8 bg-gray-50 p-6 rounded-3xl border border-gray-100">
+            <form onSubmit={handlePostComment} className="mb-6">
                 <div className="flex flex-col gap-4 mb-4">
                     <input 
                         type="text" 
                         value={authorName} 
                         onChange={(e) => setAuthorName(e.target.value)} 
                         placeholder={isArabic ? "الاسم" : "Your Name"} 
-                        className={`w-full md:w-1/3 bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-gold/50 transition-colors ${isArabic ? 'font-arabic' : ''}`} 
+                        className={`w-full md:w-1/3 bg-brand-sand border border-transparent rounded-2xl px-4 py-3 focus:bg-white text-sm focus:outline-none focus:border-brand-gold/50 transition-colors ${isArabic ? 'font-arabic' : ''}`} 
                         required 
                     />
                     <textarea 
@@ -189,7 +117,7 @@ const CommentsSection = ({ postId, isArabic }) => {
                         onChange={(e) => setNewComment(e.target.value)} 
                         placeholder={isArabic ? "شارك برأيك..." : "Join the conversation..."} 
                         rows="4"
-                        className={`w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-gold/50 transition-colors resize-y min-h-[100px] ${isArabic ? 'font-arabic' : ''}`} 
+                        className={`w-full bg-brand-sand border border-transparent rounded-2xl px-4 py-3 focus:bg-white text-sm focus:outline-none focus:border-brand-gold/50 transition-colors resize-y min-h-[100px] ${isArabic ? 'font-arabic' : ''}`} 
                         required
                     ></textarea>
                 </div>
@@ -356,273 +284,60 @@ export default function PodcastPlayPage({ initial = null }) {
     const isArabic = episode.category === 'Arabic';
     const dir = getDir(episode.title);
     return (
-        <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pb-12 md:pb-24">
+            <main className="flex-grow">
+                <DetailHeader
+                    backHref={playlistId ? `/media/podcasts/shows/${playlistId}` : '/media/podcasts'} backLabel={playlistId ? 'Show' : 'Podcasts'}
+                    backdrop={episode.thumbnail || '/fallback.webp'} coverShape="wide"
+                    top={<div className="rounded-2xl overflow-hidden"><CustomVideoPlayer videoId={episode.videoId} thumbnail={episode.thumbnail} title={episode.title} /></div>}
+                    chips={[episode.category, episode.show ? 'Podcast' : null]}
+                    title={episode.title}
+                    meta={episode.show ? (playlistId ? <Link href={`/media/podcasts/shows/${playlistId}`} className="hover:text-brand-gold">{episode.show}</Link> : episode.show) : null}
+                />
 
-                {/* 1. HERO BACKGROUND SECTION */}
-                <div className="relative w-full bg-brand-brown-dark pt-12 pb-14 lg:pb-48 px-4 overflow-hidden">
-                    <div className="absolute inset-0 z-0">
-                        <Image
-                            src="/fallback.webp"
-                            alt=""
-                            fill
-                            className="object-cover opacity-50 mix-blend-overlay scale-110 saturate-0"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-brand-brown-dark/90 to-transparent"></div>
-                    </div>
+                <InfoStrip facts={[
+                    { icon: Calendar, label: formatDate(episode.date) },
+                    { icon: Mic, label: episode.audioUrl ? ['Audio version', fileSize].filter(Boolean).join(' · ') : '' },
+                ]}>
+                    {episode.audioUrl && (
+                        <button type="button" onClick={(e) => handleDownload(e, episode.audioUrl, `${episode.title}.mp3`)} aria-label="Download MP3"
+                            className="ui-press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-sand text-brand-brown-dark text-[12px] font-bold hover:bg-brand-gold hover:text-white transition-colors">
+                            <Download className="w-4 h-4" /> MP3
+                        </button>
+                    )}
+                    <LikeButton col="podcasts" id={episode.id} initial={episode.likes || 0} storageKey={`liked_podcast_${episode.id}`} />
+                    <ShareButton title={episode.title} />
+                </InfoStrip>
 
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-brand-gold/5 blur-[120px] rounded-full pointer-events-none"></div>
-
-                    <div className="relative z-10 flex flex-col items-center justify-center text-center">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-black/20 backdrop-blur-md mb-6">
-                            <Headphones className="w-3.5 h-3.5 text-brand-gold animate-pulse" />
-                            <span className="text-[10px] font-bold text-white tracking-[0.2em] uppercase">Now Playing</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. OVERLAPPING PLAYER & CONTENT */}
-                <div className="max-w-[1200px] mx-auto px-4 md:px-8 lg:px-12 relative z-20 -mt-24 lg:-mt-40">
-{/* A) TOP ROW: PLAYER & DESKTOP UP NEXT */}
-                    <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-stretch mb-7 md:mb-12">
-                        <div className={`w-full ${nextEpisode ? 'lg:w-[65%]' : 'lg:max-w-[854px] mx-auto'}`}>
-                            <CustomVideoPlayer 
-                                videoId={episode.videoId} 
-                                thumbnail={episode.thumbnail} 
-                                title={episode.title} 
-                            />
-                        </div>
-
+                <DetailBody
+                    main={<>
                         {nextEpisode && (
-                            <div className="hidden lg:block lg:w-[35%]">
-                                <div className="bg-brand-brown-dark text-white p-6 rounded-3xl relative overflow-hidden shadow-xl ring-1 ring-white/10 group h-full flex flex-col">
-                                    <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none">
-                                        <Headphones className="w-24 h-24" />
-                                    </div>
-
-                                    <div className="relative z-10 flex-grow flex flex-col justify-center">
-                                        <p className="text-[10px] font-bold text-brand-gold uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                                            <ListMusic className="w-3 h-3" /> Up Next
-                                        </p>
-                                        <Link href={`/media/podcasts/play/${nextEpisode.id}`} className="block group/link">
-                                            <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-4 bg-black/40 border border-white/5 shadow-inner">
-                                                <Image 
-                                                    src={nextEpisode.thumbnail || "/fallback.webp"} 
-                                                    alt={nextEpisode.title} 
-                                                    fill 
-                                                    className="object-cover opacity-80 group-hover/link:opacity-100 transition-opacity duration-500"
-                                                />
-                                                <div className="absolute inset-0 flex items-center justify-center">
-                                                    <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/20 group-hover/link:bg-brand-gold group-hover/link:border-brand-gold group-hover/link:scale-110 transition-all duration-300 shadow-xl">
-                                                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <h3 className="text-white font-agency text-xl md:text-2xl leading-snug line-clamp-2 mb-2 group-hover/link:text-brand-gold transition-colors">
-                                                {nextEpisode.title}
-                                            </h3>
-                                            <p className="text-xs text-white/40 line-clamp-1">From Series: {nextEpisode.show || episode.category}</p>
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
+                            <Panel title="Up next" icon={Film}>
+                                <RelatedRow href={`/media/podcasts/play/${nextEpisode.id}`} image={nextEpisode.thumbnail || '/fallback.webp'} shape="wide" title={nextEpisode.title} meta={nextEpisode.show || episode.category} />
+                            </Panel>
                         )}
-                    </div>
-
-                    {/* B) INFO & SIDEBAR GRID */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 lg:items-stretch items-start">
-
-                        {/* LEFT: EPISODE INFO */}
-                        <div className="lg:col-span-8">
-                            <div className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-sm h-full" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
-
-                                {/* Control Strip */}
-                                <div className="flex items-center justify-between gap-2 mb-6 border-b border-gray-50 pb-6 overflow-x-auto scrollbar-hide whitespace-nowrap" dir="ltr">
-                                    <div className="flex items-center gap-3">
-                                        <span className="px-3 py-1 bg-brand-brown-dark text-white text-[10px] font-bold uppercase rounded-full tracking-wider">
-                                            {episode.category}
-                                        </span>
-                                        {episode.show && (
-                                            playlistId ? (
-                                                // FIX: show/series pill routes to /shows
-                                                <Link href={`/media/podcasts/shows/${playlistId}`} className="hidden sm:flex items-center gap-2 text-brand-brown-dark/60 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-gray-50 hover:bg-gray-100 hover:text-brand-brown-dark transition-colors">
-                                                    <ListMusic className="w-3 h-3" /> 
-                                                    <span className="truncate max-w-[200px]" title={episode.show}>
-                                                        {episode.show}
-                                                    </span>
-                                                </Link>
-                                            ) : (
-                                                <div className="hidden sm:flex items-center gap-2 text-brand-brown-dark/60 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-gray-50">
-                                                    <ListMusic className="w-3 h-3" /> 
-                                                    <span className="truncate max-w-[200px]" title={episode.show}>
-                                                        {episode.show}
-                                                    </span>
-                                                </div>
-                                            )
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
-                                        <div className="flex items-center gap-2 text-gray-400 text-xs font-bold">
-                                            <Calendar className="w-3.5 h-3.5" /> {formatDate(episode.date)}
-                                        </div>
-                                        <div className="h-4 w-px bg-gray-200"></div>
-                                        <SocialShare title={episode.title} />
-                                    </div>
+                        <Panel title={dir === 'rtl' ? 'الوصف' : 'About this episode'} dir={dir}>
+                            <Prose text={episode.description} dir={dir} fallback="No description provided for this episode." />
+                        </Panel>
+                        <Panel><CommentsSection postId={episode.id} isArabic={isArabic} /></Panel>
+                    </>}
+                    side={
+                        <Panel title={episode.show ? 'More from this show' : 'Related episodes'} icon={ListVideo}
+                            action={<Link href="/media/podcasts" className="text-[12px] font-bold text-gray-500 hover:text-brand-gold">See all</Link>}>
+                            {relatedEpisodes.length > 0 ? (
+                                <div className="space-y-1">
+                                    {relatedEpisodes.map((item) => (
+                                        <RelatedRow key={item.id} href={`/media/podcasts/play/${item.id}`} image={item.thumbnail || '/fallback.webp'} shape="wide" title={item.title} meta={formatDate(item.date)} />
+                                    ))}
                                 </div>
-
-                                <h1 className={`text-xl md:text-3xl font-bold text-brand-brown-dark mb-6 leading-tight whitespace-normal ${dir === 'rtl' ? 'font-tajawal' : 'font-agency'}`}>
-                                    {episode.title}
-                                </h1>
-
-                                {/* Audio Download Action Strip */}
-                                {episode.audioUrl && (
-                                    <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-brand-sand/10 border border-brand-gold/20 rounded-2xl" dir="ltr">
-                                        <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 bg-brand-gold rounded-full flex flex-shrink-0 items-center justify-center text-white shadow-md">
-                                                <Mic className="w-6 h-6" />
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-bold text-brand-brown-dark">Audio Version</p>
-                                                <div className="flex items-center gap-2 mt-0.5">
-                                                    <p className="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Listen on the go</p>
-                                                    {fileSize && (
-                                                        <>
-                                                            <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
-                                                            <span className="text-[10px] text-brand-gold font-bold tracking-wider">{fileSize}</span>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <button 
-                                            onClick={(e) => handleDownload(e, episode.audioUrl, `${episode.title}.mp3`)}
-                                            className="flex justify-center items-center gap-2 px-6 py-3 w-full sm:w-auto bg-brand-brown-dark text-white rounded-xl sm:rounded-full hover:bg-brand-gold transition-all shadow-md text-xs font-bold uppercase tracking-wider flex-shrink-0"
-                                        >
-                                            <Download className="w-4 h-4" /> Download MP3
-                                        </button>
-                                    </div>
-                                )}
-                                {/* Description */}
-                                <div className={`prose prose-sm md:prose-base max-w-none text-gray-600 leading-relaxed whitespace-pre-line ${dir === 'rtl' ? 'font-arabic text-right' : 'font-lato'}`}>
-                                    {episode.show && (
-                                        playlistId ? (
-                                            <Link 
-                                                href={`/media/podcasts/shows/${playlistId}`} 
-                                                className="block w-fit text-xs font-bold text-brand-gold mb-4 uppercase tracking-wide border-l-2 border-brand-gold pl-3 hover:text-brand-brown-dark hover:underline transition-colors"
-                                            >
-                                                Podcast Series: {episode.show}
-                                            </Link>
-                                        ) : (
-                                            <p className="text-xs font-bold text-brand-gold mb-4 uppercase tracking-wide border-l-2 border-brand-gold pl-3">
-                                                Podcast Series: {episode.show}
-                                            </p>
-                                        )
-                                    )}
-                                    {episode.description}
-                                </div>
-
-                                {/* Comments injected at bottom of info card area */}
-                                <CommentsSection postId={episode.id} isArabic={isArabic} />
-                            </div>
-                        </div>
-
-                        {/* RIGHT: SIDEBAR */}
-                        <div className="lg:col-span-4 space-y-8 flex flex-col h-full">
-
-                            {/* Up Next (Mobile Only) */}
-                            {nextEpisode && (
-                                <div className="block lg:hidden">
-                                    <div className="bg-brand-brown-dark text-white p-6 rounded-3xl relative overflow-hidden shadow-xl ring-1 ring-white/10 group">
-                                        <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none">
-                                            <Headphones className="w-24 h-24" />
-                                        </div>
-
-                                        <div className="relative z-10">
-                                            <p className="text-[10px] font-bold text-brand-gold uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                                                <ListMusic className="w-3 h-3" /> Up Next
-                                            </p>
-                                            <Link href={`/media/podcasts/play/${nextEpisode.id}`} className="block group/link">
-                                                <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-4 bg-black/40 border border-white/5 shadow-inner">
-                                                    <Image 
-                                                        src={nextEpisode.thumbnail || "/fallback.webp"} 
-                                                        alt={nextEpisode.title} 
-                                                        fill 
-                                                        className="object-cover opacity-80 group-hover/link:opacity-100 transition-opacity duration-500"
-                                                    />
-                                                    <div className="absolute inset-0 flex items-center justify-center">
-                                                        <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/20 group-hover/link:bg-brand-gold group-hover/link:border-brand-gold group-hover/link:scale-110 transition-all duration-300 shadow-xl">
-                                                            <Play className="w-5 h-5 fill-current ml-0.5" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <h3 className="text-white font-agency text-xl leading-snug line-clamp-2 mb-2 group-hover/link:text-brand-gold transition-colors">
-                                                    {nextEpisode.title}
-                                                </h3>
-                                                <p className="text-xs text-white/40 line-clamp-1">From Series: {nextEpisode.show || episode.category}</p>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
+                            ) : (
+                                <p className="text-center py-6 text-gray-400 text-sm"><Mic className="w-7 h-7 mx-auto mb-2 opacity-30" />No related episodes yet.</p>
                             )}
-
-                            {/* Related Episodes */}
-                            <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm flex-grow">
-                                <h3 className="font-agency text-xl text-brand-brown-dark mb-6 px-1 flex items-center gap-2">
-                                    {episode.show ? "More From This Series" : "Related Episodes"}
-                                </h3>
-                                <div className="flex flex-col gap-4">
-                                    {relatedEpisodes.length > 0 ? (
-                                        relatedEpisodes.map((rel) => {
-                                            const isExpanded = expandedIds.has(rel.id);
-                                            return (
-                                                <Link 
-                                                    key={rel.id} 
-                                                    href={`/media/podcasts/play/${rel.id}`}
-                                                    className="group relative flex items-start gap-3 p-2 rounded-2xl hover:bg-gray-50 transition-all duration-300"
-                                                >
-                                                    <div className="relative w-28 aspect-video rounded-xl overflow-hidden bg-black flex-shrink-0 border border-gray-100 shadow-sm">
-                                                        <Image 
-                                                            src={rel.thumbnail || "/fallback.webp"} 
-                                                            alt={rel.title} 
-                                                            fill 
-                                                            className="object-cover opacity-90 group-hover:opacity-100 scale-110 group-hover:scale-125 transition-transform duration-700"
-                                                        />
-                                                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <div className="w-6 h-6 bg-black/50 backdrop-blur rounded-full flex items-center justify-center text-white border border-white/20">
-                                                                <Headphones className="w-2.5 h-2.5 text-white" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={getDir(rel.title)} lang={(getDir(rel.title)) === 'rtl' ? 'ar' : undefined}>
-                                                        <div className="relative pr-6">
-                                                            <h4 className={`text-sm font-bold text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${getDir(rel.title) === 'rtl' ? 'font-tajawal' : 'font-lato'}`}>
-                                                                {rel.title}
-                                                            </h4>
-                                                            <button 
-                                                                onClick={(e) => toggleExpand(e, rel.id)}
-                                                                aria-label="Show full title"
-                                                                className="absolute right-0 top-0 p-0.5 text-gray-300 hover:text-brand-gold transition-colors"
-                                                            >
-                                                                {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                                                            </button>
-                                                        </div>
-                                                        <p className="text-[9px] text-gray-400 mt-1.5 font-bold uppercase tracking-wider" dir="ltr">{formatDate(rel.date)}</p>
-                                                    </div>
-                                                </Link>
-                                            );
-                                        })
-                                    ) : (
-                                        <div className="text-center text-gray-400 text-xs py-4">No related episodes found.</div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
+                        </Panel>
+                    }
+                />
             </main>
 
             <Footer />

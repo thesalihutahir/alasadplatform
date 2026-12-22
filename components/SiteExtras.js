@@ -32,6 +32,23 @@ export default function SiteExtras() {
     } catch { /* storage unavailable */ }
   }, [isAdmin, pathname]);
 
+  // Sections fade up as they scroll into view (styles in globals.css; off for reduced motion).
+  useEffect(() => {
+    if (isAdmin || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ui-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    const scan = () => document.querySelectorAll('main > section:not([data-seen]), [data-reveal]:not([data-seen])').forEach((el) => { el.setAttribute('data-seen', ''); io.observe(el); });
+    scan();
+    root.classList.add('ui-reveal-ready');
+    let t;
+    const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 60); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); clearTimeout(t); };
+  }, [isAdmin, pathname]);
+
   useEffect(() => {
     if (isAdmin) return;
     getDoc(doc(db, 'general_settings', 'integrations')).then((s) => {

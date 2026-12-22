@@ -55,33 +55,20 @@ export default function GetInvolvedPage() {
                 {/* 1. HERO SECTION */}
                 <LightHero image="/images/heroes/get-involved-overview-hero.webp" title={"Get Involved"} subtitle={"\"The best of people are those that bring most benefit to the rest of mankind.\" \u2014 Prophet Muhammad (SAW)"} />
 
-                {/* 2. ACTION GRID */}
-                <section className="px-6 md:px-12 lg:px-24 mb-8 md:mb-24 max-w-7xl mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
+                {/* 2. ACTIONS: same row card as the homepage "Get Involved" */}
+                <section className="px-5 md:px-8 mb-8 md:mb-16">
+                    <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-2.5 md:gap-5">
                         {actions.map((action) => {
                             const Icon = action.icon;
                             return (
-                                <div key={action.id} className="group bg-white rounded-3xl p-5 border border-gray-100 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center h-full md:p-8">
-
-                                    <div className={`w-20 h-20 md:w-24 md:h-24 rounded-full ${action.bgColor} flex items-center justify-center mb-6 md:mb-8 group-hover:scale-110 transition-transform`}>
-                                        <Icon className={`w-10 h-10 md:w-12 md:h-12 ${action.color}`} />
-                                    </div>
-
-                                    <h2 className="font-agency text-[21px] md:text-3xl text-brand-brown-dark mb-4">
-                                        {action.title}
-                                    </h2>
-
-                                    <p className="font-lato text-sm md:text-base text-gray-600 leading-relaxed mb-8 flex-grow max-w-xs mx-auto">
-                                        {action.description}
-                                    </p>
-
-                                    <Link 
-                                        href={action.link}
-                                        className={`w-full py-4 font-agency text-lg md:text-xl rounded-xl transition-colors shadow-md flex items-center justify-center gap-2 ${action.btnStyle}`}
-                                    >
-                                        {action.btnText} <ArrowRight className="w-5 h-5" />
-                                    </Link>
-                                </div>
+                                <Link key={action.id} href={action.link} data-reveal className="ui-lift group flex md:flex-col md:items-start items-center gap-3.5 rounded-[22px] bg-white p-3.5 md:p-6">
+                                    <span className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl ${action.bgColor} flex items-center justify-center shrink-0`}><Icon className={`w-6 h-6 md:w-7 md:h-7 ${action.color}`} /></span>
+                                    <span className="flex-1 min-w-0">
+                                        <span className="block font-agency text-lg md:text-2xl leading-tight text-brand-brown-dark">{action.title}</span>
+                                        <span className="block text-[12px] md:text-sm text-gray-500 line-clamp-2 md:line-clamp-none md:mt-1">{action.description}</span>
+                                    </span>
+                                    <span className="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-brand-gold text-white text-[12px] md:text-sm font-bold group-hover:bg-brand-brown-dark transition-colors">{action.btnText} <ArrowRight className="w-3.5 h-3.5" /></span>
+                                </Link>
                             );
                         })}
                     </div>

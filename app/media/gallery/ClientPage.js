@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
+import { DarkHero } from '@/components/site/ui';
+import { Shelf, ShelfCard, EmptyState } from '@/components/site/detail';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -124,115 +125,39 @@ export default function GalleryPage() {
 
             <main className="flex-grow pb-16">
 
-                {/* 1. HERO SECTION */}
-                <LightHero image="/images/heroes/media-gallery-hero.webp" title={"Photo Gallery"} subtitle={"Visual moments from our journey in serving the community, spreading knowledge, and building the future."} />
+                <DarkHero image="/images/heroes/media-gallery-hero.webp" title="Photo Gallery" subtitle="Moments from our programs, classes and community work." badge="Gallery" />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-10 md:py-20">
-                        <Loader size="md" />
-                    </div>
+                    <div className="flex justify-center items-center py-16"><Loader size="md" /></div>
                 ) : (
                     <>
-                        {/* 2. ALBUMS / FOLDERS SECTION */}
                         {albums.length > 0 && (
-                            <section className="px-6 md:px-12 lg:px-24 mb-8 md:mb-24 max-w-7xl mx-auto">
-                                <div className="flex justify-between items-end mb-6 md:mb-8 border-b border-gray-100 pb-2">
-                                    <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">
-                                        Event Albums
-                                    </h2>
-                                    <Link href="/media/gallery/albums" className="text-xs font-bold text-gray-400 uppercase tracking-widest hidden md:flex items-center gap-1 hover:text-brand-gold transition-colors">
-                                        View All Collections <ChevronRight className="w-3 h-3" />
-                                    </Link>
-                                </div>
-
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
-                                    {albums.map((album) => (
-                                        <Link href={`/media/gallery/albums/${album.id}`} key={album.id} className="group cursor-pointer">
-                                            {/* Folder Visual */}
-                                            <div className="relative w-full aspect-[4/3] mb-3">
-                                                {/* Stack Effects */}
-                                                <div className="absolute top-0 left-2 right-2 bottom-2 bg-gray-200 rounded-2xl transform translate-y-2 translate-x-1 group-hover:translate-x-2 group-hover:translate-y-3 transition-transform duration-300"></div>
-                                                <div className="absolute top-1 left-1 right-1 bottom-1 bg-gray-300 rounded-2xl transform translate-y-1 translate-x-0.5 group-hover:translate-x-1 group-hover:translate-y-1.5 transition-transform duration-300"></div>
-
-                                                {/* Main Cover */}
-                                                <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-md group-hover:shadow-xl transition-shadow border-2 border-white bg-gray-100">
-                                                    <Image
-                                                        src={album.cover || "/fallback.webp"}
-                                                        alt={album.title}
-                                                        fill
-                                                        className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                                    />
-                                                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors"></div>
-
-                                                    <div className="absolute top-2 right-2 bg-white/90 backdrop-blur rounded-lg p-1.5 text-brand-brown-dark">
-                                                        <FolderOpen className="w-4 h-4" />
-                                                    </div>
-
-                                                    <div className="absolute bottom-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-1 rounded backdrop-blur-sm flex items-center gap-1">
-                                                        <ImageIcon className="w-3 h-3" /> {album.count}
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Text Info */}
-                                            <h3 className="font-agency text-lg md:text-xl text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors line-clamp-1">
-                                                {album.title}
-                                            </h3>
-                                            <p className="text-[10px] md:text-xs text-gray-400 mt-1 uppercase tracking-wide flex items-center gap-1">
-                                                <Calendar className="w-3 h-3" /> {formatDate(album.createdAt)}
-                                            </p>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </section>
+                            <Shelf title="Albums" href="/media/gallery/albums">
+                                {albums.slice(0, 8).map((album) => (
+                                    <ShelfCard key={album.id} href={`/media/gallery/albums/${album.id}`} image={album.cover || '/fallback.webp'} kind={formatDate(album.createdAt)} title={album.title} count={album.count} />
+                                ))}
+                            </Shelf>
                         )}
 
-                        {/* 3. RECENT MOMENTS (MASONRY GRID) */}
-                        <section className="px-4 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                            <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark mb-6 md:mb-8 text-center md:text-left">
-                                Recent Moments
-                            </h2>
-
-                            {photos.length > 0 ? (
-                                <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
-                                    {photos.map((photo, index) => {
-                                        const aspectRatio = aspectRatios[index % aspectRatios.length];
-
-                                        return (
-                                            <div 
-                                                key={photo.id} 
-                                                onClick={() => openLightbox(photo)}
-                                                className="relative w-full break-inside-avoid rounded-2xl overflow-hidden shadow-md group cursor-zoom-in bg-gray-200"
-                                            >
-                                                <div className={`relative w-full ${aspectRatio}`}>
-                                                    <Image
-                                                        src={photo.url}
-                                                        alt={photo.alt || photo.name || "Gallery Photo"}
-                                                        fill
-                                                        className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                                    />
-                                                    <div className="absolute inset-0 bg-brand-brown-dark/0 group-hover:bg-brand-brown-dark/60 transition-colors duration-300"></div>
-
-                                                    <div className="absolute inset-0 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-4 group-hover:translate-y-0">
-                                                        <p className="text-white font-agency text-base md:text-lg leading-none mb-1 line-clamp-2">
-                                                            {getAlbumName(photo.albumId)}
-                                                        </p>
-                                                        <div className="flex items-center gap-1 text-white/70 text-[10px]">
-                                                            <MapPin className="w-3 h-3" /> 
-                                                            <span className="uppercase tracking-wider">Katsina</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                <div className="text-center py-12 text-gray-400">
-                                    <ImageIcon className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                                    <p>No photos added yet.</p>
-                                </div>
-                            )}
+                        <section className="pt-6 md:pt-10 px-5 md:px-8">
+                            <div className="max-w-6xl mx-auto">
+                                <h2 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-3">Recent moments</h2>
+                                {photos.length > 0 ? (
+                                    <div className="columns-2 md:columns-3 lg:columns-4 gap-2.5 md:gap-4 [&>*]:mb-2.5 md:[&>*]:mb-4">
+                                        {photos.map((photo, index) => (
+                                            <button type="button" key={photo.id} onClick={() => openLightbox(photo)} data-reveal aria-label={`Open photo from ${getAlbumName(photo.albumId) || 'the gallery'}`}
+                                                className="ui-lift relative block w-full break-inside-avoid rounded-2xl overflow-hidden bg-white group cursor-zoom-in text-left">
+                                                <span className={`relative block w-full ${aspectRatios[index % aspectRatios.length]}`}>
+                                                    <Image src={photo.url} alt={photo.alt || photo.name || 'Gallery photo'} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                                                    <span className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/70 to-transparent text-white text-[11.5px] font-bold line-clamp-1">{getAlbumName(photo.albumId)}</span>
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <EmptyState icon={ImageIcon} title="No photos yet" text="Photos from our events will appear here." />
+                                )}
+                            </div>
                         </section>
                     </>
                 )}
@@ -243,9 +168,10 @@ export default function GalleryPage() {
                         {/* Close Button */}
                         <button 
                             onClick={closeLightbox}
+                            aria-label="Close"
                             className="absolute top-4 right-4 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors z-50"
                         >
-                            <X className="w-8 h-8" />
+                            <X className="w-6 h-6" />
                         </button>
 
                         {/* Image Container */}

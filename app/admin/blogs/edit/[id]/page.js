@@ -365,7 +365,7 @@ export default function EditContentPage() {
             </div>
 
             {/* LANGUAGE SELECTOR */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mt-6 mb-8 flex items-center justify-between">
+            <div className="bg-white p-4 rounded-[22px] mt-6 mb-8 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <Globe className="w-5 h-5 text-brand-gold" />
                     <span className="text-sm font-bold text-gray-700">Content Language</span>
@@ -383,7 +383,7 @@ export default function EditContentPage() {
                 
                 {/* --- LEFT COLUMN: INPUTS --- */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+                    <div className="bg-white p-8 rounded-[22px] space-y-6">
                         
                         {/* ================= ARTICLES ================= */}
                         {type === 'articles' && (
@@ -462,7 +462,7 @@ export default function EditContentPage() {
                 {/* --- RIGHT COLUMN: META --- */}
                 <div className="space-y-6">
                     <PublishPanel value={pub} onChange={setPub} />
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Search &amp; Sharing</h4>
                         <div>
                             <label htmlFor="seoTitle" className="block text-xs font-bold text-gray-400 uppercase mb-1">Search title <span className="font-normal normal-case">(optional)</span></label>
@@ -480,7 +480,7 @@ export default function EditContentPage() {
                             </div>
                         )}
                     </div>
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-5">
+                    <div className="bg-white p-6 rounded-[22px] space-y-5">
                         <h4 className="font-bold text-brand-brown-dark text-sm border-b border-gray-100 pb-2">Publishing Meta</h4>
                         
                         <p className="text-[11px] text-gray-400">Visibility is set in the Publishing panel above.</p>
@@ -520,7 +520,7 @@ export default function EditContentPage() {
                     </div>
 
                     {/* File Upload */}
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="block text-xs font-bold text-brand-brown mb-3 uppercase">
                             {type === 'research' ? t.pdfReq : t.imgReq}
                         </label>

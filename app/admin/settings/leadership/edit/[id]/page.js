@@ -161,7 +161,7 @@ export default function EditLeadershipPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
 
                 {/* LEFT: FORM INPUTS */}
-                <div className="lg:col-span-8 bg-white rounded-3xl shadow-xl border border-gray-100 p-8 relative overflow-hidden">
+                <div className="lg:col-span-8 bg-white rounded-[22px] shadow-xl p-8 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-brand-sand/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
 
                     <h2 className="font-agency text-2xl text-brand-brown-dark mb-6 relative z-10">Leader Details</h2>

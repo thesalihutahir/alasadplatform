@@ -77,7 +77,7 @@ export default function SubscribersPage() {
                 <input id="s-search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search by email…" className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#d17600]/40" />
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-[22px] bg-white">
                 {items === null ? <div className="space-y-3 p-5" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-gray-100" />)}</div>
                     : !filtered.length ? <div className="p-14 text-center"><Newspaper className="mx-auto mb-3 h-10 w-10 text-gray-300" aria-hidden="true" /><p className="text-sm text-gray-500">{unique.length ? 'No subscribers match your search.' : 'No subscribers yet. Sign-ups from the website will appear here.'}</p></div>
                     : <ul className="divide-y divide-gray-100">{shown.map((s) => (

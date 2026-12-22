@@ -334,7 +334,7 @@ return (
                     </div>
                     
                     {/* Cover Image Upload */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <h3 className="font-agency text-xl text-brand-brown-dark mb-4">Book Cover</h3>
                         <div className={`relative w-full aspect-[2/3] bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center overflow-hidden group hover:border-brand-gold ${coverPreview ? 'border-none' : ''}`}>
                             {coverPreview ? (
@@ -368,7 +368,7 @@ return (
 
                 {/* RIGHT: Metadata */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Publication Details</h3>
                         <PublishPanel bare value={pub} onChange={setPub} />
 

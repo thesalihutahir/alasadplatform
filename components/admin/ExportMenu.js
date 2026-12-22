@@ -39,7 +39,7 @@ export default function ExportMenu({ onExport, disabled = false, label = 'Export
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
             {open && (
-                <div role="menu" className="absolute right-0 z-[60] mt-2 w-44 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-xl">
+                <div role="menu" className="absolute right-0 z-[60] mt-2 w-44 overflow-hidden rounded-[22px] bg-white py-1 shadow-xl">
                     <button role="menuitem" onClick={() => run('pdf')} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-brand-sand/40"><FileText className="h-4 w-4 text-red-500" aria-hidden="true" />PDF document</button>
                     <button role="menuitem" onClick={() => run('csv')} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-brand-sand/40"><Table className="h-4 w-4 text-green-600" aria-hidden="true" />CSV spreadsheet</button>
                 </div>

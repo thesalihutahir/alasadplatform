@@ -9,6 +9,7 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Imported Custom Player
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
+import { DetailHeader, InfoStrip, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
 // Firebase
 import { db } from '@/lib/firebase';
 import { doc, collection, query, where, orderBy, limit } from 'firebase/firestore';
@@ -123,244 +124,52 @@ export default function WatchVideoPage({ initial = null }) {
 
     const dir = getDir(video.title);
     return (
-        <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pb-12 md:pb-24">
+            <main className="flex-grow">
+                {/* Video pages lead with the player: people come to watch, so the player takes the place of the cover. */}
+                <DetailHeader
+                    backHref={playlistId ? `/media/videos/playlists/${playlistId}` : '/media/videos'} backLabel={playlistId ? 'Playlist' : 'Videos'}
+                    backdrop={video.thumbnail || '/fallback.webp'} coverShape="wide"
+                    top={<div className="rounded-2xl overflow-hidden"><CustomVideoPlayer videoId={video.videoId} thumbnail={video.thumbnail} title={video.title} /></div>}
+                    chips={[video.category, video.playlist ? 'Series' : null]}
+                    title={video.title}
+                    meta={video.playlist ? (playlistId ? <Link href={`/media/videos/playlists/${playlistId}`} className="hover:text-brand-gold">{video.playlist}</Link> : video.playlist) : null}
+                />
 
-                {/* 1. HERO BACKGROUND SECTION */}
-                <div className="relative w-full bg-brand-brown-dark pt-12 pb-14 lg:pb-48 px-4 overflow-hidden">
-                    {/* Fallback Overlay Image with Low Opacity */}
-                    <div className="absolute inset-0 z-0">
-                        <Image
-                            src="/fallback.webp"
-                            alt=""
-                            fill
-                            className="object-cover opacity-50 mix-blend-overlay scale-110 saturate-0"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-brand-brown-dark/90 to-transparent"></div>
-                    </div>
+                <InfoStrip facts={[{ icon: Calendar, label: formatDate(video.date) }]}>
+                    <button type="button" onClick={handleShare} className="ui-press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-brown-dark text-white text-[12px] font-bold hover:bg-brand-gold transition-colors">
+                        <Share2 className="w-4 h-4" /> Share
+                    </button>
+                </InfoStrip>
 
-                    {/* Ambient Glow */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-brand-gold/5 blur-[120px] rounded-full pointer-events-none"></div>
-
-                    {/* Content Layer */}
-                    <div className="relative z-10 flex flex-col items-center justify-center text-center">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-black/20 backdrop-blur-md mb-6">
-                            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-                            <span className="text-[10px] font-bold text-white tracking-[0.2em] uppercase">Now Watching</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. OVERLAPPING PLAYER & CONTENT */}
-                <div className="max-w-[1200px] mx-auto px-4 md:px-8 lg:px-12 relative z-20 -mt-24 lg:-mt-40">
-
-                    {/* A) TOP ROW: PLAYER & DESKTOP UP NEXT */}
-                    <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-stretch mb-7 md:mb-12">
-
-                        {/* CUSTOM PLAYER WRAPPER */}
-                        <div className={`w-full ${nextVideo ? 'lg:w-[65%]' : 'lg:max-w-[854px] mx-auto'}`}>
-                            <CustomVideoPlayer 
-                                videoId={video.videoId} 
-                                thumbnail={video.thumbnail} 
-                                title={video.title} 
-                            />
-                        </div>
-
-                        {/* UP NEXT (Desktop Only - Side by side with player) */}
+                <DetailBody
+                    main={<>
                         {nextVideo && (
-                            <div className="hidden lg:block lg:w-[35%]">
-                                <div className="bg-brand-brown-dark text-white p-6 rounded-3xl relative overflow-hidden shadow-xl ring-1 ring-white/10 group h-full flex flex-col">
-                                    <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none">
-                                        <Play className="w-24 h-24" />
-                                    </div>
-
-                                    <div className="relative z-10 flex-grow flex flex-col justify-center">
-                                        <p className="text-[10px] font-bold text-brand-gold uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                                            <Film className="w-3 h-3" /> Up Next
-                                        </p>
-                                        <Link href={`/media/videos/${nextVideo.id}`} className="block group/link">
-                                            <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-4 bg-black/40 border border-white/5 shadow-inner">
-                                                <Image 
-                                                    src={nextVideo.thumbnail || "/fallback.webp"} 
-                                                    alt={nextVideo.title} 
-                                                    fill 
-                                                    className="object-cover opacity-80 group-hover/link:opacity-100 transition-opacity duration-500"
-                                                />
-                                                <div className="absolute inset-0 flex items-center justify-center">
-                                                    <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/20 group-hover/link:bg-brand-gold group-hover/link:border-brand-gold group-hover/link:scale-110 transition-all duration-300 shadow-xl">
-                                                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <h3 className="text-white font-agency text-xl md:text-2xl leading-snug line-clamp-2 mb-2 group-hover/link:text-brand-gold transition-colors">
-                                                {nextVideo.title}
-                                            </h3>
-                                            <p className="text-xs text-white/40 line-clamp-1">From Series: {nextVideo.playlist || video.category}</p>
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
+                            <Panel title="Up next" icon={Film}>
+                                <RelatedRow href={`/media/videos/${nextVideo.id}`} image={nextVideo.thumbnail || '/fallback.webp'} shape="wide" title={nextVideo.title} meta={nextVideo.playlist || video.category} />
+                            </Panel>
                         )}
-                    </div>
-
-                    {/* B) INFO & SIDEBAR GRID */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 lg:items-stretch items-start">
-
-                        {/* LEFT: VIDEO INFO */}
-                        <div className="lg:col-span-8">
-                            <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm h-full md:p-8" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
-                                {/* Control Strip */}
-                                <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-6" dir="ltr">
-                                    <div className="flex items-center gap-3">
-                                        <span className="px-3 py-1 bg-brand-brown-dark text-white text-[10px] font-bold uppercase rounded-full tracking-wider">
-                                            {video.category}
-                                        </span>
-                                        {video.playlist && (
-                                            <div className="hidden sm:flex items-center gap-2 text-brand-brown-dark/60 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-gray-50">
-                                                <ListVideo className="w-3 h-3" /> 
-                                                <span className="truncate max-w-[200px]" title={video.playlist}>
-                                                    {video.playlist}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex items-center gap-2 text-gray-400 text-xs font-bold">
-                                            <Calendar className="w-3.5 h-3.5" /> {formatDate(video.date)}
-                                        </div>
-                                        <div className="h-4 w-px bg-gray-200"></div>
-                                        <button 
-                                            onClick={handleShare} 
-                                            className="flex items-center gap-2 text-brand-gold hover:text-brand-brown-dark transition-colors text-xs font-bold uppercase tracking-wider"
-                                        >
-                                            <Share2 className="w-3.5 h-3.5" /> Share
-                                        </button>
-                                    </div>
+                        <Panel title={dir === 'rtl' ? 'الوصف' : 'About this video'} dir={dir}>
+                            <Prose text={video.description} dir={dir} fallback="No description provided for this video." />
+                        </Panel>
+                    </>}
+                    side={
+                        <Panel title={video.playlist ? 'More in this series' : 'Related videos'} icon={ListVideo}
+                            action={<Link href="/media/videos" className="text-[12px] font-bold text-gray-500 hover:text-brand-gold">See all</Link>}>
+                            {relatedVideos.length > 0 ? (
+                                <div className="space-y-1">
+                                    {relatedVideos.map((item) => (
+                                        <RelatedRow key={item.id} href={`/media/videos/${item.id}`} image={item.thumbnail || '/fallback.webp'} shape="wide" title={item.title} meta={formatDate(item.date)} />
+                                    ))}
                                 </div>
-
-                                <h1 className={`text-xl md:text-3xl font-bold text-brand-brown-dark mb-6 leading-tight ${dir === 'rtl' ? 'font-tajawal' : 'font-agency'}`}>
-                                    {video.title}
-                                </h1>
-
-                                {/* Description with Playlist Info */}
-                                <div className={`prose prose-sm md:prose-base max-w-none text-gray-600 leading-relaxed whitespace-pre-line ${dir === 'rtl' ? 'font-arabic text-right' : 'font-lato'}`}>
-                                    {/* UPDATED: Clickable Link to the playlist */}
-                                    {video.playlist && (
-                                        playlistId ? (
-                                            <Link 
-                                                href={`/media/videos/playlists/${playlistId}`} 
-                                                className="block w-fit text-xs font-bold text-brand-gold mb-3 uppercase tracking-wide border-l-2 border-brand-gold pl-3 hover:text-brand-brown-dark hover:underline transition-colors"
-                                            >
-                                                Series: {video.playlist}
-                                            </Link>
-                                        ) : (
-                                            <p className="text-xs font-bold text-brand-gold mb-3 uppercase tracking-wide border-l-2 border-brand-gold pl-3">
-                                                Series: {video.playlist}
-                                            </p>
-                                        )
-                                    )}
-                                    {video.description}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* RIGHT: SIDEBAR */}
-                        <div className="lg:col-span-4 space-y-8 flex flex-col h-full">
-
-                            {/* Up Next (Mobile Only - Original position) */}
-                            {nextVideo && (
-                                <div className="block lg:hidden">
-                                    <div className="bg-brand-brown-dark text-white p-6 rounded-3xl relative overflow-hidden shadow-xl ring-1 ring-white/10 group">
-                                        <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none">
-                                            <Play className="w-24 h-24" />
-                                        </div>
-
-                                        <div className="relative z-10">
-                                            <p className="text-[10px] font-bold text-brand-gold uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                                                <Film className="w-3 h-3" /> Up Next
-                                            </p>
-                                            <Link href={`/media/videos/${nextVideo.id}`} className="block group/link">
-                                                <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-4 bg-black/40 border border-white/5 shadow-inner">
-                                                    <Image 
-                                                        src={nextVideo.thumbnail || "/fallback.webp"} 
-                                                        alt={nextVideo.title} 
-                                                        fill 
-                                                        className="object-cover opacity-80 group-hover/link:opacity-100 transition-opacity duration-500"
-                                                    />
-                                                    <div className="absolute inset-0 flex items-center justify-center">
-                                                        <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/20 group-hover/link:bg-brand-gold group-hover/link:border-brand-gold group-hover/link:scale-110 transition-all duration-300 shadow-xl">
-                                                            <Play className="w-5 h-5 fill-current ml-0.5" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <h3 className="text-white font-agency text-xl leading-snug line-clamp-2 mb-2 group-hover/link:text-brand-gold transition-colors">
-                                                    {nextVideo.title}
-                                                </h3>
-                                                <p className="text-xs text-white/40 line-clamp-1">From Series: {nextVideo.playlist || video.category}</p>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
+                            ) : (
+                                <p className="text-center py-6 text-gray-400 text-sm"><Play className="w-7 h-7 mx-auto mb-2 opacity-30" />No related videos yet.</p>
                             )}
-
-                            {/* Related Videos */}
-                            <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm flex-grow">
-                                <h3 className="font-agency text-xl text-brand-brown-dark mb-6 px-1 flex items-center gap-2">
-                                    {video.playlist ? "Series Content" : "Related Videos"}
-                                </h3>
-                                <div className="flex flex-col gap-4">
-                                    {relatedVideos.length > 0 ? (
-                                        relatedVideos.map((rel) => {
-                                            const isExpanded = expandedIds.has(rel.id);
-                                            return (
-                                                <Link 
-                                                    key={rel.id} 
-                                                    href={`/media/videos/${rel.id}`}
-                                                    className="group relative flex items-start gap-3 p-2 rounded-2xl hover:bg-gray-50 transition-all duration-300"
-                                                >
-                                                    <div className="relative w-28 aspect-video rounded-xl overflow-hidden bg-black flex-shrink-0 border border-gray-100 shadow-sm">
-                                                        <Image 
-                                                            src={rel.thumbnail || "/fallback.webp"} 
-                                                            alt={rel.title} 
-                                                            fill 
-                                                            className="object-cover opacity-90 group-hover:opacity-100 scale-110 group-hover:scale-125 transition-transform duration-700"
-                                                        />
-                                                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <div className="w-6 h-6 bg-black/50 backdrop-blur rounded-full flex items-center justify-center text-white border border-white/20">
-                                                                <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={getDir(rel.title)} lang={(getDir(rel.title)) === 'rtl' ? 'ar' : undefined}>
-                                                        <div className="relative pr-6">
-                                                            <h4 className={`text-sm font-bold text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-2'} ${getDir(rel.title) === 'rtl' ? 'font-tajawal' : 'font-lato'}`}>
-                                                                {rel.title}
-                                                            </h4>
-                                                            <button 
-                                                                onClick={(e) => toggleExpand(e, rel.id)}
-                                                                aria-label="Show full title"
-                                                                className="absolute right-0 top-0 p-0.5 text-gray-300 hover:text-brand-gold transition-colors"
-                                                            >
-                                                                {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                                                            </button>
-                                                        </div>
-                                                        <p className="text-[9px] text-gray-400 mt-1.5 font-bold uppercase tracking-wider" dir="ltr">{formatDate(rel.date)}</p>
-                                                    </div>
-                                                </Link>
-                                            );
-                                        })
-                                    ) : (
-                                        <div className="text-center text-gray-400 text-xs py-4">No related videos found.</div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
+                        </Panel>
+                    }
+                />
             </main>
 
             <Footer />

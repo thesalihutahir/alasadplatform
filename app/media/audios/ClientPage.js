@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
+import { DarkHero } from '@/components/site/ui';
+import { FilterBar, Shelf, ShelfCard, ItemRow, RowIconButton, EmptyState, LoadMore } from '@/components/site/detail';
 import Loader from '@/components/Loader';
 import { db } from '@/lib/firebase';
 import { collection, orderBy, query, doc, updateDoc, increment } from 'firebase/firestore';
@@ -105,7 +106,7 @@ const handleDownload = async (e, audioItem) => {
     }
 
     const filename = audioItem.fileName || `${audioItem.title || 'audio'}.mp3`;
-    window.location.href = buildForcedDownloadUrl(audioItem.audioUrl, filename);
+    window.location.assign(buildForcedDownloadUrl(audioItem.audioUrl, filename));
 };
     const toggleExpand = (e, id) => {
         e.preventDefault();
@@ -157,221 +158,38 @@ const handleDownload = async (e, audioItem) => {
                 {/* 1. HERO SECTION */}
                 <DarkHero image="/images/heroes/media-audios-hero.webp" title={"Audio Library"} subtitle={"Listen to sermons, tafsir, and educational series on the go."} badge="Audio Archive" />
 
+                <FilterBar search={searchTerm} onSearch={setSearchTerm} placeholder="Search audios…"
+                    options={languages} active={activeLang} onChange={setActiveLang}
+                    sortDesc={sortOrder === 'desc'} onSort={() => setSortOrder((p) => (p === 'desc' ? 'asc' : 'desc'))} />
+
                 {loading ? (
-                    <div className="flex justify-center items-center py-10 md:py-20">
-                        <Loader size="md" />
-                    </div>
+                    <div className="flex justify-center items-center py-16"><Loader size="md" /></div>
                 ) : (
                     <>
-                        {/* 2. SERIES SHELF */}
-                        {filteredSeries.length > 0 && (
-                            <section className="px-5 md:px-12 lg:px-24 mb-6 border-b border-gray-100 pb-6 md:pb-12 md:mb-16">
-                                <div className="flex items-center justify-between mb-6">
-                                    <h2 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">Featured Series</h2>
-                                    <Link
-                                        href="/media/audios/series"
-                                        className="text-xs font-bold text-gray-500 hover:text-brand-gold transition-colors flex items-center gap-1"
-                                    >
-                                        View All <ChevronRight className="w-3 h-3" />
-                                    </Link>
-                                </div>
-
-                                <div className="flex overflow-x-auto gap-4 pb-2 scrollbar-hide snap-x">
-                                    {filteredSeries.slice(0, 5).map((item) => (
-                                        <Link
-                                            key={item.id}
-                                            href={`/media/audios/series/${item.id}`}
-                                            className="snap-center flex-shrink-0 w-[160px] group"
-                                        >
-                                            <div className="relative w-full aspect-[4/3] bg-gray-100 rounded-xl overflow-hidden mb-3 border border-gray-100 group-hover:border-brand-gold/30 transition-all">
-                                                <Image
-                                                    src={item.cover || '/fallback.webp'}
-                                                    alt={item.title}
-                                                    fill
-                                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                                />
-                                                <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-sm text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 border border-white/10">
-                                                    <ListMusic className="w-3 h-3 text-brand-gold" />
-                                                    {seriesCounts[item.title] || 0}
-                                                </div>
-                                            </div>
-                                            <h3
-                                                className={`font-bold text-sm text-brand-brown-dark leading-tight line-clamp-2 group-hover:text-brand-gold transition-colors ${getDir(item.title) === 'rtl' ? 'font-tajawal' : ''}`}
-                                                dir={getDir(item.title)} lang={(getDir(item.title)) === 'rtl' ? 'ar' : undefined}
-                                            >
-                                                {item.title}
-                                            </h3>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </section>
+                        {filteredSeries.length > 0 && !searchTerm && (
+                            <Shelf title="Series" href="/media/audios/series">
+                                {filteredSeries.slice(0, 8).map((item) => (
+                                    <ShelfCard key={item.id} href={`/media/audios/series/${item.id}`} image={item.cover || '/fallback.webp'} kind={`${item.category || 'Audio'} series`} title={item.title} count={seriesCounts[item.title] || 0} />
+                                ))}
+                            </Shelf>
                         )}
-{/* 3. CONTROL BAR */}
-                        <section className="px-6 md:px-12 lg:px-24 mb-7 flex flex-col lg:flex-row gap-5 items-start md:mb-12 md:gap-12">
-                            {/* LEFT RAIL */}
-                            <div className="w-full lg:w-[280px] lg:sticky lg:top-24 flex-shrink-0 space-y-8">
-                                <div>
-                                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Search</h3>
-                                    <div className="relative group">
-                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-brand-gold transition-colors" />
-                                        <input
-                                            type="text"
-                                            placeholder="Find an audio..."
-                                            value={searchTerm}
-                                            onChange={(e) => setSearchTerm(e.target.value)}
-                                            className="w-full pl-9 pr-8 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-gold/50 transition-all shadow-sm"
-                                        />
-                                        {searchTerm && (
-                                            <button
-                                                onClick={() => setSearchTerm('')}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors"
-                                            >
-                                                <X className="w-3 h-3" />
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
 
-                                <div>
-                                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Filter By</h3>
-                                    <div className="flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 scrollbar-hide">
-                                        {languages.map((lang) => (
-                                            <button
-                                                key={lang}
-                                                onClick={() => setActiveLang(lang)}
-                                                className={`px-3 py-1.5 lg:px-4 lg:py-2 rounded-lg text-xs lg:text-sm font-bold text-left transition-all flex items-center justify-between group flex-shrink-0 whitespace-nowrap ${
-                                                    activeLang === lang
-                                                        ? 'bg-brand-brown-dark text-white shadow-md'
-                                                        : 'bg-white border border-gray-100 text-gray-600 hover:bg-gray-50 hover:text-brand-brown-dark'
-                                                }`}
-                                            >
-                                                {lang}
-                                                {activeLang === lang && <div className="w-1.5 h-1.5 rounded-full bg-brand-gold hidden lg:block"></div>}
-                                            </button>
+                        <section className="pt-6 md:pt-10 px-5 md:px-8">
+                            <div className="max-w-6xl mx-auto">
+                                <h2 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-3">{searchTerm ? 'Results' : 'All audios'}</h2>
+                                {visibleAudios.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4">
+                                        {visibleAudios.map((audio) => (
+                                            <ItemRow key={audio.id} href={`/media/audios/play/${audio.id}`} image={audio.thumbnail || '/fallback.webp'}
+                                                badge={audio.category} title={audio.title}
+                                                meta={[formatDate(audio.date), audio.fileSize].filter(Boolean).join(' · ')}
+                                                action={<RowIconButton icon={Download} label="Download audio" onClick={(e) => handleDownload(e, audio)} />} />
                                         ))}
                                     </div>
-                                </div>
-                            </div>
-                            {/* RIGHT: RESULTS LIST */}
-                            <div className="flex-grow w-full">
-                                {/* Header Row */}
-                                <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-                                    <h2 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">Recent Uploads</h2>
-                                    <button
-                                        onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-                                        className="flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-brand-brown-dark transition-colors"
-                                    >
-                                        <ArrowUpDown className="w-3 h-3" />
-                                        {sortOrder === 'desc' ? 'Newest' : 'Oldest'}
-                                    </button>
-                                </div>
-
-                                {/* LIST ROWS */}
-                                {visibleAudios.length > 0 ? (
-                                    <div className="flex flex-col gap-4">
-                                        {visibleAudios.map((audio) => {
-                                            const dir = getDir(audio.title);
-                                            const isExpanded = expandedIds.has(audio.id);
-                                            return (
-                                                <Link
-                                                    key={audio.id}
-                                                    href={`/media/audios/play/${audio.id}`}
-                                                    className="group relative flex items-start gap-4 p-3 rounded-xl border border-gray-100 hover:shadow-md hover:border-brand-gold/20 transition-all duration-300 bg-white"
-                                                >
-                                                    {/* UPDATED: Reduced width and changed to square aspect ratio */}
-                                                    <div className="relative w-16 sm:w-20 md:w-24 aspect-square rounded-lg overflow-hidden bg-black flex-shrink-0 border border-gray-50">
-                                                        <Image
-                                                            src={audio.thumbnail || '/fallback.webp'}
-                                                            alt={audio.title}
-                                                            fill
-                                                            className="object-cover opacity-90 group-hover:opacity-100 scale-110 group-hover:scale-125 transition-transform duration-700"
-                                                        />
-                                                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <div className="w-8 h-8 bg-black/50 backdrop-blur rounded-full flex items-center justify-center text-white border border-white/10">
-                                                                <Play className="w-3 h-3 fill-current ml-0.5" />
-                                                            </div>
-                                                        </div>
-                                                        
-                                                    </div>
-
-                                                    <div className="flex-grow min-w-0 py-0.5" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
-                                                        <div className="flex items-center gap-2 mb-1 whitespace-nowrap overflow-hidden" dir="ltr">
-                                                            <span className="text-[9px] font-bold text-brand-gold border border-brand-gold/20 px-1.5 py-0.5 rounded uppercase tracking-wider">
-                                                                {audio.category}
-                                                            </span>
-
-{audio.fileSize && (
-    <span className="text-[10px] text-gray-400 font-medium flex items-center gap-1">
-        <FileText className="w-3 h-3" /> {audio.fileSize}
-    </span>
-)}
-                                                            <span className="text-[10px] text-gray-400 font-medium flex items-center gap-1">
-                                                                <Calendar className="w-3 h-3" /> {formatDate(audio.date)}
-                                                            </span>
-                                                        </div>
-
-                                                        <div className="relative pr-6">
-                                                            <h4
-                                                                className={`text-sm md:text-base font-bold text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors ${isExpanded ? '' : 'line-clamp-3'} ${dir === 'rtl' ? 'font-tajawal' : 'font-lato'}`}
-                                                            >
-                                                                {audio.title}
-                                                            </h4>
-
-                                                            <button
-                                                                onClick={(e) => toggleExpand(e, audio.id)}
-                                                                aria-label="Show full title"
-                                                                className="absolute right-0 top-0 p-1 text-gray-300 hover:text-brand-gold transition-colors"
-                                                            >
-                                                                {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                                                            </button>
-                                                        </div>
-                                                    </div>
-
-                                                    <button
-    onClick={(e) => handleDownload(e, audio)}
-    className="self-center p-2.5 rounded-full border border-gray-100 text-gray-400 hover:text-brand-brown-dark hover:border-brand-gold/40 transition-colors"
-    title="Download"
-    aria-label="Download audio"
->
-    <Download className="w-4 h-4" />
-</button>
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-center md:py-16">
-                                        <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-3 shadow-sm text-gray-300">
-                                            <Search className="w-5 h-5" />
-                                        </div>
-                                        <h3 className="font-agency text-lg text-gray-500">No audio tracks found</h3>
-                                        <p className="text-xs text-gray-400 mt-1">Try clearing filters or search terms.</p>
-                                        <button
-                                            onClick={() => {
-                                                setSearchTerm('');
-                                                setActiveLang('All');
-                                            }}
-                                            className="mt-4 text-xs font-bold text-brand-gold hover:underline"
-                                        >
-                                            Clear All Filters
-                                        </button>
-                                    </div>
+                                    <EmptyState icon={Search} title="No audios found" text="Try another word, or choose All languages." />
                                 )}
-
-                                {/* FOOTER STATUS & LOAD MORE */}
-                                <div className="py-10 text-center space-y-4">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                                        Showing {visibleAudios.length} of {matchingAudios.length} Audios
-                                    </p>
-                                    {visibleCount < sortedAudios.length && (
-                                        <button
-                                            onClick={() => setVisibleCount((prev) => prev + 6)}
-                                            className="px-8 py-2.5 bg-white border border-gray-200 text-brand-brown-dark rounded-full font-bold text-xs hover:border-brand-brown-dark transition-all uppercase tracking-wider shadow-sm"
-                                        >
-                                            Load More Audios
-                                        </button>
-                                    )}
-                                </div>
+                                <LoadMore shown={visibleAudios.length} total={sortedAudios.length} onMore={() => setVisibleCount((n) => n + 10)} noun="audios" />
                             </div>
                         </section>
                     </>

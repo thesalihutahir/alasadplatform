@@ -16,11 +16,14 @@ import LogoReveal from '@/components/logo-reveal';
 
 import { safeFileName } from '@/lib/adminUpload';
 import CustomSelect from '@/components/CustomSelect';
+import { AdminTitle, AdminButton, AdminToolbar, AdminRow, RowAction, GroupCard, AdminEmpty, AdminLoading, InfoSheet, fmtDate } from '@/components/admin/kit';
 import { 
     PlusCircle, Search, Trash2, Image as ImageIcon, 
     Folder, FolderPlus, Loader2, X, Calendar, UploadCloud,
-    Edit, Info, LayoutGrid, List, Filter, ArrowUpDown, ChevronDown, Check
+    Edit, Info, LayoutGrid, List, Filter, ArrowUpDown, ChevronDown, Check,
+    FolderOpen, Maximize2
 } from 'lucide-react';
+import StatusBadge from '@/components/admin/StatusBadge';
 
 export default function ManageGalleryPage() {
     const router = useRouter();
@@ -40,6 +43,7 @@ export default function ManageGalleryPage() {
     // --- MODAL STATES ---
     const [isCreateAlbumOpen, setIsCreateAlbumOpen] = useState(false);
     const [selectedAlbum, setSelectedAlbum] = useState(null); // For Album Details Modal
+    const [selectedPhoto, setSelectedPhoto] = useState(null);
 
     // --- CREATE ALBUM FORM STATE ---
     const [isCreatingAlbum, setIsCreatingAlbum] = useState(false);
@@ -255,271 +259,87 @@ export default function ManageGalleryPage() {
         }
     };
 return (
-        <div className="space-y-6 relative max-w-7xl mx-auto pb-12">
+        <div className="space-y-4 max-w-7xl mx-auto pb-12">
+            <AdminTitle title="Photo Gallery" subtitle="Organise photos and albums. Tap any photo or album for details." count={totalItems}>
+                <AdminButton href="/admin/gallery/albums/new" tone="light" icon={FolderPlus}>New album</AdminButton>
+                <AdminButton href="/admin/gallery/new" icon={PlusCircle}>Upload photos</AdminButton>
+            </AdminTitle>
 
-            {/* --- ALBUM DETAILS MODAL --- */}
-            {selectedAlbum && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-brown-dark/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-start bg-gray-50/50">
-                            <div className="flex gap-4">
-                                <div className="relative w-24 aspect-video rounded-lg overflow-hidden bg-gray-200 shadow-sm border border-white">
-                                    <Image src={selectedAlbum.cover || "/fallback.webp"} alt="Cover" fill className="object-cover" />
-                                </div>
-                                <div dir={getDir(selectedAlbum.title)}>
-                                    <h3 className="font-agency text-2xl text-brand-brown-dark leading-none mb-2">{selectedAlbum.title}</h3>
-                                    <div className="flex gap-2" dir="ltr">
-                                        <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-[10px] font-bold uppercase rounded-md">
-                                            {selectedAlbum.realCount} Photos
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            <button onClick={() => setSelectedAlbum(null)} className="p-2 hover:bg-gray-200 rounded-full transition-colors">
-                                <X className="w-5 h-5 text-gray-500" />
-                            </button>
-                        </div>
+            <AdminToolbar
+                tabs={[{ id: 'photos', label: 'Photos', icon: ImageIcon, count: photos.length }, { id: 'albums', label: 'Albums', icon: FolderOpen, count: albums.length }]}
+                activeTab={activeTab} onTab={(id) => { setActiveTab(id); setSearchTerm(''); }}
+                search={searchTerm} onSearch={setSearchTerm} placeholder={activeTab === 'photos' ? 'Search captions or albums…' : 'Search albums…'} />
 
-                        <div className="flex-1 overflow-y-auto p-6">
-                            {photos.filter(p => p.albumId === selectedAlbum.id).length > 0 ? (
-                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                                    {photos.filter(p => p.albumId === selectedAlbum.id).map((photo) => (
-                                        <div key={photo.id} className="group relative aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
-                                            <Image src={photo.url} alt="Photo" fill className="object-cover" />
-                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                                                <button onClick={() => handleEdit(photo.id, 'photo')} className="p-1.5 bg-white rounded-full hover:text-brand-gold text-gray-600"><Edit className="w-3 h-3" /></button>
-                                                <button onClick={() => handleDelete(photo.id, 'photo')} className="p-1.5 bg-white rounded-full hover:text-red-600 text-gray-600"><Trash2 className="w-3 h-3" /></button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="text-center py-20 text-gray-400">
-                                    <ImageIcon className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                                    <p className="text-sm">No photos in this album yet.</p>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
-                            <button onClick={() => handleDeleteEntireAlbum(selectedAlbum)} className="flex items-center gap-2 text-red-500 hover:text-red-700 text-xs font-bold uppercase tracking-wider px-4 py-2 hover:bg-red-50 rounded-lg transition-colors">
-                                <Trash2 className="w-4 h-4" /> Delete Entire Album
-                            </button>
-                            <button onClick={() => handleEdit(selectedAlbum.id, 'album')} className="px-6 py-2.5 bg-brand-gold text-white text-xs font-bold rounded-xl hover:bg-brand-brown-dark transition-colors shadow-sm">
-                                Edit Album
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* --- CREATE ALBUM MODAL (Quick Access) --- */}
-            {isCreateAlbumOpen && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
-                        <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-gray-50">
-                            <h3 className="font-agency text-xl text-brand-brown-dark">Create New Album</h3>
-                            <button onClick={() => setIsCreateAlbumOpen(false)} className="text-gray-400 hover:text-red-500 transition-colors">
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-                        <form onSubmit={handleSaveAlbum} className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-xs font-bold text-brand-brown mb-1">Album Title</label>
-                                <input 
-                                    type="text" 
-                                    value={newAlbum.title}
-                                    onChange={(e) => setNewAlbum({...newAlbum, title: e.target.value})}
-                                    placeholder="e.g. Annual Conference 2024" 
-                                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50"
-                                />
-                            </div>
-
-                            {/* Cover Upload */}
-                            <div>
-                                <label className="block text-xs font-bold text-brand-brown mb-2">Cover Photo</label>
-                                <div className="relative w-full aspect-video bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center overflow-hidden hover:border-brand-gold transition-colors">
-                                    {coverPreview ? (
-                                        <>
-                                            <Image src={coverPreview} alt="Preview" fill className="object-cover" />
-                                            <button type="button" onClick={() => { setAlbumCoverFile(null); setCoverPreview(null); }} className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full shadow-md z-10"><X className="w-3 h-3" /></button>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <UploadCloud className="w-8 h-8 text-gray-400 mb-2" />
-                                            <p className="text-xs text-gray-500">Click to Upload Cover</p>
-                                            <input type="file" accept="image/*" onChange={handleCoverChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="pt-2">
-                                <button 
-                                    type="submit" 
-                                    disabled={isCreatingAlbum}
-                                    className="w-full flex items-center justify-center gap-2 py-3 bg-brand-gold text-white font-bold rounded-xl hover:bg-brand-brown-dark transition-colors shadow-md disabled:opacity-50"
-                                >
-                                    {isCreatingAlbum ? <Loader2 className="w-4 h-4 animate-spin" /> : <FolderPlus className="w-4 h-4" />}
-                                    {isCreatingAlbum ? `Creating ${Math.round(uploadProgress)}%` : 'Create Album'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/* --- MAIN PAGE CONTENT --- */}
-
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="font-agency text-3xl text-brand-brown-dark">Gallery Manager</h1>
-                    <p className="font-lato text-sm text-gray-500">Organize event photos, manage albums, and highlights.</p>
-                </div>
-                <div className="flex gap-2 h-10">
-                    <div className="bg-white border border-gray-100 px-4 rounded-xl text-center shadow-sm min-w-[80px] flex flex-col justify-center h-full">
-                        <span className="block text-lg font-bold text-brand-gold leading-none">{totalItems}</span>
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wider leading-none mt-0.5">Total</span>
-                    </div>
-                    {activeTab === 'photos' ? (
-                        <Link 
-                            href="/admin/gallery/new" 
-                            className="flex items-center justify-center gap-2 px-5 bg-brand-gold text-white rounded-xl text-sm font-bold hover:bg-brand-brown-dark transition-colors shadow-md h-full"
-                        >
-                            <PlusCircle className="w-4 h-4" /> Upload Photos
-                        </Link>
-                    ) : (
-                        <Link 
-                            href="/admin/gallery/albums/new"
-                            className="flex items-center justify-center gap-2 px-5 bg-brand-brown-dark text-white rounded-xl text-sm font-bold hover:bg-brand-gold transition-colors shadow-md h-full"
-                        >
-                            <FolderPlus className="w-4 h-4" /> Create Album
-                        </Link>
-                    )}
-                </div>
-            </div>
-
-            {/* TABS & FILTERS */}
-            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-white p-3 rounded-2xl border border-gray-100 shadow-sm relative z-20">
-
-                {/* Tabs */}
-                <div className="flex bg-gray-50 p-1 rounded-xl w-full md:w-auto overflow-x-auto">
-                    <button 
-                        onClick={() => { setActiveTab('photos'); setSearchTerm(''); }}
-                        className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-sm font-bold transition-all ${
-                            activeTab === 'photos' ? 'bg-white text-brand-brown-dark shadow-sm' : 'text-gray-500 hover:text-brand-brown-dark'
-                        }`}
-                    >
-                        <ImageIcon className="w-4 h-4" /> All Photos
-                    </button>
-                    <button 
-                        onClick={() => { setActiveTab('albums'); setSearchTerm(''); }}
-                        className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-sm font-bold transition-all ${
-                            activeTab === 'albums' ? 'bg-white text-brand-brown-dark shadow-sm' : 'text-gray-500 hover:text-brand-brown-dark'
-                        }`}
-                    >
-                        <Folder className="w-4 h-4" /> Albums
-                    </button>
-                </div>
-
-                {/* Filters */}
-                <div className="flex flex-col w-full xl:w-auto gap-3">
-                    <div className="relative w-full md:w-72">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input 
-                            type="text" 
-                            placeholder={`Search ${activeTab}...`} 
-                            value={searchTerm} 
-                            onChange={(e) => setSearchTerm(e.target.value)} 
-                            className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all" 
-                        />
-                        {searchTerm && <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"><X className="w-4 h-4" /></button>}
-                    </div>
-                </div>
-            </div>
-
-            {/* CONTENT AREA */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[400px]">
-                {isLoading ? (
-                    <div className="flex items-center justify-center h-64 scale-75"><LogoReveal /></div>
+            {isLoading ? <AdminLoading /> : activeTab === 'photos' ? (
+                filteredContent.length === 0 ? (
+                    <AdminEmpty icon={ImageIcon} title="No photos found" text="Upload photos into an album.">
+                        <AdminButton href="/admin/gallery/new" icon={PlusCircle}>Upload photos</AdminButton>
+                    </AdminEmpty>
                 ) : (
-                    <>
-                        {/* --- PHOTOS GRID VIEW --- */}
-                        {activeTab === 'photos' && (
-                            <div className="p-6">
-                                {filteredContent.length === 0 ? (
-                                    <div className="text-center py-12 text-gray-400">
-                                        <ImageIcon className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                                        <p>No photos found.</p>
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                                        {filteredContent.map((photo) => (
-                                            <div key={photo.id} className="group relative aspect-square rounded-xl overflow-hidden bg-gray-100 cursor-pointer border border-gray-200" onClick={() => handleQuickView(photo)}>
-                                                <Image src={photo.url} alt="Gallery Photo" fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
-                                                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3">
-                                                    <p className="text-white/70 text-[10px] truncate mb-2">{photo.name || 'Untitled'}</p>
-                                                    <div className="flex justify-end gap-1">
-                                                        <button onClick={(e) => { e.stopPropagation(); handleEdit(photo.id, 'photo'); }} className="p-1.5 bg-white rounded-full text-gray-600 hover:text-brand-gold"><Edit className="w-3 h-3" /></button>
-                                                        <button onClick={(e) => { e.stopPropagation(); handleDelete(photo.id, 'photo'); }} className="p-1.5 bg-white rounded-full text-gray-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
+                    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+                        {filteredContent.map((photo) => (
+                            <button key={photo.id} type="button" onClick={() => setSelectedPhoto(photo)} aria-label={photo.name || 'Photo'}
+                                className="ui-press group relative aspect-square rounded-2xl overflow-hidden bg-white">
+                                <Image src={photo.url} alt="" fill sizes="(max-width:640px) 33vw, 180px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                                {photo.status && photo.status !== 'Published' && <span className="absolute left-1.5 top-1.5"><StatusBadge status={photo.status} /></span>}
+                            </button>
+                        ))}
+                    </div>
+                )
+            ) : (
+                filteredContent.length === 0 ? (
+                    <AdminEmpty icon={FolderOpen} title="No albums found" text="Create an album, then upload photos into it.">
+                        <AdminButton href="/admin/gallery/albums/new" icon={FolderPlus}>New album</AdminButton>
+                    </AdminEmpty>
+                ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        {filteredContent.map((album) => (
+                            <GroupCard key={album.id} image={album.cover || '/fallback.webp'} title={album.title} kind={album.date || 'Album'} count={album.realCount} onOpen={() => setSelectedAlbum(album)} />
+                        ))}
+                    </div>
+                )
+            )}
 
-                        {/* --- ALBUMS VIEW --- */}
-                        {activeTab === 'albums' && (
-                            <div className="p-6">
-                                {filteredContent.length === 0 ? (
-                                    <div className="text-center py-12 text-gray-400">
-                                        <Folder className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                                        <p>No albums found.</p>
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                                        {filteredContent.map((album) => (
-                                            <div key={album.id} onClick={() => setSelectedAlbum(album)} className="group cursor-pointer">
-                                                <div className="relative w-full aspect-[4/3] mb-3">
-                                                    {/* Stack Effect */}
-                                                    <div className="absolute top-0 left-2 right-2 bottom-2 bg-gray-200 rounded-xl transform translate-y-2 group-hover:translate-y-3 transition-transform"></div>
-                                                    <div className="absolute top-1 left-1 right-1 bottom-1 bg-gray-300 rounded-xl transform translate-y-1 group-hover:translate-y-1.5 transition-transform"></div>
-
-                                                    {/* Cover */}
-                                                    <div className="relative w-full h-full rounded-xl overflow-hidden shadow-sm border border-gray-200 bg-white group-hover:border-brand-gold/50 transition-colors">
-                                                        <Image src={album.cover || "/fallback.webp"} alt={album.title} fill className="object-cover" />
-
-                                                        {/* Actions */}
-                                                        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <button onClick={(e) => {e.stopPropagation(); handleDelete(album.id, 'album')}} className="bg-white p-1.5 rounded-lg shadow text-gray-500 hover:text-red-600">
-                                                                <Trash2 className="w-3 h-3" />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <h3 className={`font-agency text-lg text-brand-brown-dark leading-tight group-hover:text-brand-gold transition-colors truncate ${getDir(album.title) === 'rtl' ? 'font-tajawal font-bold' : ''}`}>
-                                                    {album.title}
-                                                </h3>
-                                                <div className="flex items-center gap-2 mt-1">
-                                                    <p className="text-xs text-gray-400 flex items-center gap-1">
-                                                        <Calendar className="w-3 h-3" /> {formatUploadTime(album.createdAt).split('•')[0]}
-                                                    </p>
-                                                    <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
-                                                    <p className="text-xs text-brand-gold font-bold">{album.realCount} Photos</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </>
+            <InfoSheet open={!!selectedPhoto} onClose={() => setSelectedPhoto(null)} kicker="Photo" title={selectedPhoto?.name || 'Untitled photo'}
+                chips={[selectedPhoto?.albumTitle, selectedPhoto?.status || 'Published']}
+                facts={selectedPhoto ? [{ label: 'Album', value: selectedPhoto.albumTitle || 'None' }, { label: 'Uploaded', value: fmtDate(selectedPhoto.createdAt, true) }] : []}
+                siteHref={selectedPhoto?.albumId ? `/media/gallery/albums/${selectedPhoto.albumId}` : undefined}
+                actions={selectedPhoto ? [
+                    { label: 'Full size', icon: Maximize2, href: selectedPhoto.url, external: true, tone: 'sand' },
+                    { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => handleEdit(selectedPhoto.id, 'photo') },
+                    { label: 'Trash', icon: Trash2, tone: 'danger', onClick: () => { const id = selectedPhoto.id; setSelectedPhoto(null); handleDelete(id, 'photo'); } },
+                ] : []}>
+                {selectedPhoto && (
+                    <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white">
+                        <Image src={selectedPhoto.url} alt="" fill sizes="600px" className="object-contain" />
+                    </div>
                 )}
-            </div>
+            </InfoSheet>
+
+            <InfoSheet open={!!selectedAlbum} onClose={() => setSelectedAlbum(null)} image={selectedAlbum?.cover || '/fallback.webp'} kicker="Album"
+                title={selectedAlbum?.title} chips={[selectedAlbum && `${selectedAlbum.realCount} photos`, selectedAlbum?.date]}
+                facts={selectedAlbum ? [{ label: 'Created', value: fmtDate(selectedAlbum.createdAt) }] : []}
+                description={selectedAlbum?.description}
+                siteHref={selectedAlbum ? `/media/gallery/albums/${selectedAlbum.id}` : undefined}
+                actions={selectedAlbum ? [
+                    { label: 'Add photos', icon: PlusCircle, href: '/admin/gallery/new', tone: 'sand' },
+                    { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => handleEdit(selectedAlbum.id, 'album') },
+                    { label: 'Delete album', icon: Trash2, tone: 'danger', onClick: () => { const id = selectedAlbum.id; setSelectedAlbum(null); handleDelete(id, 'album'); } },
+                    selectedAlbum.realCount > 0 && { label: 'Delete all', icon: Trash2, tone: 'danger', onClick: () => handleDeleteEntireAlbum(selectedAlbum) },
+                ].filter(Boolean) : []}>
+                {selectedAlbum && (
+                    <div className="grid grid-cols-3 gap-1.5">
+                        {photos.filter((p) => p.albumId === selectedAlbum.id).map((p) => (
+                            <button key={p.id} type="button" onClick={() => { setSelectedAlbum(null); setSelectedPhoto(p); }} className="relative aspect-square rounded-xl overflow-hidden bg-white" aria-label={p.name || 'Photo'}>
+                                <Image src={p.url} alt="" fill sizes="120px" className="object-cover" />
+                            </button>
+                        ))}
+                        {photos.filter((p) => p.albumId === selectedAlbum.id).length === 0 && (
+                            <p className="col-span-3 bg-white rounded-2xl px-4 py-6 text-center text-[13px] text-gray-400">No photos in this album yet.</p>
+                        )}
+                    </div>
+                )}
+            </InfoSheet>
         </div>
     );
 }

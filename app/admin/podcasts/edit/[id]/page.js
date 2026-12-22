@@ -302,7 +302,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                 <div className="space-y-6">
 
                     {/* YouTube Input */}
-                    <div className={`p-6 rounded-2xl shadow-sm border transition-colors ${isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'}`}>
+                    <div className={`p-6 rounded-[22px] border transition-colors ${isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'}`}>
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
                             YouTube Link (Audio Source)
                         </label>
@@ -321,7 +321,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                     </div>
 
                     {/* Audio File Upload */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="flex items-center gap-2 text-xs font-bold text-brand-brown-dark uppercase tracking-wider mb-3">
                             <FileAudio className="w-4 h-4" /> Replace Audio File (Optional)
                         </label>
@@ -388,7 +388,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                     </div>
 
                     {/* Preview */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <h3 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                             <Mic className="w-5 h-5 text-brand-gold" />
                             Episode Preview
@@ -414,7 +414,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                 </div>
 
                 {/* RIGHT: Metadata */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4 h-fit">
+                <div className="bg-white p-6 rounded-[22px] space-y-4 h-fit">
                     <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Episode Details</h3>
                         <PublishPanel bare value={pub} onChange={setPub} />
 

@@ -62,7 +62,7 @@ export default function SiteStatusPage() {
 
             {form.maintenanceMode && <p role="status" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700"><AlertTriangle className="h-4 w-4" aria-hidden="true" />Maintenance mode is ON: visitors currently see the maintenance page.</p>}
 
-            <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white px-6 shadow-sm sm:px-8">
+            <div className="divide-y divide-gray-100 rounded-[22px] bg-white px-6 sm:px-8">
                 <div className="py-5"><h2 className="flex items-center gap-2 font-agency text-xl text-brand-brown-dark"><Power className="h-5 w-5 text-brand-gold" aria-hidden="true" />Maintenance mode</h2></div>
                 <Toggle id="maint" tone="red" checked={form.maintenanceMode} onChange={(v) => setForm({ ...form, maintenanceMode: v })} label="Show the maintenance page to visitors" description="Use while making big changes. The admin panel is never affected." />
                 <div className="py-4">
@@ -71,7 +71,7 @@ export default function SiteStatusPage() {
                 </div>
             </div>
 
-            <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white px-6 shadow-sm sm:px-8">
+            <div className="divide-y divide-gray-100 rounded-[22px] bg-white px-6 sm:px-8">
                 <div className="py-5"><h2 className="flex items-center gap-2 font-agency text-xl text-brand-brown-dark"><HeartHandshake className="h-5 w-5 text-brand-gold" aria-hidden="true" />Online donations</h2></div>
                 <Toggle id="don" checked={form.donationsEnabled} onChange={(v) => setForm({ ...form, donationsEnabled: v })} label="Accept online donations" description="When off, donation pages explain that online giving is temporarily unavailable. Useful until your payment account is fully set up." />
             </div>

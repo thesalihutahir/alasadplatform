@@ -16,7 +16,8 @@ import {
   Mail
 } from 'lucide-react'; 
 import { useState } from 'react';
-import Image from 'next/image'; 
+import Image from 'next/image';
+import LionHead from '@/components/LionHead'; 
 import { usePathname } from 'next/navigation';
 
 const ICON_BG_COLOR = 'bg-[#432e16]'; 
@@ -107,9 +108,6 @@ export default function Header() {
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <Link href="/search" aria-label="Search" className="lg:hidden w-10 h-10 rounded-full bg-brand-sand text-[#432e16] flex items-center justify-center hover:text-[#d17600] transition-colors">
-              <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-            </Link>
 
             {/* Desktop Navigation (Hidden lg:flex) */}
             <nav className="hidden lg:flex items-center space-x-6">
@@ -190,20 +188,18 @@ export default function Header() {
         <div className="flex flex-col h-full">
 
           {/* Sidebar Header */}
-          <div className="p-6 flex justify-between items-center border-b border-white/10">
-            <div className="flex items-center gap-3">
-               <div className="relative w-8 h-8 opacity-90">
-                  <Image src="/headerlogo.svg" alt="Logo" fill className="object-contain brightness-0 invert" />
-               </div>
-               <span className="font-agency text-xl tracking-wide">Menu</span>
+          <div className="p-6 flex justify-between items-center gap-4 border-b border-white/10">
+            <div className="flex items-center gap-2">
+              <button 
+                onClick={closeSidebar} 
+                aria-label="Close menu"
+                className="-ml-2 p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+              <span className="font-agency text-xl tracking-wide">Menu</span>
             </div>
-            <button 
-              onClick={closeSidebar} 
-              aria-label="Close menu"
-              className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
+            <LionHead className="h-10 w-auto shrink-0 text-[#d17600]" title="Al-Asad Education Foundation" />
           </div>
 
           {/* Sidebar Links */}

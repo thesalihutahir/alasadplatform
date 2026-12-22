@@ -7,8 +7,8 @@ import { ChevronRight } from 'lucide-react';
 export function DarkHero({ image, title, subtitle, badge, BadgeIcon, children }) {
     return (
         <div className="px-5 md:px-8 pt-3 md:pt-6 pb-7 md:pb-12">
-            <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[28px] min-h-[220px] md:min-h-[300px] flex items-center justify-center">
-                <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
+            <div className="ui-rise relative max-w-6xl mx-auto overflow-hidden rounded-[28px] min-h-[200px] md:min-h-[300px] flex items-center justify-center">
+                <Image src={image} alt="" fill priority sizes="100vw" className="object-cover ui-zoom" />
                 <div className="absolute inset-0 bg-[#432e16]/[0.82]" aria-hidden="true" />
                 <div className="relative z-10 px-6 py-7 md:py-12 text-center max-w-2xl">
                     {badge && (
@@ -25,21 +25,9 @@ export function DarkHero({ image, title, subtitle, badge, BadgeIcon, children })
     );
 }
 
-/** Light hero (app: LightHero). Photo fading into the sand page, title, gold bar, subtitle. */
-export function LightHero({ image, title, subtitle }) {
-    return (
-        <div>
-            <div className="relative h-[190px] md:h-[300px] overflow-hidden">
-                <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-b from-[#F8F6F2]/0 via-[#F8F6F2]/40 to-[#F8F6F2]" aria-hidden="true" />
-                <div className="absolute inset-x-0 bottom-3 md:bottom-8 px-6 text-center">
-                    <h1 className="font-agency text-[40px] md:text-6xl leading-none text-brand-brown-dark">{title}</h1>
-                </div>
-            </div>
-            <div className="w-16 h-1 rounded bg-brand-gold mx-auto" aria-hidden="true" />
-            {subtitle && <p className="max-w-xl mx-auto px-8 pt-4 pb-2 text-center text-[13.5px] md:text-base leading-relaxed text-gray-600">{subtitle}</p>}
-        </div>
-    );
+/** Former light hero: every page now uses the one hero card, so this forwards to DarkHero. */
+export function LightHero({ image, title, subtitle, badge, BadgeIcon, children }) {
+    return <DarkHero image={image} title={title} subtitle={subtitle} badge={badge} BadgeIcon={BadgeIcon}>{children}</DarkHero>;
 }
 
 /** Section heading (app: SectionTitle). */

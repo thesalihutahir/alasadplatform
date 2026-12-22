@@ -82,9 +82,9 @@ function LoginContent() {
     return (
         <div className="w-full max-w-md bg-white/15 backdrop-blur-xl rounded-3xl shadow-xl p-6 sm:p-8 md:p-10 relative z-10 border border-white/50">
 
-            <div className="flex justify-center mb-8">
+            <div className="flex justify-end mb-8">
                 <div className="relative w-40 h-16">
-                    <Image src="/headerlogo.svg" alt="Al-Asad Logo" fill className="object-contain" />
+                    <Image src="/headerlogo.svg" alt="Al-Asad Logo" fill className="object-contain object-right" />
                 </div>
             </div>
 

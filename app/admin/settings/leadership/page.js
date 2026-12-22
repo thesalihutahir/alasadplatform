@@ -183,7 +183,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
             {/* --- ADD MEMBER FORM --- */}
             {showForm && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12 animate-in fade-in slide-in-from-top-4 duration-300">
-                    <div className="lg:col-span-8 bg-white rounded-3xl shadow-xl border border-gray-100 p-8 relative overflow-hidden">
+                    <div className="lg:col-span-8 bg-white rounded-[22px] shadow-xl p-8 relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-brand-sand/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                         <h2 className="font-agency text-2xl text-brand-brown-dark mb-6 relative z-10">New Leadership Profile</h2>
 
@@ -278,7 +278,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
             {/* --- LEADERSHIP GRID LIST (IMPROVED UI) --- */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
                 {members.map((member, index) => (
-                    <div key={member.id} onClick={() => setViewMember(member)} className={`group bg-white p-4 sm:p-5 rounded-2xl shadow-sm border hover:shadow-lg transition-all duration-300 flex items-start gap-4 relative cursor-pointer ${member.visibility === 'Hidden' ? 'border-gray-200 opacity-70' : 'border-gray-100 hover:border-brand-gold/30'}`}>
+                    <div key={member.id} onClick={() => setViewMember(member)} className={`group bg-white p-4 sm:p-5 rounded-[22px] border hover:shadow-lg transition-all duration-300 flex items-start gap-4 relative cursor-pointer ${member.visibility === 'Hidden' ? 'border-gray-200 opacity-70' : 'border-gray-100 hover:border-brand-gold/30'}`}>
                         {/* Order Controls */}
                         {canWrite && (
                         <div className="flex flex-col gap-1 pr-3 border-r border-gray-100 justify-center flex-shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -359,7 +359,7 @@ if (loading) return <div className="h-96 flex items-center justify-center"><Load
                                     Display Order: <span className="font-bold text-gray-800">{viewMember.order}</span>
                                 </div>
                                 {canWrite && <div className="flex gap-2">
-                                    <Link href={`/admin/settings/leadership/edit/${viewMember.id}`} className="px-4 py-2 bg-white border border-gray-200 hover:border-brand-gold text-gray-700 font-bold rounded-xl text-xs transition-colors shadow-sm">Edit</Link>
+                                    <Link href={`/admin/settings/leadership/edit/${viewMember.id}`} className="px-4 py-2 bg-white border border-gray-200 hover:border-brand-gold text-gray-700 font-bold rounded-[22px] text-xs transition-colors">Edit</Link>
                                     <button onClick={() => { handleDelete(viewMember.id); setViewMember(null); }} className="px-4 py-2 bg-red-50 text-red-600 font-bold rounded-xl text-xs hover:bg-red-100 transition-colors">Delete</button>
                                 </div>}
                             </div>
