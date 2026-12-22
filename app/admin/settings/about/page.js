@@ -9,7 +9,7 @@ import { uploadFile, checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
 import { useAuth } from '@/context/AuthContext';
 import { useModal } from '@/context/ModalContext';
 import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
-import { AdminTitle, AdminButton, AdminLoading } from '@/components/admin/kit';
+import { AdminTitle, AdminButton, AdminLoading, withTimeout } from '@/components/admin/kit';
 import { ABOUT_LANGS, ABOUT_LIMITS as LIM, DEFAULT_ABOUT, mergeAbout } from '@/lib/aboutContent';
 import { Save, ExternalLink, Plus, Trash2, ImagePlus, ArrowUp, ArrowDown, RotateCcw, Loader2 } from 'lucide-react';
 
@@ -21,14 +21,15 @@ export default function AboutSettingsPage() {
     const { showSuccess, showError, showConfirm } = useModal();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [uploading, setUploading] = useState(0);
     const [lang, setLang] = useState('en');
     const [data, setData] = useState(() => mergeAbout(null));
 
     useEffect(() => {
-        getDoc(doc(db, 'general_settings', 'about'))
-            .then((s) => { if (s.exists()) setData(mergeAbout(s.data())); })
-            .catch(() => {})
+        withTimeout(getDoc(doc(db, 'general_settings', 'about')))
+            .then((s) => { if (!s) setLoadFailed(true); if (s?.exists()) setData(mergeAbout(s.data())); })
+            .catch(() => setLoadFailed(true))
             .finally(() => setLoading(false));
     }, []);
 
@@ -93,6 +94,11 @@ export default function AboutSettingsPage() {
                 <AdminButton href="/about" tone="light" icon={ExternalLink}>View page</AdminButton>
             </AdminTitle>
             {!editable && <ReadOnlyNotice />}
+            {loadFailed && (
+                <div role="alert" className="rounded-2xl bg-amber-50 text-amber-800 px-4 py-3 text-[13px] font-bold">
+                    The saved version could not be loaded, so saving is turned off to protect it. Check your connection and reload the page.
+                </div>
+            )}
 
             <fieldset disabled={!editable} className="space-y-4 disabled:opacity-90">
                 {/* Facts shared by all languages */}
@@ -183,7 +189,7 @@ export default function AboutSettingsPage() {
             {editable && (
                 <div className="fixed bottom-4 left-0 right-0 lg:left-72 z-30 px-4 pointer-events-none">
                     <div className="max-w-4xl mx-auto flex justify-end pointer-events-auto">
-                        <AdminButton onClick={save} disabled={saving || uploading > 0} icon={saving ? Loader2 : Save} className="h-12 px-6 shadow-lg">
+                        <AdminButton onClick={save} disabled={saving || uploading > 0 || loadFailed} icon={saving ? Loader2 : Save} className="h-12 px-6 shadow-lg">
                             {saving ? 'Saving…' : 'Save changes'}
                         </AdminButton>
                     </div>

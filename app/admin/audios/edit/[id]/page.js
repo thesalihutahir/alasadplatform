@@ -319,7 +319,7 @@ export default function EditAudioPage() {
                 <div className="space-y-6">
 
                     {/* File Upload Box */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="flex items-center gap-2 text-xs font-bold text-brand-brown-dark uppercase tracking-wider mb-3">
                             <FileAudio className="w-4 h-4" /> Replace Audio File (Optional)
                         </label>
@@ -388,7 +388,7 @@ export default function EditAudioPage() {
                     </div>
 
                     {/* Audio Player Preview */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <h3 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                             <Music className="w-5 h-5 text-brand-gold" />
                             File Preview
@@ -403,7 +403,7 @@ export default function EditAudioPage() {
 
                 {/* RIGHT COLUMN: METADATA */}
                 <div className="space-y-6">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Audio Details</h3>
                         <PublishPanel bare value={pub} onChange={setPub} />
 

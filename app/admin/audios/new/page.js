@@ -358,7 +358,7 @@ const uploadTask = uploadBytesResumable(storageRef, audioFile, metadata);
 
                     {/* Audio Player Preview */}
                     {audioPreviewUrl && (
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div className="bg-white p-6 rounded-[22px]">
                             <h3 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                                 <Music className="w-5 h-5 text-brand-gold" />
                                 File Preview
@@ -374,7 +374,7 @@ const uploadTask = uploadBytesResumable(storageRef, audioFile, metadata);
 
                 {/* 3. RIGHT COLUMN: METADATA */}
                 <div className="space-y-6">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Audio Details</h3>
                         <PublishPanel bare value={pub} onChange={setPub} />
 

@@ -204,7 +204,7 @@ export default function UploadPhotosPage() {
                 <div className="space-y-6">
 
                     <PublishPanel value={pub} onChange={setPub} />
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label htmlFor="batch-alt" className="block text-xs font-bold text-gray-500 uppercase mb-2">Describe these photos <span className="font-normal normal-case">(for screen readers, optional)</span></label>
                         <input id="batch-alt" maxLength={140} value={batchAlt} onChange={(e) => setBatchAlt(e.target.value)} placeholder="e.g. Students at the 2026 graduation ceremony"
                             className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50" />
@@ -212,7 +212,7 @@ export default function UploadPhotosPage() {
                     </div>
 
                     {/* Album Selector */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <CustomSelect 
                             label="Assign to Album"
                             options={albumOptions}
@@ -227,7 +227,7 @@ export default function UploadPhotosPage() {
                     </div>
 
                     {/* Simple Upload Box */}
-                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-4 rounded-[22px]">
                         <h3 className="font-bold text-brand-brown-dark text-sm mb-3 px-2">Add Photos</h3>
 
                         <div className="border-2 border-dashed border-brand-gold/30 bg-brand-sand/10 rounded-xl h-64 hover:bg-brand-sand/20 transition-colors relative flex flex-col items-center justify-center text-center p-4">
@@ -248,7 +248,7 @@ export default function UploadPhotosPage() {
 
                 {/* RIGHT: Preview Grid */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 min-h-[400px]">
+                    <div className="bg-white p-6 rounded-[22px] min-h-[400px]">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2 mb-4 flex justify-between items-center">
                             <span>Ready to Publish</span>
                             <span className="text-xs font-lato text-gray-400">{selectedFiles.length} items</span>

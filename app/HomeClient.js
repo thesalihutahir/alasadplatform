@@ -235,7 +235,7 @@ export default function HomePage({ variant = 'foundation' }) {
                         </span>
                         <div className="absolute left-5 right-5 bottom-[18px] md:left-10 md:right-10 md:bottom-10">
                             {(() => {
-                                const lines = (home?.hero?.headline?.trim() || 'Where Education\nCreates Impact').split('\n');
+                                const lines = (home?.hero?.headline?.trim() || 'Knowledge that\nServes the Community').split('\n');
                                 return (
                                     <h1 className="font-agency text-[31px] md:text-6xl leading-[1.02]">
                                         <span className="block text-white">{lines[0]}</span>
@@ -244,7 +244,7 @@ export default function HomePage({ variant = 'foundation' }) {
                                 );
                             })()}
                             <div className="mt-2.5 md:mt-4 flex items-center gap-3">
-                                <p className="flex-1 text-white/70 text-[12.5px] md:text-base">Qur&apos;an-centred education for every community.</p>
+                                <p className="flex-1 text-white/70 text-[12.5px] md:text-base">Teaching the Qur&apos;an and Sunnah, and serving families in need, since the {about.established}.</p>
                                 <Link href={home?.hero?.primaryButtonLink || '/about'} aria-label={home?.hero?.primaryButtonText || 'Learn more'} className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-brand-gold text-white flex items-center justify-center hover:bg-white hover:text-brand-brown-dark transition-colors shrink-0">
                                     <ArrowRight className="w-[18px] h-[18px] md:w-5 md:h-5" />
                                 </Link>

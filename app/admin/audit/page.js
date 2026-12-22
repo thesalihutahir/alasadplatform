@@ -90,7 +90,7 @@ export default function ActivityLogPage() {
                 <ExportMenu onExport={exportLog} disabled={!entries.length} />
             </PageHeader>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-3 rounded-[22px] bg-white p-4 lg:flex-row lg:items-center">
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
                     <label htmlFor="audit-search" className="sr-only">Search activity</label>
@@ -107,7 +107,7 @@ export default function ActivityLogPage() {
                     onChange={(v) => setFilters({ ...filters, range: v })} />
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-[22px] bg-white">
                 {loading ? (
                     <div className="space-y-3 p-5" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-gray-100" />)}</div>
                 ) : error ? (

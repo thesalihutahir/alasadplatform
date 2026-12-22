@@ -56,7 +56,7 @@ export default function EventForm({ heading, subheading, initial = EMPTY_EVENT, 
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8">
                 <div className="md:col-span-2 space-y-6">
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-5">
+                    <div className="bg-white p-6 rounded-[22px] space-y-5">
                         <div>
                             <label htmlFor="ev-title" className="block text-xs font-bold text-gray-500 uppercase mb-2">Event Title <span className="text-red-500">*</span></label>
                             <div className="relative">
@@ -84,7 +84,7 @@ export default function EventForm({ heading, subheading, initial = EMPTY_EVENT, 
                     </div>
                 </div>
                 <div className="space-y-6">
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-5">
+                    <div className="bg-white p-6 rounded-[22px] space-y-5">
                         <CustomSelect label="Category" options={CATEGORIES} value={formData.category} onChange={(v) => set('category', v)} />
                         <CustomSelect label="Status" options={STATUSES} value={formData.status} onChange={(v) => set('status', v)} />
                         <CustomDatePicker label="Event Date" value={formData.date} onChange={(v) => set('date', v)} icon={Calendar} />

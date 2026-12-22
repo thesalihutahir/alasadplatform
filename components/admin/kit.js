@@ -12,6 +12,11 @@ import Overlay from '@/components/admin/Overlay';
 
 const isArabic = (t) => /[\u0600-\u06FF]/.test(t || '');
 
+/** Resolve a promise, or null after ms (keeps editors usable when the network is slow). */
+export function withTimeout(promise, ms = 8000) {
+    return Promise.race([promise, new Promise((r) => setTimeout(() => r(null), ms))]);
+}
+
 export function fmtDate(value, withTime = false) {
     if (!value) return '';
     const d = value?.toDate ? value.toDate() : value?.seconds ? new Date(value.seconds * 1000) : new Date(value);
@@ -26,7 +31,7 @@ export function AdminTitle({ title, subtitle, count, children }) {
     return (
         <div className="ui-rise flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-                <h1 className="font-agency text-[28px] md:text-[34px] leading-tight text-[#432e16]">{title}</h1>
+                <h1 className="hidden lg:block font-agency text-[34px] leading-tight text-[#432e16]">{title}</h1>
                 {subtitle && <p className="text-[13px] text-gray-500 mt-0.5">{subtitle}</p>}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -119,7 +124,7 @@ export function AdminRow({ image, icon: Icon, shape = 'square', title, meta, chi
     const box = shape === 'wide' ? 'w-[92px] aspect-video rounded-xl' : shape === 'book' ? 'w-11 aspect-[2/3] rounded-lg' : shape === 'round' ? 'w-11 h-11 rounded-full' : 'w-12 h-12 rounded-xl';
     return (
         <div role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); onOpen?.(); } }}
-            className="group flex items-center gap-3 p-2.5 md:p-3 rounded-[18px] bg-white cursor-pointer hover:shadow-[0_8px_22px_-14px_rgba(67,46,22,.35)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d17600]/50">
+            className="group min-w-0 flex items-center gap-3 p-2.5 md:p-3 rounded-[18px] bg-white cursor-pointer hover:shadow-[0_8px_22px_-14px_rgba(67,46,22,.35)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d17600]/50">
             <span className={`relative shrink-0 overflow-hidden bg-[#F8F6F2] flex items-center justify-center text-[#d17600] ${box}`}>
                 {image ? <Image src={image} alt="" fill sizes="96px" className="object-cover" /> : Icon ? <Icon className="w-5 h-5" /> : null}
                 {typeof index === 'number' && <span className="absolute left-1 top-1 min-w-[18px] h-[18px] px-1 rounded-full bg-black/55 text-white text-[9.5px] font-bold flex items-center justify-center">{index}</span>}
@@ -143,7 +148,7 @@ export function AdminRow({ image, icon: Icon, shape = 'square', title, meta, chi
 
 /** Responsive list of rows (1 column on phones, 2 on wide screens). */
 export function AdminList({ children, cols = 2 }) {
-    return <div className={`grid gap-2 ${cols === 2 ? 'xl:grid-cols-2' : cols === 3 ? 'md:grid-cols-2 xl:grid-cols-3' : ''}`}>{children}</div>;
+    return <div className={`grid grid-cols-1 gap-2 ${cols === 2 ? 'xl:grid-cols-2' : cols === 3 ? 'md:grid-cols-2 xl:grid-cols-3' : ''}`}>{children}</div>;
 }
 
 /** Card for a group (series, playlist, collection, album) in a grid. */

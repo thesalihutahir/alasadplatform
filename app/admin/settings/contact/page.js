@@ -144,7 +144,7 @@ export default function ContactSettingsPage() {
             <form onSubmit={handlePreSubmit} className="space-y-8">
                 
                 {/* 1. General Info Section */}
-                <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                <div className="bg-white p-8 rounded-[22px]">
                     <h3 className="font-bold text-lg text-brand-brown-dark mb-6 border-b border-gray-100 pb-2 flex items-center gap-2">
                         <MapPin className="w-5 h-5 text-brand-gold" /> General Information
                     </h3>
@@ -196,7 +196,7 @@ export default function ContactSettingsPage() {
                 </div>
 
                 {/* 2. Map Configuration (New Section) */}
-                <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                <div className="bg-white p-8 rounded-[22px]">
                     <h3 className="font-bold text-lg text-brand-brown-dark mb-6 border-b border-gray-100 pb-2 flex items-center gap-2">
                         <Navigation className="w-5 h-5 text-brand-gold" /> Map Configuration
                     </h3>
@@ -231,7 +231,7 @@ export default function ContactSettingsPage() {
                 </div>
 
                 {/* 3. Social Media Section */}
-                <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                <div className="bg-white p-8 rounded-[22px]">
                     <h3 className="font-bold text-lg text-brand-brown-dark mb-6 border-b border-gray-100 pb-2 flex items-center gap-2">
                         <MessageCircle className="w-5 h-5 text-brand-gold" /> Social Media Links
                     </h3>
@@ -337,7 +337,7 @@ export default function ContactSettingsPage() {
             {/* --- VERIFICATION MODAL --- */}
             {showConfirm && (
                 <div className="fixed inset-0 z-[99] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full border border-gray-100 transform scale-100 animate-in zoom-in-95 duration-200">
+                    <div className="bg-white rounded-[22px] shadow-2xl p-8 max-w-md w-full transform scale-100 animate-in zoom-in-95 duration-200">
                         <div className="flex flex-col items-center text-center">
                             <div className="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center mb-4">
                                 <AlertTriangle className="w-8 h-8" />

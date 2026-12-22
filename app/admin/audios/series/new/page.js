@@ -189,7 +189,7 @@ export default function CreateSeriesPage() {
                 </div>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
+            <div className="bg-white p-8 rounded-[22px] space-y-6">
                 
                 {/* Title */}
                 <div>

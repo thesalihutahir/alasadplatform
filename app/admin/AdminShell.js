@@ -74,7 +74,7 @@ export default function AdminShell({ children }) {
     const pageTitle = titleFor(pathname);
 
     return (
-        <div className="min-h-screen bg-gray-50 flex font-lato">
+        <div className="min-h-screen bg-[#F8F6F2] flex font-lato">
             <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:bg-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg">Skip to content</a>
 
             <div
@@ -150,10 +150,10 @@ export default function AdminShell({ children }) {
                 </div>
             </aside>
 
-            <div className="flex-grow flex flex-col min-w-0 h-dvh overflow-y-auto bg-gray-50">
-                <header className="lg:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+            <div className="flex-grow flex flex-col min-w-0 h-dvh overflow-y-auto bg-[#F8F6F2]">
+                <header className="lg:hidden bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-[0_1px_0_rgba(67,46,22,.06)]">
                     <div className="flex items-center gap-3">
-                        <button onClick={() => setIsSidebarOpen(true)} aria-label="Open menu" className="p-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200"><Menu className="w-6 h-6" /></button>
+                        <button onClick={() => setIsSidebarOpen(true)} aria-label="Open menu" className="w-10 h-10 flex items-center justify-center bg-[#F8F6F2] rounded-full text-[#432e16] hover:bg-[#d17600]/10"><Menu className="w-5 h-5" /></button>
                         <span className="font-agency text-xl text-[#432e16] pt-1">{pageTitle}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -163,7 +163,7 @@ export default function AdminShell({ children }) {
                         </Link>
                     </div>
                 </header>
-                <main id="admin-main" className="flex-grow p-6 md:p-10 max-w-7xl mx-auto w-full">
+                <main id="admin-main" className="flex-grow px-4 py-5 md:p-8 max-w-7xl mx-auto w-full">
                     {allowed ? children : <AccessRestricted role={roleLabel} message={RESTRICTED_MESSAGE} />}
                 </main>
                 {allowed && editCollection && editId && <VersionHistory path={`${editCollection}/${editId}`} />}

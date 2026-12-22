@@ -254,7 +254,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                 <div className="space-y-6">
 
                     {/* Image Preview Box */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <h3 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                             <ImageIcon className="w-5 h-5 text-brand-gold" />
                             Image Preview
@@ -278,7 +278,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                     </div>
 
                     {/* File Upload Control */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-[22px]">
                         <label className="flex items-center gap-2 text-xs font-bold text-brand-brown-dark uppercase tracking-wider mb-3">
                             <FileImage className="w-4 h-4" /> Replace Image (Optional)
                         </label>
@@ -327,7 +327,7 @@ if (isLoading) return <div className="h-screen flex items-center justify-center"
                 </div>
 
                 {/* RIGHT: Metadata Inputs */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6 h-fit">
+                <div className="bg-white p-6 rounded-[22px] space-y-6 h-fit">
                     <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Photo Details</h3>
 
                     {/* Album Selector */}

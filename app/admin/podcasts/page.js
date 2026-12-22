@@ -15,6 +15,7 @@ import LogoReveal from '@/components/logo-reveal';
 
 import StatusBadge from '@/components/admin/StatusBadge';
 import CustomSelect from '@/components/CustomSelect';
+import { AdminTitle, AdminButton, AdminToolbar, AdminList, AdminRow, RowAction, GroupCard, AdminEmpty, AdminLoading, InfoSheet, fmtDate } from '@/components/admin/kit';
 import { 
     PlusCircle, Search, Edit, Trash2, Mic, LayoutGrid, 
     List, Loader2, Filter, X, ArrowUpDown, CalendarClock, Info,
@@ -31,6 +32,8 @@ export default function ManagePodcastsPage() {
     // Data State
     const [episodes, setEpisodes] = useState([]);
     const [shows, setShows] = useState([]);
+    const [selectedEpisode, setSelectedEpisode] = useState(null);
+    const [selectedShow, setSelectedShow] = useState(null);
 
     // Filter & Sort State
     const [searchTerm, setSearchTerm] = useState('');
@@ -173,215 +176,98 @@ export default function ManagePodcastsPage() {
         { value: "Arabic", label: "Arabic" }
     ];
 return (
-        <div className="space-y-6 relative max-w-7xl mx-auto pb-12">
+        <div className="space-y-4 max-w-7xl mx-auto pb-12">
+            <AdminTitle title="Podcasts" subtitle="Manage podcast episodes and shows. Tap any item for details." count={totalItems}>
+                <AdminButton href="/admin/podcasts/shows/new" tone="light" icon={LayoutGrid}>New show</AdminButton>
+                <AdminButton href="/admin/podcasts/new" icon={PlusCircle}>Add episode</AdminButton>
+            </AdminTitle>
 
-            {/* 1. HEADER */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="font-agency text-3xl text-brand-brown-dark">Podcast Manager</h1>
-                    <p className="font-lato text-sm text-gray-500">Manage shows, episodes, and audio streams.</p>
-                </div>
-                <div className="flex gap-2 h-10">
-                    <div className="bg-white border border-gray-100 px-4 rounded-xl text-center shadow-sm min-w-[80px] flex flex-col justify-center h-full">
-                        <span className="block text-lg font-bold text-brand-gold leading-none">{totalItems}</span>
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wider leading-none mt-0.5">Total</span>
-                    </div>
-                    {activeTab === 'episodes' ? (
-                        <Link 
-                            href="/admin/podcasts/new" 
-                            className="flex items-center justify-center gap-2 px-5 bg-brand-gold text-white rounded-xl text-sm font-bold hover:bg-brand-brown-dark transition-colors shadow-md h-full"
-                        >
-                            <PlusCircle className="w-4 h-4" /> New Episode
-                        </Link>
-                    ) : (
-                        <Link 
-                            href="/admin/podcasts/shows/new"
-                            className="flex items-center justify-center gap-2 px-5 bg-brand-brown-dark text-white rounded-xl text-sm font-bold hover:bg-brand-gold transition-colors shadow-md h-full"
-                        >
-                            <Mic className="w-4 h-4" /> Create Show
-                        </Link>
-                    )}
-                </div>
-            </div>
+            <AdminToolbar
+                tabs={[{ id: 'episodes', label: 'Episodes', icon: Mic, count: episodes.length }, { id: 'shows', label: 'Shows', icon: LayoutGrid, count: shows.length }]}
+                activeTab={activeTab} onTab={(id) => { setActiveTab(id); setSearchTerm(''); }}
+                search={searchTerm} onSearch={setSearchTerm} placeholder="Search…"
+                sortDesc={sortOrder === 'desc'} onSort={() => setSortOrder((x) => (x === 'desc' ? 'asc' : 'desc'))}>
+                <div className="w-40"><CustomSelect options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} icon={Filter} placeholder="Language" /></div>
+            </AdminToolbar>
 
-            {/* 2. TABS & FILTERS TOOLBAR */}
-            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-
-                {/* Tabs */}
-                <div className="flex bg-gray-100 p-1 rounded-lg w-full md:w-auto">
-                    <button 
-                        onClick={() => { setActiveTab('episodes'); setSearchTerm(''); setCategoryFilter('All'); }}
-                        className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${
-                            activeTab === 'episodes' ? 'bg-white text-brand-brown-dark shadow-sm' : 'text-gray-500 hover:text-brand-brown-dark'
-                        }`}
-                    >
-                        <List className="w-4 h-4" /> Episodes
-                    </button>
-                    <button 
-                        onClick={() => { setActiveTab('shows'); setSearchTerm(''); setCategoryFilter('All'); }}
-                        className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${
-                            activeTab === 'shows' ? 'bg-white text-brand-brown-dark shadow-sm' : 'text-gray-500 hover:text-brand-brown-dark'
-                        }`}
-                    >
-                        <LayoutGrid className="w-4 h-4" /> Shows
-                    </button>
-                </div>
-
-                {/* Filters & Sorting */}
-                <div className="flex flex-col w-full xl:w-auto gap-3">
-                    <div className="flex flex-row gap-2 w-full">
-                        <div className="relative flex-1 sm:flex-none sm:w-40 min-w-[160px]">
-                            <CustomSelect options={categoryOptions} value={categoryFilter} onChange={setCategoryFilter} icon={Filter} placeholder="Category" />
-                        </div>
-                        <button 
-                            onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
-                            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-100 transition-colors flex-1 md:flex-none"
-                        >
-                            <ArrowUpDown className="w-4 h-4" />
-                            <span className="hidden sm:inline">{sortOrder === 'desc' ? 'Newest' : 'Oldest'}</span>
-                        </button>
-                    </div>
-
-                    <div className="relative w-full md:w-72">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input 
-                            type="text" 
-                            placeholder={`Search ${activeTab}...`}
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all" 
-                        />
-                        {searchTerm && <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"><X className="w-4 h-4" /></button>}
-                    </div>
-                </div>
-            </div>
-
-            {/* 3. CONTENT */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[400px]">
-
-                {isLoading ? (
-                    <div className="flex items-center justify-center h-64 scale-75">
-                        <LogoReveal />
-                    </div>
+            {isLoading ? <AdminLoading /> : activeTab === 'episodes' ? (
+                filteredContent.length === 0 ? (
+                    <AdminEmpty icon={Mic} title="Nothing found" text={searchTerm ? 'Try another search or language.' : 'Add the first one.'}>
+                        {!searchTerm && <AdminButton href="/admin/podcasts/new" icon={PlusCircle}>Add episode</AdminButton>}
+                    </AdminEmpty>
                 ) : (
-                    <>
-                        {/* --- EPISODES VIEW --- */}
-                        {activeTab === 'episodes' && (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left whitespace-nowrap">
-                                    <thead className="bg-gray-50 border-b border-gray-100">
-                                        <tr>
-                                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Episode</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Lang</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider hidden md:table-cell">Show</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Date</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-100">
-                                        {filteredContent.length === 0 ? (
-                                            <tr><td colSpan="5" className="px-6 py-12 text-center text-gray-400">No episodes found.</td></tr>
-                                        ) : (
-                                            filteredContent.map((ep) => (
-                                                <tr key={ep.id} className="hover:bg-gray-50 transition-colors group">
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="relative w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 cursor-pointer" onClick={() => handleQuickView(ep)}>
-                                                                <Image src={ep.thumbnail || "/fallback.webp"} alt={ep.title} fill className="object-cover" />
-                                                            </div>
-                                                            <div className="min-w-[150px]">
-                                                                <h3 
-                                                                    className={`font-bold text-brand-brown-dark text-sm cursor-pointer hover:text-brand-gold ${getDir(ep.title) === 'rtl' ? 'font-tajawal' : ''}`}
-                                                                    onClick={() => handleQuickView(ep)}
-                                                                >
-                                                                    {ep.title} {ep.status && ep.status !== 'Published' && <span className="ml-2 align-middle"><StatusBadge status={ep.status} publishAt={ep.publishAt} /></span>}
-                                                                </h3>
-                                                                <p className="text-[10px] text-gray-400 font-bold">EP {ep.episodeNumber || '-'}</p>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`inline-block px-2 py-1 rounded text-[10px] font-bold uppercase ${
-                                                            ep.category === 'English' ? 'bg-blue-100 text-blue-700' :
-                                                            ep.category === 'Hausa' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
-                                                        }`}>
-                                                            {ep.category || 'N/A'}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4 hidden md:table-cell">
-                                                        {ep.show ? (
-                                                            <span className="text-xs font-bold text-brand-brown bg-brand-sand/30 px-2 py-1 rounded">
-                                                                {ep.show}
-                                                            </span>
-                                                        ) : <span className="text-xs text-gray-400">-</span>}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-xs font-bold text-gray-500">
-                                                        {formatUploadTime(ep.createdAt)}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right">
-                                                        <div className="flex justify-end gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <button onClick={() => handleQuickView(ep)} className="p-2 text-gray-400 hover:text-brand-brown-dark bg-gray-100 rounded-lg md:hidden"><Info className="w-4 h-4" /></button>
-                                                            <button onClick={() => handleEdit(ep.id, 'episode')} className="p-2 text-gray-400 hover:text-brand-gold bg-gray-100 rounded-lg"><Edit className="w-4 h-4" /></button>
-                                                            <button onClick={() => handleDelete(ep.id, 'episode')} className="p-2 text-gray-400 hover:text-red-600 bg-gray-100 rounded-lg"><Trash2 className="w-4 h-4" /></button>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            ))
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
+                    <AdminList>
+                        {filteredContent.map((it) => (
+                            <AdminRow key={it.id} shape="wide" icon={Mic} image={it.thumbnail || (it.videoId ? `https://i.ytimg.com/vi/${it.videoId}/mqdefault.jpg` : undefined)}
+                                title={it.title} meta={[it.show, fmtDate(it.createdAt)].filter(Boolean).join(' · ')}
+                                chips={[it.category]} status={it.status && it.status !== 'Published' ? <StatusBadge status={it.status} publishAt={it.publishAt} /> : null}
+                                onOpen={() => setSelectedEpisode(it)}
+                                actions={<>
+                                    <RowAction icon={Edit} label="Edit" onClick={() => handleEdit(it.id, 'episode')} />
+                                    <RowAction icon={Trash2} label="Move to trash" tone="danger" onClick={() => handleDelete(it.id, 'episode')} />
+                                </>} />
+                        ))}
+                    </AdminList>
+                )
+            ) : (
+                filteredContent.length === 0 ? (
+                    <AdminEmpty icon={LayoutGrid} title="Nothing found" text="Group related items together.">
+                        <AdminButton href="/admin/podcasts/shows/new" icon={LayoutGrid}>New show</AdminButton>
+                    </AdminEmpty>
+                ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        {filteredContent.map((g) => (
+                            <GroupCard key={g.id} shape="square" image={g.cover || '/fallback.webp'} title={g.title} kind={g.category} count={g.realCount} onOpen={() => setSelectedShow(g)} />
+                        ))}
+                    </div>
+                )
+            )}
 
-                        {/* --- SHOWS VIEW --- */}
-                        {activeTab === 'shows' && (
-                            <div className="p-6">
-                                {filteredContent.length === 0 ? (
-                                    <div className="text-center py-12 text-gray-400">
-                                        <LayoutGrid className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                                        <p>No shows found.</p>
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                        {filteredContent.map((show) => (
-                                            <div key={show.id} className="group border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg transition-all hover:border-brand-gold/30 flex gap-4 p-4 items-center bg-brand-sand/10 cursor-pointer" onClick={() => handleEdit(show.id, 'show')}>
-                                                <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 shadow-md border border-white">
-                                                    <Image src={show.cover || "/fallback.webp"} alt={show.title} fill className="object-cover" />
-                                                    <div className="absolute top-1 left-1">
-                                                        <span className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shadow-sm ${
-                                                            show.category === 'English' ? 'bg-blue-600 text-white' :
-                                                            show.category === 'Hausa' ? 'bg-green-600 text-white' : 'bg-orange-600 text-white'
-                                                        }`}>
-                                                            {show.category}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="flex-grow min-w-0">
-                                                    <h3 className={`font-agency text-lg text-brand-brown-dark leading-none mb-1 ${getDir(show.title) === 'rtl' ? 'font-tajawal font-bold' : ''}`}>
-                                                        {show.title}
-                                                    </h3>
-                                                    <p className="text-xs text-gray-500 mb-2 truncate">{show.host}</p>
-                                                    <span className="text-[10px] bg-white border border-gray-200 px-2 py-0.5 rounded-full font-bold text-brand-gold">
-                                                        {show.realCount} Episodes
-                                                    </span>
-                                                </div>
-                                                <div className="flex flex-col gap-1">
-                                                    <button onClick={(e) => { e.stopPropagation(); handleEdit(show.id, 'show'); }} className="p-2 text-gray-400 hover:text-brand-gold hover:bg-white rounded-lg">
-                                                        <Edit className="w-3 h-3" />
-                                                    </button>
-                                                    <button onClick={(e) => { e.stopPropagation(); handleDelete(show.id, 'show'); }} className="p-2 text-gray-400 hover:text-red-600 hover:bg-white rounded-lg">
-                                                        <Trash2 className="w-3 h-3" />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </>
+
+            <InfoSheet open={!!selectedEpisode} onClose={() => setSelectedEpisode(null)} shape="wide"
+                image={selectedEpisode && (selectedEpisode.thumbnail || (selectedEpisode.videoId ? `https://i.ytimg.com/vi/${selectedEpisode.videoId}/mqdefault.jpg` : undefined))}
+                kicker="Podcast episode" title={selectedEpisode?.title} chips={[selectedEpisode?.category, selectedEpisode?.status || 'Published']}
+                facts={selectedEpisode ? [
+                    { label: 'Show', value: selectedEpisode.show || 'None' },
+                    { label: 'Date', value: selectedEpisode.date },
+                    { label: 'Uploaded', value: fmtDate(selectedEpisode.createdAt, true) },
+                    { label: 'Views', value: selectedEpisode.views },
+                ] : []}
+                description={selectedEpisode?.description}
+                siteHref={selectedEpisode ? `/media/podcasts/play/${selectedEpisode.id}` : undefined}
+                actions={selectedEpisode ? [
+                    { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => handleEdit(selectedEpisode.id, 'episode') },
+                    { label: 'Trash', icon: Trash2, tone: 'danger', onClick: () => { const id = selectedEpisode.id; setSelectedEpisode(null); handleDelete(id, 'episode'); } },
+                ] : []}>
+                {selectedEpisode?.videoId && (
+                    <div className="bg-black rounded-2xl overflow-hidden aspect-video">
+                        <iframe src={`https://www.youtube-nocookie.com/embed/${selectedEpisode.videoId}`} title={selectedEpisode.title} className="w-full h-full" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
+                    </div>
                 )}
-            </div>
+            </InfoSheet>
+
+            <InfoSheet open={!!selectedShow} onClose={() => setSelectedShow(null)} image={selectedShow?.cover || '/fallback.webp'} shape="square" kicker="Show"
+                title={selectedShow?.title} chips={[selectedShow?.category, selectedShow && `${selectedShow.realCount} items`]}
+                facts={selectedShow ? [{ label: 'Created', value: fmtDate(selectedShow.createdAt) }, { label: 'Host', value: selectedShow.host }] : []}
+                description={selectedShow?.description}
+                siteHref={selectedShow ? `/media/podcasts/shows/${selectedShow.id}` : undefined}
+                actions={selectedShow ? [
+                    { label: 'Edit', icon: Edit, tone: 'primary', onClick: () => handleEdit(selectedShow.id, 'show') },
+                    { label: 'Delete show', icon: Trash2, tone: 'danger', onClick: () => { const id = selectedShow.id; setSelectedShow(null); handleDelete(id, 'show'); } },
+                ].filter(Boolean) : []}>
+                {selectedShow && (
+                    <div className="space-y-1.5">
+                        <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">In this show</p>
+                        {episodes.filter((x) => x.show === selectedShow.title).length === 0 ? (
+                            <p className="bg-white rounded-2xl px-4 py-6 text-center text-[13px] text-gray-400">Nothing here yet.</p>
+                        ) : episodes.filter((x) => x.show === selectedShow.title).map((x, idx) => (
+                            <AdminRow key={x.id} shape="wide" icon={Mic} index={idx + 1} image={x.thumbnail || (x.videoId ? `https://i.ytimg.com/vi/${x.videoId}/mqdefault.jpg` : undefined)} title={x.title} meta={fmtDate(x.createdAt)}
+                                onOpen={() => { setSelectedShow(null); setSelectedEpisode(x); }}
+                                actions={<RowAction icon={Edit} label="Edit" onClick={() => handleEdit(x.id, 'episode')} />} />
+                        ))}
+                    </div>
+                )}
+            </InfoSheet>
         </div>
     );
 }

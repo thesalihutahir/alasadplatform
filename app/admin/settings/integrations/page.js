@@ -58,7 +58,7 @@ export default function AnalyticsSettingsPage() {
                 </button>
             </PageHeader>
 
-            <div className="space-y-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+            <div className="space-y-6 rounded-[22px] bg-white p-6 sm:p-8">
                 <h2 className="flex items-center gap-2 font-agency text-xl text-brand-brown-dark"><BarChart3 className="h-5 w-5 text-brand-gold" aria-hidden="true" />Tracking IDs</h2>
                 <div>
                     <label htmlFor="ga" className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">Google Analytics measurement ID</label>

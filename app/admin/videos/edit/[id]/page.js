@@ -269,7 +269,7 @@ export default function EditVideoPage() {
                 <div className="lg:col-span-2 space-y-6">
 
                     {/* YouTube URL Input */}
-                    <div className={`p-6 rounded-2xl shadow-sm border transition-colors ${isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'}`}>
+                    <div className={`p-6 rounded-[22px] border transition-colors ${isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'}`}>
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
                             YouTube Link <span className="text-red-500">*</span>
                         </label>
@@ -288,7 +288,7 @@ export default function EditVideoPage() {
                     </div>
 
                     {/* Details Form */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-5">
+                    <div className="bg-white p-6 rounded-[22px] space-y-5">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Video Details</h3>
 
                         {/* Title */}
@@ -328,7 +328,7 @@ export default function EditVideoPage() {
                 <div className="space-y-6">
                     
                     {/* Meta Controls */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div className="bg-white p-6 rounded-[22px] space-y-4">
                         <h3 className="font-agency text-xl text-brand-brown-dark border-b border-gray-100 pb-2">Classification</h3>
                         <PublishPanel bare value={pub} onChange={setPub} />
                         
@@ -366,7 +366,7 @@ export default function EditVideoPage() {
                     </div>
 
                     {/* Preview */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-24">
+                    <div className="bg-white p-6 rounded-[22px] sticky top-24">
                         <h3 className="font-agency text-xl text-brand-brown-dark mb-4 flex items-center gap-2">
                             <PlayCircle className="w-5 h-5 text-brand-gold" />
                             Live Preview

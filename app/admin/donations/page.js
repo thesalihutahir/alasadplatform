@@ -24,7 +24,7 @@ import {
 
 // --- SUB-COMPONENTS ---
 const StatCard = ({ title, value, sub, icon: Icon, color }) => (
-    <div className="bg-white p-5 rounded-2xl border border-gray-100 flex items-start justify-between shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-white p-5 rounded-[22px] flex items-start justify-between hover:shadow-md transition-shadow">
         <div>
             <p className="text-[10px] sm:text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">{title}</p>
             <h3 className="text-xl sm:text-2xl font-agency font-bold text-brand-brown-dark">{value}</h3>
@@ -319,7 +319,7 @@ export default function AdminDonationsPage() {
 
                         <div className={`lg:w-2/3 bg-gray-50/50 p-4 sm:p-8 overflow-y-auto ${selectedWorkItem ? 'flex' : 'hidden lg:flex'} flex-col`}>
                             {selectedWorkItem ? (
-                                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 max-w-2xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4">
+                                <div className="bg-white rounded-[22px] border border-gray-200 p-6 max-w-2xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4">
                                     <button onClick={() => setSelectedWorkItem(null)} className="lg:hidden mb-4 text-gray-500 flex items-center gap-2 text-sm font-bold"><ChevronRight className="w-4 h-4 rotate-180" /> Back to Queue</button>
                                     
                                     <div className="flex justify-between items-start mb-6">
@@ -445,7 +445,7 @@ export default function AdminDonationsPage() {
                 {activeTab === 'funds' && (
                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {funds.map(fund => (
-                            <div key={fund.id} onClick={() => setViewFund(fund)} className="group bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg transition-all cursor-pointer">
+                            <div key={fund.id} onClick={() => setViewFund(fund)} className="group bg-white rounded-[22px] overflow-hidden hover:shadow-lg transition-all cursor-pointer">
                                 <div className="h-40 bg-gray-200 relative">
                                     <Image src={fund.coverImage || "/fallback.webp"} alt={fund.title} fill className="object-cover" />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
@@ -468,7 +468,7 @@ export default function AdminDonationsPage() {
                         </div>
                         <div className="space-y-4">
                             {getMonthlyStatements().map((stat, idx) => (
-                                <div key={idx} className="bg-white border border-gray-100 p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between hover:shadow-md transition-all gap-4">
+                                <div key={idx} className="bg-white p-6 rounded-[22px] flex flex-col sm:flex-row items-center justify-between hover:shadow-md transition-all gap-4">
                                     <div className="flex items-center gap-4 w-full sm:w-auto">
                                         <div className="w-12 h-12 bg-brand-sand/20 rounded-xl flex items-center justify-center text-brand-brown-dark"><Calendar className="w-6 h-6" /></div>
                                         <div><h3 className="font-bold text-lg text-gray-800">{stat.month}</h3><p className="text-xs text-gray-500">{stat.count} Transactions • {stat.donors.size} Unique Donors</p></div>

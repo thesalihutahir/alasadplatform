@@ -76,7 +76,7 @@ export default function MessagesPage() {
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-[22px] bg-white">
                 {items === null ? <div className="space-y-3 p-5" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-100" />)}</div>
                     : !filtered.length ? <div className="p-14 text-center"><Inbox className="mx-auto mb-3 h-10 w-10 text-gray-300" aria-hidden="true" /><p className="text-sm text-gray-500">{items.length ? 'No messages match your filters.' : 'No messages yet. Messages from the contact form will appear here.'}</p></div>
                     : <ul className="divide-y divide-gray-100">{shown.map((m) => {
