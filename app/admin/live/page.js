@@ -164,8 +164,8 @@ export default function LivePage() {
                 )}
             </Section>
 
-            {on && live.test && (
-                <Section title="Watch the private test" hint="Facebook keeps the test hidden, so it does not show on the Page. Watch it here." icon={Radio}>
+            {info.mode === 'page' && !(on && !live.test) && (
+                <Section title={on ? 'Watch the private test' : 'Private test check'} hint="Facebook keeps a private test hidden, so it does not show on the Page. Watch it and see each step here." icon={Radio}>
                     <LiveTestPreview />
                 </Section>
             )}
