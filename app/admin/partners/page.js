@@ -6,6 +6,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { deleteDoc, updateDoc } from '@/lib/adminWrites';
 import { onSnapshot } from '@/lib/adminReads';
+import { adminPost } from '@/lib/adminApi';
 // Context
 import { useModal } from '@/context/ModalContext';
 import { useAuth } from '@/context/AuthContext';
@@ -60,32 +61,18 @@ export default function ManagePartnersPage() {
         return () => unsubscribe();
     }, []);
 
-    // --- HELPER: Generate Email URL ---
-    const generateEmailUrl = (partner, status) => {
-        let subject = "";
-        let body = "";
-
-        if (status === 'Contacted') {
-            subject = `Partnership Inquiry: ${partner.type} - Al-Asad Foundation`;
-            body = `Dear ${partner.contactPerson},%0D%0A%0D%0AThank you for reaching out to Al-Asad Foundation regarding a potential partnership in "${partner.type}".%0D%0A%0D%0AWe have reviewed your proposal from ${partner.organization} and would like to schedule a brief meeting to discuss how we can collaborate effectively.%0D%0A%0D%0APlease let us know your availability.%0D%0A%0D%0ABest regards,%0D%0APartnerships Team`;
-        } 
-        else if (status === 'Partnered') {
-            subject = `Official Partnership Welcome - Al-Asad Foundation`;
-            body = `Dear ${partner.contactPerson},%0D%0A%0D%0AWe are thrilled to officially welcome ${partner.organization} as a partner of Al-Asad Foundation!%0D%0A%0D%0AWe look forward to a fruitful collaboration that drives meaningful impact.%0D%0A%0D%0ABest regards,%0D%0AAl-Asad Education Foundation`;
-        }
-        else if (status === 'Declined') {
-            subject = `Update regarding your Partnership Inquiry - Al-Asad Foundation`;
-            body = `Dear ${partner.contactPerson},%0D%0A%0D%0AThank you for your interest in partnering with Al-Asad Foundation and for sharing your proposal regarding ${partner.type}.%0D%0A%0D%0AAfter careful review, we regret to inform you that we are unable to proceed with this partnership at this time, as our current resources are fully committed to existing initiatives.%0D%0A%0D%0AWe appreciate the work ${partner.organization} is doing and wish you continued success.%0D%0A%0D%0ABest regards,%0D%0AAl-Asad Education Foundation`;
-        }
-
-        return `mailto:${partner.email}?subject=${subject}&body=${body}`;
-    };
 
     // --- ACTIONS ---
 
     // 1. Trigger Confirmation Modal
     const confirmAction = (type, partner, payload = null) => {
         setActionConfig({ type, partner, payload });
+    };
+
+    // Branded status email, sent by the server (the record's current status picks the email).
+    const emailStatus = async (id) => {
+        try { const r = await adminPost('/api/admin/inbox-email', { kind: 'partners', id }); return { ok: true, to: r.to }; }
+        catch (e) { return { ok: false, error: e?.message || 'The email could not be sent.' }; }
     };
 
     // 2. Execute Action (After Confirmation)
@@ -101,15 +88,14 @@ export default function ManagePartnersPage() {
             } 
             else if (type === 'update') {
                 await updateDoc(doc(db, "partners", partner.id), { status: payload });
-
-                const mailUrl = generateEmailUrl(partner, payload);
-                if (mailUrl) window.location.href = mailUrl;
-
-                showSuccess({ title: "Status Updated", message: `Partner marked as ${payload}. Email client opened.` });
-            } 
+                const mail = await emailStatus(partner.id);
+                if (mail.ok) showSuccess({ title: "Status Updated", message: `Partner marked as ${payload}. A branded email was sent to ${mail.to}.` });
+                else showError({ title: "Status updated, email not sent", message: mail.error });
+            }
             else if (type === 'resend') {
-                const mailUrl = generateEmailUrl(partner, partner.status);
-                if (mailUrl) window.location.href = mailUrl;
+                const mail = await emailStatus(partner.id);
+                if (mail.ok) showSuccess({ title: "Email Sent", message: `The '${partner.status}' email was sent again to ${mail.to}.` });
+                else showError({ title: "Email not sent", message: mail.error });
             }
 
             setActionConfig(null);
@@ -333,8 +319,8 @@ export default function ManagePartnersPage() {
                             </h3>
                             <p className="text-gray-500 font-lato text-sm mb-6">
                                 {actionConfig.type === 'delete' ? "This action cannot be undone. Are you sure?" : 
-                                 actionConfig.type === 'resend' ? `This will open your email client to resend the '${actionConfig.partner.status}' message.` :
-                                 `Marking this partner as '${actionConfig.payload}' will open your email client to send a notification.`}
+                                 actionConfig.type === 'resend' ? `This will email the '${actionConfig.partner.status}' message to them again.` :
+                                 `Marking this partner as '${actionConfig.payload}' will also send them a branded email.`}
                             </p>
                             <div className="flex gap-3 w-full">
                                 <button onClick={() => setActionConfig(null)} className="flex-1 py-2.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>

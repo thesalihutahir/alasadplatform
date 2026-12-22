@@ -5,8 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext'; 
-import { auth } from '@/lib/firebase';
-import { sendPasswordResetEmail } from 'firebase/auth';
+import { requestPasswordReset } from '@/lib/passwordReset';
 import { Eye, EyeOff, Lock, Mail, Loader2, ArrowLeft, ShieldAlert, CheckCircle2 } from 'lucide-react';
 
 // Only ever redirect to a page inside the admin area (prevents open redirects).
@@ -75,7 +74,7 @@ function LoginContent() {
     const handleForgot = async () => {
         setError(''); setNotice('');
         if (!email.trim()) { setError('Enter your email address above first, then choose "Forgot password".'); return; }
-        try { await sendPasswordResetEmail(auth, email.trim()); } catch { /* never reveal whether an account exists */ }
+        try { await requestPasswordReset(email.trim()); } catch (e) { if (e?.message?.startsWith('Too many')) { setError(e.message); return; } /* never reveal whether an account exists */ }
         setNotice('If that address belongs to an administrator, a password reset link has been sent.');
     };
 

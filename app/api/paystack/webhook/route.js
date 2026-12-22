@@ -1,3 +1,5 @@
+import { sendEmail } from '@/lib/email/send';
+import { sendDonationThanks } from '@/lib/email/notices';
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -70,6 +72,7 @@ export async function POST(request) {
                             });
                             // Push to Super Admins' phones (Admin app); best-effort, never throws.
                             await alertAdmins({ db: adminDb, sendMulticast: (m) => getMessaging().sendEachForMulticast(m) }, donationAlert(docSnapshot.id, donation));
+                            await sendDonationThanks(sendEmail, docSnapshot.id, donation);
                         } else {
                             await docSnapshot.ref.update({
                                 flag: 'amount_mismatch',

@@ -6,6 +6,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, orderBy, where, doc } from 'firebase/firestore';
 import { deleteDoc, updateDoc } from '@/lib/adminWrites';
 import { onSnapshot } from '@/lib/adminReads';
+import { adminPost } from '@/lib/adminApi';
 // Context
 import { useModal } from '@/context/ModalContext';
 import { useAuth } from '@/context/AuthContext';
@@ -65,27 +66,18 @@ export default function ManageVolunteersPage() {
         return () => unsubscribe();
     }, [canWrite]);
 
-    // --- HELPER: Generate Email URL ---
-    const generateEmailUrl = (volunteer, status) => {
-        let subject = "";
-        let body = "";
-
-        if (status === 'Approved') {
-            subject = "Application Approved - Al-Asad Foundation";
-            body = `Dear ${volunteer.fullName},%0D%0A%0D%0ACongratulations! We are pleased to inform you that your application to volunteer with Al-Asad Foundation has been approved.%0D%0A%0D%0AWe are excited to have you on board. Our team will be in touch shortly regarding the next steps and onboarding.%0D%0A%0D%0AJazakumullahu Khairan,%0D%0AAl-Asad Education Foundation`;
-        } else if (status === 'Rejected') {
-            subject = "Update on your Application - Al-Asad Foundation";
-            body = `Dear ${volunteer.fullName},%0D%0A%0D%0AThank you for your interest in volunteering with Al-Asad Foundation. After reviewing your application, we regret to inform you that we are unable to proceed at this time due to limited slots in your selected department.%0D%0A%0D%0AWe truly appreciate your intention to serve and hope you will apply again in the future.%0D%0A%0D%0ABest regards,%0D%0AAl-Asad Education Foundation`;
-        }
-
-        return `mailto:${volunteer.email}?subject=${subject}&body=${body}`;
-    };
 
     // --- ACTIONS ---
 
     // 1. Trigger Confirmation Modal
     const confirmAction = (type, volunteer, payload = null) => {
         setActionConfig({ type, volunteer, payload });
+    };
+
+    // Branded status email, sent by the server (the record's current status picks the email).
+    const emailStatus = async (id) => {
+        try { const r = await adminPost('/api/admin/inbox-email', { kind: 'volunteers', id }); return { ok: true, to: r.to }; }
+        catch (e) { return { ok: false, error: e?.message || 'The email could not be sent.' }; }
     };
 
     // 2. Execute Action (After Confirmation)
@@ -101,15 +93,14 @@ export default function ManageVolunteersPage() {
             } 
             else if (type === 'update') {
                 await updateDoc(doc(db, "volunteers", volunteer.id), { status: payload });
-
-                const mailUrl = generateEmailUrl(volunteer, payload);
-                if (mailUrl) window.location.href = mailUrl;
-
-                showSuccess({ title: "Status Updated", message: `Application marked as ${payload}. Email client opened.` });
-            } 
+                const mail = await emailStatus(volunteer.id);
+                if (mail.ok) showSuccess({ title: "Status Updated", message: `Application marked as ${payload}. A branded email was sent to ${mail.to}.` });
+                else showError({ title: "Status updated, email not sent", message: mail.error });
+            }
             else if (type === 'resend') {
-                const mailUrl = generateEmailUrl(volunteer, volunteer.status);
-                if (mailUrl) window.location.href = mailUrl;
+                const mail = await emailStatus(volunteer.id);
+                if (mail.ok) showSuccess({ title: "Email Sent", message: `The '${volunteer.status}' email was sent again to ${mail.to}.` });
+                else showError({ title: "Email not sent", message: mail.error });
             }
 
             setActionConfig(null);
@@ -324,8 +315,8 @@ export default function ManageVolunteersPage() {
                             </h3>
                             <p className="text-gray-500 font-lato text-sm mb-6">
                                 {actionConfig.type === 'delete' ? "This action cannot be undone. Are you sure?" : 
-                                 actionConfig.type === 'resend' ? `This will open your email client to resend the '${actionConfig.volunteer.status}' message.` :
-                                 `Marking this applicant as '${actionConfig.payload}' will open your email client to send a notification.`}
+                                 actionConfig.type === 'resend' ? `This will email the '${actionConfig.volunteer.status}' message to the applicant again.` :
+                                 `Marking this applicant as '${actionConfig.payload}' will also send them a branded email.`}
                             </p>
                             <div className="flex gap-3 w-full">
                                 <button onClick={() => setActionConfig(null)} className="flex-1 py-2.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>

@@ -11,7 +11,8 @@ import PageHeader from '@/components/admin/PageHeader';
 import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
 import ExportMenu from '@/components/admin/ExportMenu';
 import { downloadCsv, downloadPdf } from '@/lib/exportDocs';
-import { Search, Trash2, Newspaper } from 'lucide-react';
+import Link from 'next/link';
+import { Search, Trash2, Newspaper, Send } from 'lucide-react';
 
 const ms = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : 0);
 const when = (t) => (ms(t) ? new Date(ms(t)).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }) : '');
@@ -68,6 +69,7 @@ export default function SubscribersPage() {
         <div className="space-y-6 pb-20">
             <PageHeader title="Subscribers" description="People who signed up for the newsletter on the website. Anyone who unsubscribes from an email is removed from this list automatically.">
                 <ExportMenu onExport={onExport} disabled={!filtered.length} />
+                {can('newsletter.send') && <Link href="/admin/subscribers/newsletter" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#d17600] px-4 text-[13px] font-bold text-white hover:bg-[#432e16]"><Send className="h-4 w-4" aria-hidden="true" />Send a newsletter</Link>}
             </PageHeader>
             {!canWrite && <ReadOnlyNotice>You have view-only access. Only a Super Admin can remove subscribers.</ReadOnlyNotice>}
 
