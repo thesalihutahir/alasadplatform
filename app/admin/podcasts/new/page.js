@@ -17,6 +17,8 @@ import CustomSelect from '@/components/CustomSelect';
 import CustomDatePicker from '@/components/CustomDatePicker'; 
 
 import { safeFileName } from '@/lib/adminUpload';
+import VideoFileField, { AdminVideoPreview } from '@/components/admin/VideoFileField';
+import { clearUploadRecord } from '@/lib/videoUpload';
 import PublishPanel, { publishFields } from '@/components/admin/PublishPanel';
 import { 
     ArrowLeft, 
@@ -62,6 +64,9 @@ export default function AddPodcastPage() {
     const [videoId, setVideoId] = useState(null);
     const [thumbnail, setThumbnail] = useState(null);
     const [isValid, setIsValid] = useState(false);
+    // Uploaded video (Cloudflare R2). When present it is what visitors watch; a YouTube link is optional.
+    const [videoFile, setVideoFile] = useState(null);
+    const [videoBusy, setVideoBusy] = useState(false);
 
     // Audio File State (For Download Feature)
     const [audioFile, setAudioFile] = useState(null);
@@ -69,6 +74,12 @@ export default function AddPodcastPage() {
     // Duplicate Check State
     const [duplicateWarning, setDuplicateWarning] = useState(null);
     const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
+
+    const isYouTubeCover = (u) => /ytimg\.com|img\.youtube\.com/.test(u || '');
+    // An uploaded video is enough on its own; a YouTube link, if typed, must be a real one.
+    const ready = !videoBusy && (isValid || (!!videoFile && !formData.url.trim()));
+    // A cover chosen by hand always wins; one taken from the video never replaces an existing cover.
+    const handleCover = (url, automatic) => setThumbnail((cur) => (automatic && cur ? cur : url));
 
     // Constants
     const CATEGORY_OPTIONS = [
@@ -155,12 +166,12 @@ export default function AddPodcastPage() {
         const id = extractVideoId(url);
         if (id) {
             setVideoId(id);
-            setThumbnail(`https://img.youtube.com/vi/${id}/hqdefault.jpg`);
+            setThumbnail((cur) => (cur && !isYouTubeCover(cur) ? cur : `https://img.youtube.com/vi/${id}/hqdefault.jpg`));
             setIsValid(true);
             checkDuplicate(id);
         } else {
             setVideoId(null);
-            setThumbnail(null);
+            setThumbnail((cur) => (isYouTubeCover(cur) ? null : cur));
             setIsValid(false);
         }
     };
@@ -197,7 +208,7 @@ export default function AddPodcastPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!isValid || !videoId || duplicateWarning) {
+        if (!ready || duplicateWarning) {
             return;
         }
         if (!formData.title) {
@@ -234,6 +245,7 @@ export default function AddPodcastPage() {
             const podcastData = {
                 ...formData,
                 videoId: videoId,
+                videoFile: videoFile || null,
                 thumbnail: thumbnail,
                 audioUrl: audioDownloadUrl, // For the download button
                 createdAt: serverTimestamp(),
@@ -243,6 +255,7 @@ export default function AddPodcastPage() {
             // 3. Save to Firestore
             await addDoc(collection(db, "podcasts"), { ...podcastData, ...publishFields(pub) });
 
+            clearUploadRecord();
             showSuccess({
                 title: "Episode Published!",
                 message: "Your new episode has been successfully added.",
@@ -275,7 +288,7 @@ return (
                     </Link>
                     <div>
                         <h1 className="font-agency text-3xl text-brand-brown-dark">Upload Episode</h1>
-                        <p className="font-lato text-sm text-gray-500">Add a new episode (YouTube Audio) to a show.</p>
+                        <p className="font-lato text-sm text-gray-500">Upload a video episode, or link one from YouTube.</p>
                     </div>
                 </div>
                 <div className="flex gap-3">
@@ -286,9 +299,9 @@ return (
                     </Link>
                     <button 
                         type="submit" 
-                        disabled={!isValid || isSubmitting || !!duplicateWarning || !formData.title}
+                        disabled={!ready || isSubmitting || !!duplicateWarning || !formData.title}
                         className={`flex items-center gap-2 px-6 py-2.5 font-bold rounded-xl transition-colors shadow-md ${
-                            isValid && !duplicateWarning && formData.title
+                            ready && !duplicateWarning && formData.title
                             ? 'bg-brand-gold text-white hover:bg-brand-brown-dark' 
                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         }`}
@@ -304,13 +317,15 @@ return (
                 {/* LEFT: YouTube Input, Duplicate Check & Audio File */}
                 <div className="space-y-6">
 
+                    <VideoFileField value={videoFile} onChange={setVideoFile} onThumbnail={handleCover} onBusy={setVideoBusy} />
+
                     {/* YouTube Input */}
                     <div className={`p-6 rounded-[22px] border transition-colors ${
                         duplicateWarning ? 'bg-orange-50 border-orange-200' :
                         isValid ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'
                     }`}>
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                            YouTube Link (Audio Source) <span className="text-red-500">*</span>
+                            YouTube link (optional)
                         </label>
                         <div className="relative">
                             <Youtube className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${isValid ? 'text-red-600' : 'text-gray-400'}`} />
@@ -327,7 +342,7 @@ return (
 
                         <div className="flex items-center justify-between mt-2">
                             <p className={`text-xs font-bold ${isValid ? 'text-green-600' : 'text-gray-400'}`}>
-                                {isCheckingDuplicate ? "Checking library..." : isValid ? "✓ Source linked successfully" : "Waiting for valid link..."}
+                                {isCheckingDuplicate ? "Checking library..." : isValid ? "✓ Source linked successfully" : formData.url ? "Waiting for valid link..." : "Leave empty if you uploaded the video."}
                             </p>
                         </div>
 
@@ -399,6 +414,7 @@ return (
                             <Mic className="w-5 h-5 text-brand-gold" />
                             Episode Preview
                         </h3>
+                        {videoFile ? <AdminVideoPreview file={videoFile} poster={thumbnail} /> : (
                         <div className="bg-gray-100 rounded-xl overflow-hidden aspect-video relative flex items-center justify-center">
                             {thumbnail ? (
                                 <>
@@ -421,6 +437,7 @@ return (
                                 </div>
                             )}
                         </div>
+                        )}
                     </div>
                 </div>
 

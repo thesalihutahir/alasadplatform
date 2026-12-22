@@ -11,6 +11,9 @@ import { listComments, deleteComment } from '../lib/admin/commentsService.js';
 import { publishDue, dashboardStats, runMigration } from '../lib/admin/maintenanceService.js';
 import { cleanPayload } from '../lib/admin/sanitize.js';
 import { can } from '../lib/permissions.js';
+import { videoUpload } from '../lib/admin/videoUploadService.js';
+import { scanStorage } from '../lib/admin/maintenanceService.js';
+import { contentDisposition, missingR2Settings, r2FromEnv, PART_SIZE } from '../lib/r2.js';
 import { PRIMARY_ADMIN_UID } from '../lib/roles.js';
 
 let passed = 0, failed = 0;
@@ -324,6 +327,63 @@ await t('a large cascade (100 items to Trash in one request) succeeds atomically
   const ops = []; for (let i = 0; i < 100; i++) { f.store.set('audios/x' + i, { title: 't' + i, status: 'Published' }); ops.push({ op: 'delete', path: 'audios/x' + i }); }
   const r = await executeWrite(f.deps, p, ops, ctx);
   assert.equal(r.results.length, 100); assert.equal(f.store.get('audios/x99').trashed, true);
+});
+
+console.log('\nUploaded videos');
+const KEY = 'videos/1797939424000-d622a5697fede58e.mp4';
+const KEY2 = 'videos/1797939424001-d622a5697fede58e.mp4';
+const fakeStore = () => {
+  const s = { parts: [], removed: [], completed: null };
+  return Object.assign(s, {
+    startUpload: async () => 'UP1', signPart: async (k, u, n) => `https://r2/${k}?n=${n}`, listParts: async () => s.parts,
+    completeUpload: async (k, u, p) => { s.completed = p.map((x) => x.number); }, abortUpload: async () => {},
+    signGet: async (k) => `https://r2/${k}`, remove: async (k) => { s.removed.push(k); },
+    list: async () => [{ key: KEY, size: 5, created: 1 }, { key: KEY2, size: 7, created: 1 }],
+  });
+};
+await t('uploads report a clear error until storage is configured', async () => {
+  assert.equal(r2FromEnv({}), null);
+  assert.deepEqual(missingR2Settings({ R2_ACCOUNT_ID: 'a', R2_ACCESS_KEY_ID: ' ' }), ['R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY']);
+  assert.ok(r2FromEnv({ R2_ACCOUNT_ID: 'a', R2_ACCESS_KEY_ID: 'b', R2_SECRET_ACCESS_KEY: 'c' }));
+  await rejects(videoUpload({ videos: null }, { action: 'start', size: 1 }), 503, 'videos_not_configured');
+});
+await t('an interrupted upload continues with only the missing parts', async () => {
+  const s = fakeStore(); const size = PART_SIZE * 2 + 10; s.parts = [{ number: 2, size: PART_SIZE, etag: 'b' }];
+  const r = await videoUpload({ videos: s }, { action: 'resume', key: KEY, uploadId: 'UP1', size });
+  assert.deepEqual(r.parts.map((p) => p.number), [1, 3]); assert.deepEqual(r.done, [2]);
+});
+await t('an upload cannot be completed while parts are missing or short', async () => {
+  const s = fakeStore(); const size = PART_SIZE + 10; const body = { action: 'complete', key: KEY, uploadId: 'UP1', size };
+  s.parts = [{ number: 1, size: PART_SIZE, etag: 'a' }];
+  await rejects(videoUpload({ videos: s }, body), 409, 'incomplete');
+  s.parts.unshift({ number: 2, size: 10, etag: 'b' });
+  assert.equal((await videoUpload({ videos: s }, body)).size, size); assert.deepEqual(s.completed, [1, 2]);
+});
+await t('an expired upload asks the browser to start again; bad keys and sizes are refused', async () => {
+  const s = fakeStore(); s.listParts = async () => { throw Object.assign(new Error('x'), { status: 404, code: 'NoSuchUpload' }); };
+  await rejects(videoUpload({ videos: s }, { action: 'resume', key: KEY, uploadId: 'U', size: 5 }), 410, 'upload_expired');
+  await rejects(videoUpload({ videos: s }, { action: 'preview', key: 'videos/../secret' }), 400);
+  await rejects(videoUpload({ videos: s }, { action: 'start', size: 5 * 1024 ** 3 }), 400, 'too_large');
+});
+await t('a video can be saved with a file and no YouTube link, but not with a made-up file', async () => {
+  const f = world(); const p = await as(f, 'T-primary');
+  const r = await executeWrite(f.deps, p, [{ op: 'create', path: 'videos', data: { title: 'V', videoFile: { key: KEY, size: 5 } } }], ctx);
+  assert.equal(f.store.get(r.results[0].path).videoFile.key, KEY);
+  await assert.rejects(executeWrite(f.deps, p, [{ op: 'create', path: 'videos', data: { title: 'V', videoFile: { key: 'https://evil' } } }], ctx));
+});
+await t('permanently deleting a video removes its file, and unused files are found', async () => {
+  const f = world(); const p = await as(f, 'T-primary'); const videos = fakeStore();
+  const deps = Object.assign(Object.create(null), f.deps, { videos, bucket: { ...f.deps.bucket, getFiles: async () => [[]] } });
+  f.store.set('videos/v1', { title: 'V', videoFile: { key: KEY } });
+  if (!deps.db.collectionGroup) deps.db.collectionGroup = () => ({ get: async () => ({ docs: [] }) });
+  assert.deepEqual((await scanStorage(deps)).orphans.map((o) => o.path), [`r2:${KEY2}`]);
+  f.store.set('videos/v1', { title: 'V', videoFile: { key: KEY }, trashed: true });
+  await purgeItem(deps, p, 'videos/v1', ctx);
+  assert.deepEqual(videos.removed, [KEY]);
+});
+await t('download names keep Arabic and stay header-safe', async () => {
+  const h = contentDisposition('تفسير "x"\r\n: it\'s');
+  assert.ok(!/[\r\n]/.test(h)); assert.ok(h.includes("filename*=UTF-8''%D8%AA")); assert.ok(h.includes('%27s.mp4'));
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

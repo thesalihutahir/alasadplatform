@@ -291,7 +291,7 @@ export default function PodcastPlayPage({ initial = null }) {
                 <DetailHeader
                     backHref={playlistId ? `/media/podcasts/shows/${playlistId}` : '/media/podcasts'} backLabel={playlistId ? 'Show' : 'Podcasts'}
                     backdrop={episode.thumbnail || '/fallback.webp'} coverShape="wide"
-                    top={<div className="rounded-2xl overflow-hidden"><CustomVideoPlayer videoId={episode.videoId} thumbnail={episode.thumbnail} title={episode.title} /></div>}
+                    top={<div className="rounded-2xl overflow-hidden"><CustomVideoPlayer src={episode.videoFile?.key ? `/api/video/podcasts/${episode.id}` : undefined} videoId={episode.videoId} thumbnail={episode.thumbnail} title={episode.title} /></div>}
                     chips={[episode.category, episode.show ? 'Podcast' : null]}
                     title={episode.title}
                     meta={episode.show ? (playlistId ? <Link href={`/media/podcasts/shows/${playlistId}`} className="hover:text-brand-gold">{episode.show}</Link> : episode.show) : null}
@@ -301,6 +301,12 @@ export default function PodcastPlayPage({ initial = null }) {
                     { icon: Calendar, label: formatDate(episode.date) },
                     { icon: Mic, label: episode.audioUrl ? ['Audio version', fileSize].filter(Boolean).join(' · ') : '' },
                 ]}>
+                    {episode.videoFile?.key && (
+                        <a href={`/api/video/podcasts/${episode.id}?download=1`} aria-label="Download video"
+                            className="ui-press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-sand text-brand-brown-dark text-[12px] font-bold hover:bg-brand-gold hover:text-white transition-colors">
+                            <Download className="w-4 h-4" /> Video{episode.videoFile.size ? ` · ${Math.max(1, Math.round(episode.videoFile.size / 1048576))} MB` : ''}
+                        </a>
+                    )}
                     {episode.audioUrl && (
                         <button type="button" onClick={(e) => handleDownload(e, episode.audioUrl, `${episode.title}.mp3`)} aria-label="Download MP3"
                             className="ui-press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-sand text-brand-brown-dark text-[12px] font-bold hover:bg-brand-gold hover:text-white transition-colors">
