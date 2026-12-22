@@ -125,3 +125,84 @@ html {
   .ui-reveal-ready main > section, .ui-reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
   .ui-lift, .ui-lift:hover { transform: none; transition: none; }
 }
+
+/* --- Typesetting for long write-ups -------------------------------------------------
+   .typeset   : justified text with hyphenation (English, Hausa) and kashida-friendly
+                justification for Arabic. Last line keeps the language's start edge.
+   .article-body : the article / news / research reader (Markdown output).            */
+.typeset {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;   /* only words of 7+ letters, at least 3 letters each side */
+  hyphenate-limit-lines: 2;       /* never more than 2 hyphenated lines in a row */
+  hyphenate-limit-zone: 8%;
+  text-wrap: pretty;              /* avoids one-word last lines and big gaps */
+  overflow-wrap: break-word;
+  word-spacing: -0.01em;
+}
+.typeset:lang(ar), .typeset[dir="rtl"], [dir="rtl"] .typeset {
+  -webkit-hyphens: manual;
+  hyphens: manual;                /* Arabic is never hyphenated */
+  word-spacing: normal;
+}
+/* Short or centred blocks inside long text keep their own alignment */
+.typeset h1, .typeset h2, .typeset h3, .typeset h4, .typeset h5, .typeset h6,
+.typeset figcaption, .typeset th, .typeset td, .typeset pre { text-align: start; -webkit-hyphens: manual; hyphens: manual; }
+
+.article-body { color: #3f3a35; font-size: 15px; line-height: 1.68; }
+@media (min-width: 768px) { .article-body { font-size: 16.5px; } }
+.article-body > :first-child { margin-top: 0 !important; }
+.article-body > :last-child { margin-bottom: 0 !important; }
+.article-body p { margin: 0 0 0.85em; }
+.article-body h1, .article-body h2, .article-body h3, .article-body h4, .article-body h5, .article-body h6 {
+  font-family: 'AgencyRegular', sans-serif; font-weight: 400; color: #432e16; line-height: 1.2;
+  margin: 1.35em 0 0.45em;
+}
+.article-body h1 { font-size: 25px; }
+.article-body h2 { font-size: 22px; }
+.article-body h3 { font-size: 19px; }
+.article-body h4, .article-body h5, .article-body h6 { font-size: 17px; }
+@media (min-width: 768px) {
+  .article-body h1 { font-size: 32px; } .article-body h2 { font-size: 27px; }
+  .article-body h3 { font-size: 22px; } .article-body h4, .article-body h5, .article-body h6 { font-size: 19px; }
+}
+.article-body strong { color: #432e16; font-weight: 700; }
+.article-body a { color: #d17600; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.article-body hr { border: 0; height: 1px; background: #ebe6df; margin: 1.1em 0; }
+.article-body ul, .article-body ol { margin: 0 0 0.85em; padding-inline-start: 1.25em; }
+.article-body ul { list-style: disc; } .article-body ol { list-style: decimal; }
+.article-body li { margin: 0.2em 0; padding-inline-start: 0.15em; }
+.article-body li::marker { color: #d17600; }
+.article-body li > p { margin: 0; }
+.article-body blockquote {
+  margin: 1em 0; padding: 0.7em 1em; border-inline-start: 3px solid #d17600;
+  background: #F8F6F2; border-radius: 0 14px 14px 0; color: #655037;
+}
+[dir="rtl"] .article-body blockquote, .article-body[dir="rtl"] blockquote { border-radius: 14px 0 0 14px; }
+.article-body blockquote p:last-child { margin-bottom: 0; }
+.article-body img { border-radius: 16px; margin: 1em auto; max-width: 100%; height: auto; }
+.article-body code { font-size: 0.88em; background: #F8F6F2; padding: 0.1em 0.35em; border-radius: 6px; }
+.article-body pre { background: #F8F6F2; padding: 0.9em 1em; border-radius: 14px; overflow-x: auto; margin: 0 0 0.85em; font-size: 0.85em; }
+.article-body pre code { background: none; padding: 0; }
+.article-body table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 0.9em; display: block; overflow-x: auto; }
+.article-body th, .article-body td { border-bottom: 1px solid #ebe6df; padding: 0.45em 0.6em; }
+.article-body th { color: #432e16; font-weight: 700; }
+
+/* Arabic reader: Amiri body, Tajawal headings, a touch more leading for the script */
+.article-body:lang(ar), .article-body[dir="rtl"] { font-family: 'Amiri', serif; font-size: 18px; line-height: 1.85; }
+@media (min-width: 768px) { .article-body:lang(ar), .article-body[dir="rtl"] { font-size: 20px; } }
+.article-body[dir="rtl"] h1, .article-body[dir="rtl"] h2, .article-body[dir="rtl"] h3,
+.article-body[dir="rtl"] h4, .article-body[dir="rtl"] h5, .article-body[dir="rtl"] h6 {
+  font-family: 'Tajawal', sans-serif; font-weight: 700; line-height: 1.45;
+}
+.article-body[dir="rtl"] h1 { font-size: 22px; } .article-body[dir="rtl"] h2 { font-size: 19px; }
+.article-body[dir="rtl"] h3 { font-size: 16.5px; } .article-body[dir="rtl"] h4, .article-body[dir="rtl"] h5, .article-body[dir="rtl"] h6 { font-size: 15px; }
+@media (min-width: 768px) {
+  .article-body[dir="rtl"] h1 { font-size: 27px; } .article-body[dir="rtl"] h2 { font-size: 23px; }
+  .article-body[dir="rtl"] h3 { font-size: 19px; } .article-body[dir="rtl"] h4, .article-body[dir="rtl"] h5, .article-body[dir="rtl"] h6 { font-size: 17px; }
+}
+/* Used for one frame while kashida is measured: natural (unjustified) word positions */
+.typeset-measure, .typeset-measure * { text-align: start !important; text-align-last: start !important; }

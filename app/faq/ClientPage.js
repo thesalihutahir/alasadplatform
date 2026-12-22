@@ -113,7 +113,7 @@ export default function FAQPage() {
                                                     <ChevronDown className="w-5 h-5" />
                                                 </span>
                                             </summary>
-                                            <div className="px-4 md:px-5 pb-5 pt-0 font-lato text-[14px] md:text-base text-gray-600 leading-relaxed">
+                                            <div lang="en" className="typeset px-4 md:px-5 pb-5 pt-0 font-lato text-[14px] md:text-base text-gray-600 leading-relaxed">
                                                 <div className="h-px w-full bg-gray-100 mb-4"></div>
                                                 {item.a}
                                             </div>

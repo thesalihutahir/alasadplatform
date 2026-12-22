@@ -68,7 +68,7 @@ export default function EducationalSupportPage() {
                                 Cultivating Minds,<br />
                                 <span className="text-brand-gold">Nurturing Souls.</span>
                             </h2>
-                            <div className="space-y-4 text-[15px] text-gray-600 leading-relaxed font-lato">
+                            <div lang="en" className="typeset space-y-3 text-[15px] text-gray-600 leading-relaxed font-lato">
                                 <p>
                                     At Al-Asad Foundation, we view education not just as a means to a career, but as a divine trust. Our primary objective is to bridge the gap between traditional Islamic scholarship and modern academic requirements.
                                 </p>

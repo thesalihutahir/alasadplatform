@@ -61,58 +61,39 @@ export default function GetInvolvedPage() {
                         {actions.map((action) => {
                             const Icon = action.icon;
                             return (
-                                <Link key={action.id} href={action.link} data-reveal className="ui-lift group flex md:flex-col md:items-start items-center gap-3.5 rounded-[22px] bg-white p-3.5 md:p-6">
-                                    <span className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl ${action.bgColor} flex items-center justify-center shrink-0`}><Icon className={`w-6 h-6 md:w-7 md:h-7 ${action.color}`} /></span>
-                                    <span className="flex-1 min-w-0">
-                                        <span className="block font-agency text-lg md:text-2xl leading-tight text-brand-brown-dark">{action.title}</span>
-                                        <span className="block text-[12px] md:text-sm text-gray-500 line-clamp-2 md:line-clamp-none md:mt-1">{action.description}</span>
+                                <Link key={action.id} href={action.link} data-reveal className="ui-lift group flex flex-col gap-3 rounded-[22px] bg-white p-4 md:p-6">
+                                    <span className="flex items-center gap-3">
+                                        <span className={`w-11 h-11 md:w-14 md:h-14 rounded-2xl ${action.bgColor} flex items-center justify-center shrink-0`}><Icon className={`w-5 h-5 md:w-7 md:h-7 ${action.color}`} /></span>
+                                        <span className="font-agency text-[20px] md:text-2xl leading-tight text-brand-brown-dark">{action.title}</span>
                                     </span>
-                                    <span className="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-brand-gold text-white text-[12px] md:text-sm font-bold group-hover:bg-brand-brown-dark transition-colors">{action.btnText} <ArrowRight className="w-3.5 h-3.5" /></span>
+                                    <span lang="en" className="typeset block text-[13.5px] md:text-sm leading-relaxed text-gray-500 flex-1">{action.description}</span>
+                                    <span className="self-start inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-brand-gold text-white text-[13px] font-bold group-hover:bg-brand-brown-dark transition-colors">{action.btnText} <ArrowRight className="w-4 h-4" /></span>
                                 </Link>
                             );
                         })}
                     </div>
                 </section>
 
-                {/* 3. IMPACT PREVIEW / MOTIVATION */}
-                <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                    <div className="bg-brand-brown-dark rounded-3xl p-6 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
-                        <div className="absolute top-0 left-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl -ml-20 -mt-20"></div>
-                        <div className="absolute bottom-0 right-0 w-64 h-64 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-20 -mb-20"></div>
-
-                        <h2 className="font-agency text-[21px] md:text-4xl mb-8 relative z-10">
-                            Why Support Al-Asad?
-                        </h2>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 mt-8 md:mt-12 relative z-10 divide-y md:divide-y-0 md:divide-x divide-white/10">
-
-                            {/* Stat 1 */}
-                            <div className="flex flex-col items-center pt-8 md:pt-0">
-                                <div className="mb-4 bg-white/10 p-3 rounded-full text-brand-gold">
-                                    <ShieldCheck className="w-8 h-8" />
-                                </div>
-                                <h3 className="text-[28px] md:text-5xl font-agency text-brand-gold mb-2">100%</h3>
-                                <p className="text-xs md:text-sm font-lato uppercase tracking-widest opacity-80">Transparent & Accountable</p>
-                            </div>
-
-                            {/* Stat 2 */}
-                            <div className="flex flex-col items-center pt-8 md:pt-0">
-                                <div className="mb-4 bg-white/10 p-3 rounded-full text-brand-gold">
-                                    <Globe className="w-8 h-8" />
-                                </div>
-                                <h3 className="text-[28px] md:text-5xl font-agency text-brand-gold mb-2">500+</h3>
-                                <p className="text-xs md:text-sm font-lato uppercase tracking-widest opacity-80">Lives Impacted Annually</p>
-                            </div>
-
-                            {/* Stat 3 */}
-                            <div className="flex flex-col items-center pt-8 md:pt-0">
-                                <div className="mb-4 bg-white/10 p-3 rounded-full text-brand-gold">
-                                    <Star className="w-8 h-8" />
-                                </div>
-                                <h3 className="text-[28px] md:text-5xl font-agency text-brand-gold mb-2">Jariyah</h3>
-                                <p className="text-xs md:text-sm font-lato uppercase tracking-widest opacity-80">Endless Reward</p>
-                            </div>
-                        </div>
+                {/* 3. WHY SUPPORT (no figures until the foundation confirms them) */}
+                <section className="px-5 md:px-8 max-w-6xl mx-auto">
+                    <div className="bg-brand-brown-dark rounded-[22px] p-5 md:p-8 text-white relative overflow-hidden">
+                        <div className="absolute -top-12 -right-12 w-40 h-40 bg-brand-gold/15 rounded-full blur-2xl" />
+                        <h2 className="relative font-agency text-[23px] md:text-4xl mb-4 md:mb-6">Why support Al-Asad?</h2>
+                        <ul className="relative grid gap-3 md:grid-cols-3 md:gap-5">
+                            {[
+                                { icon: ShieldCheck, title: 'Trust and accountability', text: 'You choose the fund your gift supports, and we use it for that purpose.' },
+                                { icon: Globe, title: 'Close to the community', text: 'Qur’an classes, Ramadan support, orphans, widows and skills training in Katsina.' },
+                                { icon: Star, title: 'Sadaqah Jariyah', text: 'Knowledge that keeps benefiting people is a reward that does not stop.' },
+                            ].map(({ icon: Icon, title, text }) => (
+                                <li key={title} className="flex items-start gap-3 rounded-2xl bg-white/[0.06] p-3.5 md:p-5">
+                                    <span className="w-10 h-10 rounded-xl bg-white/10 text-brand-gold flex items-center justify-center shrink-0"><Icon className="w-5 h-5" /></span>
+                                    <span className="min-w-0">
+                                        <span className="block font-bold text-[14px] md:text-[15px] text-white">{title}</span>
+                                        <span className="block mt-0.5 text-[12.5px] md:text-[13px] leading-relaxed text-white/65">{text}</span>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </section>
 

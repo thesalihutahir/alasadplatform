@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { PersonCard, EmptyState } from '@/components/site/detail';
+import Typeset from '@/components/site/Typeset';
 import { DarkHero, SectionTitle } from '@/components/site/ui';
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy, where, doc } from 'firebase/firestore';
@@ -83,9 +84,9 @@ export default function AboutPage() {
                         <div className="bg-white rounded-[22px] p-5 md:p-8">
                             <p className="text-brand-gold text-[11px] font-bold tracking-[0.2em] uppercase mb-1">{L.story}</p>
                             <h2 className={`${headFont} text-[26px] md:text-4xl leading-tight text-brand-brown-dark mb-4`}>{t.tagline}</h2>
-                            <div className={`space-y-4 text-[15px] md:text-[16px] leading-[1.75] text-gray-700 ${textFont}`}>
+                            <Typeset key={lang + t.story} lang={lang} dir={dir} className={`space-y-3 text-[15px] md:text-[16px] leading-[1.7] text-gray-700 ${textFont}`}>
                                 {paragraphs(t.story).map((p, i) => <p key={i}>{p}</p>)}
-                            </div>
+                            </Typeset>
                             <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
                                 <Fact icon={CalendarDays} label={L.est} value={about.established} />
                                 <Fact icon={MapPin} label={L.where} value={about.location} />
@@ -100,12 +101,12 @@ export default function AboutPage() {
                             <div className="absolute -top-10 -right-10 w-36 h-36 bg-brand-gold/15 rounded-full blur-2xl" />
                             <span className="relative w-10 h-10 rounded-xl bg-white/10 text-brand-gold flex items-center justify-center mb-3"><Eye className="w-5 h-5" /></span>
                             <h3 className={`relative ${headFont} text-[22px] md:text-[26px] mb-1.5`}>{L.vision}</h3>
-                            <p className={`relative text-[14.5px] leading-relaxed text-white/80 ${textFont}`}>{t.vision}</p>
+                            <Typeset as="p" key={lang + t.vision} lang={lang} dir={dir} className={`relative text-[14.5px] leading-relaxed text-white/80 ${textFont}`}>{t.vision}</Typeset>
                         </div>
                         <div data-reveal className="bg-white rounded-[22px] p-5 md:p-6">
                             <span className="w-10 h-10 rounded-xl bg-brand-gold/10 text-brand-gold flex items-center justify-center mb-3"><Target className="w-5 h-5" /></span>
                             <h3 className={`${headFont} text-[22px] md:text-[26px] text-brand-brown-dark mb-1.5`}>{L.mission}</h3>
-                            <p className={`text-[14.5px] leading-relaxed text-gray-600 ${textFont}`}>{t.mission}</p>
+                            <Typeset as="p" key={lang + t.mission} lang={lang} dir={dir} className={`text-[14.5px] leading-relaxed text-gray-600 ${textFont}`}>{t.mission}</Typeset>
                         </div>
                     </section>
 
@@ -119,7 +120,7 @@ export default function AboutPage() {
                                     <div key={i} data-reveal className="bg-white rounded-[22px] p-4 md:p-5">
                                         <span className="w-10 h-10 rounded-xl bg-brand-sand text-brand-gold flex items-center justify-center mb-3"><Icon className="w-5 h-5" /></span>
                                         <h3 className={`text-[15px] font-bold text-brand-brown-dark mb-1 ${rtl ? 'font-tajawal' : ''}`}>{p.title}</h3>
-                                        <p className={`text-[13px] leading-relaxed text-gray-500 ${textFont}`}>{p.text}</p>
+                                        <Typeset as="p" key={lang + p.text} lang={lang} dir={dir} className={`text-[13px] leading-relaxed text-gray-500 ${textFont}`}>{p.text}</Typeset>
                                     </div>
                                 );
                             })}

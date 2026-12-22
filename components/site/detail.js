@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, Heart, Share2, Check, Search, ArrowUpDown, ChevronRight } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment } from 'firebase/firestore';
+import Typeset from '@/components/site/Typeset';
 
 const isArabic = (t) => /[\u0600-\u06FF]/.test(t || '');
 
@@ -177,9 +178,9 @@ export function RelatedRow({ href, image, title, meta, shape = 'square', active 
 }
 
 /** Long text (description / about). */
-export function Prose({ text, dir, fallback = 'No description yet.' }) {
+export function Prose({ text, dir, lang, fallback = 'No description yet.' }) {
     const rtl = dir === 'rtl';
-    return <div dir={dir} className={`whitespace-pre-line text-[14px] md:text-[15px] leading-[1.75] text-gray-600 ${rtl ? 'font-arabic text-[17px] text-right' : ''}`}>{text || fallback}</div>;
+    return <Typeset key={text || ''} dir={rtl ? 'rtl' : 'ltr'} lang={lang} className={`whitespace-pre-line text-[14px] md:text-[15px] leading-[1.7] text-gray-600 ${rtl ? 'font-arabic text-[17px] md:text-[18px] leading-[1.85]' : ''}`}>{text || fallback}</Typeset>;
 }
 
 /** Search + sort bar above a list of items. */

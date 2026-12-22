@@ -109,7 +109,7 @@ export default function PartnerLogosPage() {
                         <AdminRow key={p.id} image={p.logo || undefined} icon={Building2} title={p.name}
                             meta={p.url ? p.url.replace(/^https?:\/\//, '') : 'No website'}
                             chips={[p.visible === false ? 'Hidden' : 'Shown', `#${i + 1}`]}
-                            onOpen={() => setViewing(p)}
+                            onOpen={() => setViewing(p)} phoneActions
                             actions={editable && (
                                 <>
                                     <RowAction icon={ArrowUp} label="Move up" onClick={() => move(i, -1)} />

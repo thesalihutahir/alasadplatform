@@ -151,9 +151,9 @@ export default function AdminShell({ children }) {
 
             <div className="flex-grow flex flex-col min-w-0 h-dvh overflow-y-auto bg-[#F8F6F2]">
                 <header className="lg:hidden bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-[0_1px_0_rgba(67,46,22,.06)]">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                         <button onClick={() => setIsSidebarOpen(true)} aria-label="Open menu" className="w-10 h-10 flex items-center justify-center bg-[#F8F6F2] rounded-full text-[#432e16] hover:bg-[#d17600]/10"><Menu className="w-5 h-5" /></button>
-                        <span className="font-agency text-xl text-[#432e16] pt-1">{pageTitle}</span>
+                        <span className="font-agency text-xl text-[#432e16] pt-1 truncate min-w-0">{pageTitle}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <button onClick={() => logout()} aria-label="Sign out" title="Sign out" className="p-2 rounded-lg text-red-500 hover:bg-red-50"><LogOut className="w-5 h-5" /></button>

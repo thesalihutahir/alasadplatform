@@ -68,7 +68,7 @@ export default function CommunityDevelopmentPage() {
                                 Serving Humanity,<br />
                                 <span className="text-brand-gold">Strengthening Bonds.</span>
                             </h2>
-                            <div className="space-y-4 text-[15px] text-gray-600 leading-relaxed font-lato">
+                            <div lang="en" className="typeset space-y-3 text-[15px] text-gray-600 leading-relaxed font-lato">
                                 <p>
                                     At Al-Asad Foundation, we believe that spiritual growth and physical well-being are inseparable. Our community development initiatives are designed to be the "hands and feet" of our faith—translating the Quranic injunctions of charity (Sadaqah) and brotherhood (Ukhuwwah) into concrete actions.
                                 </p>

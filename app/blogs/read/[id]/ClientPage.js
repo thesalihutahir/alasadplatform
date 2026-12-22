@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import ReactMarkdown from 'react-markdown'; 
+import ReactMarkdown from 'react-markdown';
+import Typeset from '@/components/site/Typeset';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { DetailHeader, ActionPair, PrimaryAction, SecondaryAction, InfoStrip, LikeButton as SharedLike, ShareButton, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
@@ -135,9 +136,7 @@ const CommentsSection = ({ postId, collectionName, isArabic }) => {
         </div>
     );
 };
-const proseCls = (rtl) => `prose prose-base md:prose-lg prose-stone max-w-none leading-[1.8] text-gray-700 prose-headings:text-brand-brown-dark prose-a:text-brand-gold prose-img:rounded-2xl ${rtl
-    ? 'font-arabic text-right prose-headings:font-tajawal prose-blockquote:border-r-4 prose-blockquote:border-l-0 prose-blockquote:border-brand-gold prose-blockquote:pr-4'
-    : 'font-lato prose-headings:font-agency prose-headings:font-normal prose-blockquote:border-l-4 prose-blockquote:border-brand-gold'}`;
+const langOf = (post) => (post.language === 'Arabic' ? 'Arabic' : post.language === 'Hausa' ? 'Hausa' : 'English');
 
 // ARTICLE: a reading page. The photo sits inside the header card; the text gets a calm, wide white sheet.
 const ArticleLayout = ({ post, collectionName }) => {
@@ -159,7 +158,7 @@ const ArticleLayout = ({ post, collectionName }) => {
             <div className="px-5 md:px-8 pt-3 md:pt-5 pb-10 md:pb-20">
                 <div className="max-w-3xl mx-auto space-y-3 md:space-y-5">
                     <Panel dir={dir} className="md:!p-10">
-                        <article className={proseCls(isArabic)}><ReactMarkdown>{post.body}</ReactMarkdown></article>
+                        <Typeset as="article" key={post.id} lang={langOf(post)} className="article-body"><ReactMarkdown>{post.body}</ReactMarkdown></Typeset>
                     </Panel>
                     <Panel><CommentsSection postId={post.id} collectionName={collectionName} isArabic={isArabic} /></Panel>
                 </div>
@@ -188,7 +187,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
                 main={<>
                     <Panel dir={dir}>
                         {post.shortDescription && <p className={`mb-5 p-4 rounded-2xl bg-brand-sand text-[14px] md:text-base text-brand-brown leading-relaxed ${isArabic ? 'border-r-4 font-arabic' : 'border-l-4'} border-brand-gold`}>{post.shortDescription}</p>}
-                        <article className={proseCls(isArabic)}><ReactMarkdown>{post.body || 'No additional content.'}</ReactMarkdown></article>
+                        <Typeset as="article" key={post.id} lang={langOf(post)} className="article-body"><ReactMarkdown>{post.body || 'No additional content.'}</ReactMarkdown></Typeset>
                     </Panel>
                     <Panel><CommentsSection postId={post.id} collectionName={collectionName} isArabic={isArabic} /></Panel>
                 </>}
