@@ -222,10 +222,10 @@ export function ItemRow({ href, image, title, meta, badge, shape = 'square', act
                 {image && <Image src={image} alt="" fill sizes="120px" className="object-cover group-hover:scale-105 transition-transform duration-500" />}
                 {typeof index === 'number' && <span className="absolute left-1 top-1 min-w-[20px] h-5 px-1 rounded-full bg-black/55 text-white text-[10px] font-bold flex items-center justify-center">{index}</span>}
             </span>
-            <span className="min-w-0 flex-1 pointer-events-none">
-                {badge && <span className="inline-block mb-1 px-2 py-0.5 rounded-md border border-brand-gold/40 text-brand-gold text-[9.5px] font-bold uppercase tracking-wider">{badge}</span>}
-                <span dir={rtl ? 'rtl' : 'ltr'} className={`text-[14px] leading-snug font-bold text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-right' : ''}`}>{title}</span>
-                {meta && <span className="block text-[11px] text-gray-400 mt-0.5">{meta}</span>}
+            <span dir={rtl ? 'rtl' : 'ltr'} className={`min-w-0 flex-1 pointer-events-none ${rtl ? 'text-right' : ''}`}>
+                {badge && <span className="block truncate mb-0.5 text-brand-gold text-[10px] font-bold uppercase tracking-[0.12em]">{badge}</span>}
+                <span className={`block text-[14px] leading-snug font-bold text-brand-brown-dark line-clamp-2 group-hover:text-brand-gold transition-colors ${rtl ? 'font-tajawal text-[14.5px]' : ''}`}>{title}</span>
+                {meta && <span dir="auto" className="block truncate text-[11px] text-gray-400 mt-1">{meta}</span>}
             </span>
             {action && <span className="relative z-10 shrink-0">{action}</span>}
         </div>
