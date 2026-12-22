@@ -16,7 +16,8 @@ import {
   Mail
 } from 'lucide-react'; 
 import { useState } from 'react';
-import Image from 'next/image'; 
+import Image from 'next/image';
+import LionHead from '@/components/LionHead'; 
 import { usePathname } from 'next/navigation';
 
 const ICON_BG_COLOR = 'bg-[#432e16]'; 
@@ -198,10 +199,7 @@ export default function Header() {
               </button>
               <span className="font-agency text-xl tracking-wide">Menu</span>
             </div>
-            {/* Arabic logo: always aligned right */}
-            <div className="relative w-28 h-9 shrink-0 opacity-90">
-              <Image src="/headerlogo.svg" alt="Al-Asad Education Foundation" fill className="object-contain object-right brightness-0 invert" />
-            </div>
+            <LionHead className="h-10 w-auto shrink-0 text-[#d17600]" title="Al-Asad Education Foundation" />
           </div>
 
           {/* Sidebar Links */}

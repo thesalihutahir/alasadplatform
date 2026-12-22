@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import LogoReveal from '@/components/logo-reveal';
+import LionHead from '@/components/LionHead';
 import AccessRestricted from '@/components/AccessRestricted';
 import VersionHistory from '@/components/admin/VersionHistory';
 import { NAV_GROUPS, guardFor, titleFor, EDIT_ROUTE_COLLECTIONS } from '@/lib/adminNav';
@@ -92,10 +93,7 @@ export default function AdminShell({ children }) {
                         <button onClick={() => setIsSidebarOpen(false)} aria-label="Close menu" className="lg:hidden text-white/70 hover:text-white"><X className="w-6 h-6" /></button>
                         <span className="font-agency text-lg tracking-wide pt-1 whitespace-nowrap">Admin Panel</span>
                     </div>
-                    {/* Arabic logo: always aligned right */}
-                    <div className="relative w-24 h-8 shrink-0">
-                        <Image src="/headerlogo.svg" alt="" fill className="object-contain object-right brightness-0 invert" />
-                    </div>
+                    <LionHead className="h-10 w-auto shrink-0 text-[#d17600]" />
                 </div>
 
                 <nav className="flex-grow min-h-0 p-4 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-white/20">
