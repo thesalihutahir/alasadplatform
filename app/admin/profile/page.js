@@ -4,12 +4,12 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
 import { useModal } from '@/context/ModalContext';
-import { storage, auth } from '@/lib/firebase';
+import { storage } from '@/lib/firebase';
 import { checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
 import PageHeader from '@/components/admin/PageHeader';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { toJpeg } from '@/lib/imageJpeg';
-import { sendPasswordResetEmail } from 'firebase/auth';
+import { requestPasswordReset } from '@/lib/passwordReset';
 import { User, Mail, Camera, Save, Loader2, Lock, Shield } from 'lucide-react';
 
 export default function AdminProfilePage() {
@@ -68,7 +68,7 @@ export default function AdminProfilePage() {
 
     const handlePasswordReset = async () => {
         try {
-            await sendPasswordResetEmail(auth, user.email);
+            await requestPasswordReset(user.email);
             showSuccess({ title: 'Email Sent', message: `Password reset link sent to ${user.email}` });
         } catch (error) {
             showError({ title: 'Could not send the email', message: error.message || 'Failed to send reset email.' });

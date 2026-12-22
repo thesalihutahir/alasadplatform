@@ -1,3 +1,5 @@
+import { sendEmail } from '@/lib/email/send';
+import { sendDonationThanks } from '@/lib/email/notices';
 import { NextResponse } from 'next/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/lib/firebaseAdmin';
@@ -98,6 +100,7 @@ export async function POST(request) {
             if (!amountMismatch && newStatus === 'Success') {
                 // Push to Super Admins' phones (Admin app); best-effort, never throws.
                 await alertAdmins({ db: adminDb, sendMulticast: (m) => getMessaging().sendEachForMulticast(m) }, donationAlert(docRef.id, donation));
+                await sendDonationThanks(sendEmail, docRef.id, donation);
             }
             // Payment-state changes are part of the financial audit trail.
             await adminDb.collection('audit_logs').add(buildAudit({ serverTimestamp: () => FieldValue.serverTimestamp() }, {
