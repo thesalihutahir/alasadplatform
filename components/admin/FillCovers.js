@@ -27,7 +27,7 @@ export default function FillCovers({ col, items }) {
                 try {
                     const { url } = await adminPost('/api/admin/video-upload', { action: 'preview', key: item.videoFile.key });
                     const picture = await pictureFromUrl(url);
-                    if (picture) await updateDoc(doc(db, col, item.id), { thumbnail: await uploadFile(picture, 'video_thumbnails') });
+                    if (picture) await updateDoc(doc(db, col, item.id), { thumbnail: await uploadFile(picture, 'video_thumbnails'), thumbnailFromVideo: true });
                 } catch (e) { console.warn('No cover could be taken from the video:', item.id, e); }
             }
             working = false;

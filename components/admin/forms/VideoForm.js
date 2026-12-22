@@ -48,9 +48,11 @@ export default function VideoForm({ kind, item, onAgain }) {
 
     // Without a chosen cover, a picture from the video is used: a frame of the file, or YouTube's own picture.
     const [taken, setTaken] = useState({ key: '', file: null });
-    const chosen = !!cover.file || (hasCover(cover.url) && !(video && fromYouTube(cover.url)));
-    const taking = !!video && !chosen && taken.key !== video.key;
-    const takenCover = video ? { url: '', file: taken.key === video.key ? taken.file : null } : { url: youtube ? `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg` : '', file: null };
+    const wasTaken = !!item?.thumbnailFromVideo && cover.url === item.thumbnail; // saved earlier, from the video it had then
+    const chosen = !!cover.file || (hasCover(cover.url) && !wasTaken && !(video && fromYouTube(cover.url)));
+    const keep = !!video && !chosen && wasTaken && hasCover(cover.url) && video.key === item.videoFile?.key;
+    const taking = !!video && !chosen && !keep && taken.key !== video.key;
+    const takenCover = keep ? { url: cover.url, file: null } : video ? { url: '', file: taken.key === video.key ? taken.file : null } : { url: youtube ? `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg` : '', file: null };
     const finalCover = chosen ? cover : takenCover;
     const coverUrl = useCoverPreview(finalCover);
     const wanted = taking ? video.key : '';
@@ -69,7 +71,7 @@ export default function VideoForm({ kind, item, onAgain }) {
 
     const build = async (onProgress) => {
         const data = {
-            ...form, title: form.title.trim(), videoFile: video, thumbnail: await saveCover(finalCover, 'video_thumbnails'),
+            ...form, title: form.title.trim(), videoFile: video, thumbnail: await saveCover(finalCover, 'video_thumbnails'), thumbnailFromVideo: !!video && !chosen && !!(finalCover.file || finalCover.url),
             // Older videos from YouTube keep playing until a file is uploaded for them.
             videoId: item?.videoId || null, url: item?.url || '',
         };
