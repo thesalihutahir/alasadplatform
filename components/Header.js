@@ -107,9 +107,6 @@ export default function Header() {
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <Link href="/search" aria-label="Search" className="lg:hidden w-10 h-10 rounded-full bg-brand-sand text-[#432e16] flex items-center justify-center hover:text-[#d17600] transition-colors">
-              <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-            </Link>
 
             {/* Desktop Navigation (Hidden lg:flex) */}
             <nav className="hidden lg:flex items-center space-x-6">
