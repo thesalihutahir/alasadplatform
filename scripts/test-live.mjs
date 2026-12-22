@@ -227,6 +227,43 @@ await t('private test preview: only during a test, shows whether Facebook gets t
   assert.equal(readPreview({ ingest_streams: [{ stream_health: { video_width: 1 } }], errors: { data: [{ error_type: 'stream', error_message: 'Video signal lost', creation_time: '2' }, { error_type: 'info', creation_time: '1' }] } }).receiving, false);
 });
 
+await t('private test check: says which stage was reached and what Facebook reports, never the key', async () => {
+  const w = world();
+  let answer = { status: 'UNPUBLISHED', ingest_streams: [{ secure_stream_url: 'rtmps://live-api-s.facebook.com:443/rtmp/FB-T?s=1' }], errors: { data: [{ error_type: 'stream', error_message: 'Video signal lost', creation_time: '2026-12-22T17:01:00+0000' }] } };
+  let fail = '';
+  w.deps.facebook = {
+    createLive: async () => ({ id: 'T9', server: 'rtmps://live-api-s.facebook.com:443/rtmp/', key: 'FB-T?s=1', link: '' }),
+    setTitle: async () => {}, endLive: async () => {}, deleteLive: async () => {},
+    preview: async (id, handedOut) => { if (fail) throw new Error(fail); return readPreview(answer, handedOut); },
+  };
+  await updateConfig(w.deps, SUPER, { allowed: ['a1'] });
+  await assert.rejects(testPreview(w.deps, ADMIN), (e) => e.code === 'no_test' && /none was started/.test(e.message));
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Mic', test: true });
+  let p = await testPreview(w.deps, ADMIN);
+  assert.equal(p.stage, 'created'); assert.equal(p.appSaidLive, false); assert.equal(p.addressMatches, true);
+  assert.equal(p.messages[0].message, 'Video signal lost'); assert.equal(JSON.stringify(p).includes('FB-T'), false, 'no key in the answer');
+  await setStatus(w.deps, ADMIN, { state: 'live', title: 'Mic', test: true });
+  p = await testPreview(w.deps, ADMIN);
+  assert.equal(p.stage, 'waiting_for_picture'); assert.equal(p.receiving, false);
+  answer = { ingest_streams: [{ secure_stream_url: 'rtmps://other/rtmp/X', stream_health: { video_width: 1280, video_height: 720, video_bitrate: 2500000 } }] };
+  p = await testPreview(w.deps, ADMIN);
+  assert.equal(p.stage, 'receiving'); assert.equal(p.addressMatches, false);
+  fail = '(#100) Tried accessing nonexisting field';
+  p = await testPreview(w.deps, ADMIN);
+  assert.equal(p.stage, 'facebook_error'); assert.match(p.facebookError, /nonexisting/);
+  await setStatus(w.deps, ADMIN, { state: 'ended' });
+  await assert.rejects(testPreview(w.deps, ADMIN), (e) => e.code === 'no_test');
+});
+
+await t('Facebook helper: a refused detailed check falls back to the basics', async () => {
+  const fb = makeFacebook({ env: { FB_PAGE_ID: 'P', FB_PAGE_TOKEN: 'T' }, fetchImpl: async (url) => {
+    if (String(url).includes('ingest_streams')) return { ok: false, status: 400, json: async () => ({ error: { message: 'bad field' } }) };
+    return { ok: true, json: async () => ({ status: 'UNPUBLISHED', dash_preview_url: 'https://video.xx.fbcdn.net/a.mpd' }) };
+  } });
+  const r = await fb.preview('L1', '');
+  assert.equal(r.partial, 'bad field'); assert.equal(r.status, 'UNPUBLISHED'); assert.equal(r.previewUrl, 'https://video.xx.fbcdn.net/a.mpd');
+});
+
 await t('Facebook helper: splits the stream address and reads the link', async () => {
   assert.deepEqual(splitStreamUrl('rtmps://live-api-s.facebook.com:443/rtmp/FB-123?s_bl=1&a=b'), { server: 'rtmps://live-api-s.facebook.com:443/rtmp/', key: 'FB-123?s_bl=1&a=b' });
   assert.throws(() => splitStreamUrl('https://x'));
