@@ -9,6 +9,7 @@ import { collection, query, orderBy, where } from 'firebase/firestore';
 import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { optimiseAudioWithNotice } from '@/lib/audioOptimise';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -150,18 +151,21 @@ export default function UploadAudioPage() {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
+    const handleFileChange = async (e) => {
+        let file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith('audio/')) {
                 showError("Please upload a valid audio file.");
                 return;
             }
-            if (file.size > 50 * 1024 * 1024) { // 50MB Limit
-                showError("File size exceeds 50MB limit.");
+            if (file.size > 300 * 1024 * 1024) { // original up to 300MB; stored file must be under 50MB after optimising
+                showError("File size exceeds 300MB limit.");
                 return;
             }
 
+            const { file: optimisedFile } = await optimiseAudioWithNotice(file);
+            if (optimisedFile.size > 50 * 1024 * 1024) { showError("Even after optimising, this audio is larger than 50MB. Please split it into parts."); return; }
+            file = optimisedFile;
             setAudioFile(file);
             setAudioPreviewUrl(URL.createObjectURL(file)); 
 
@@ -344,7 +348,7 @@ const uploadTask = uploadBytesResumable(storageRef, audioFile, metadata);
                                 </div>
                                 <h3 className="font-bold text-gray-700 text-lg mb-1">Click to Upload MP3</h3>
                                 <p className="text-sm text-gray-400 max-w-xs mx-auto mb-6">
-                                    Supported formats: MP3, WAV, AAC. <br/> Max size: 50MB.
+                                    MP3, WAV, M4A/AAC. Audio is optimised to 64 kbps mono before upload.
                                 </p>
                                 <input 
                                     type="file" 

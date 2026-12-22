@@ -10,6 +10,7 @@ import { doc, getDoc, collection, query, where } from 'firebase/firestore';
 import { updateDoc, writeBatch } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -136,8 +137,9 @@ export default function EditSeriesPage() {
 
             // 1. Upload NEW Cover (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `series_covers/${Date.now()}_${safeFileName(imageFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `series_covers/${Date.now()}_${safeFileName(jpgImageFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgImageFile);
 
                 await new Promise((resolve, reject) => {
                     uploadTask.on('state_changed',

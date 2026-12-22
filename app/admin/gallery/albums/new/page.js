@@ -10,6 +10,7 @@ import { collection, query, where } from 'firebase/firestore';
 import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Global Modal Context
 import { useModal } from '@/context/ModalContext';
 
@@ -115,8 +116,9 @@ export default function CreateAlbumPage() {
 
             // 1. Upload Cover Image (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `album_covers/${Date.now()}_${safeFileName(imageFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `album_covers/${Date.now()}_${safeFileName(jpgImageFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgImageFile);
 
                 await new Promise((resolve, reject) => {
                     uploadTask.on('state_changed',

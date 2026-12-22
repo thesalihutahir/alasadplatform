@@ -9,6 +9,7 @@ import { doc, getDoc, collection, query, orderBy, where } from 'firebase/firesto
 import { updateDoc } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { optimiseAudioWithNotice } from '@/lib/audioOptimise';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -182,17 +183,20 @@ export default function EditAudioPage() {
     };
 
     // Handle New File Selection
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
+    const handleFileChange = async (e) => {
+        let file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith('audio/')) {
                 showError("Please upload a valid audio file.");
                 return;
             }
-            if (file.size > 50 * 1024 * 1024) { 
-                showError("File size exceeds 50MB limit.");
+            if (file.size > 300 * 1024 * 1024) { 
+                showError("File size exceeds 300MB limit.");
                 return;
             }
+            const { file: optimisedFile } = await optimiseAudioWithNotice(file);
+            if (optimisedFile.size > 50 * 1024 * 1024) { showError("Even after optimising, this audio is larger than 50MB. Please split it into parts."); return; }
+            file = optimisedFile;
             setAudioFile(file);
         }
     };

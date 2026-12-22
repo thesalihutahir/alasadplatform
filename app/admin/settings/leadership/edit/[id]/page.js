@@ -8,6 +8,7 @@ import { db, storage } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { updateDoc, deleteDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 import { useModal } from '@/context/ModalContext';
 import { safeFileName } from '@/lib/adminUpload';
 import CustomSelect from '@/components/CustomSelect';
@@ -90,8 +91,9 @@ export default function EditLeadershipPage() {
 
             // Upload new image if selected
             if (imageFile) {
-                const storageRef = ref(storage, `leadership/${Date.now()}_${safeFileName(imageFile.name)}`);
-                await uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `leadership/${Date.now()}_${safeFileName(jpgImageFile.name)}`);
+                await uploadBytesResumable(storageRef, jpgImageFile);
                 imageUrl = await getDownloadURL(storageRef);
             }
 

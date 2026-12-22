@@ -12,27 +12,29 @@
     "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs"
   },
   "dependencies": {
+    "@mediabunny/mp3-encoder": "^1.66.8",
+    "@tailwindcss/typography": "^0.5.20",
     "firebase": "13.5.1",
     "firebase-admin": "^13.10.0",
     "framer-motion": "^11.2.10",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.381.0",
+    "mediabunny": "^1.66.8",
     "next": "16.4.6",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "react-markdown": "^9.0.1",
-    "@tailwindcss/typography": "^0.5.20",
-    "react-pdf": "^9.1.0",
     "react-paystack": "^6.0.0",
-    "react-reader": "^2.0.2",
-    "jspdf": "^4.2.1",
-    "jspdf-autotable": "^5.0.9"
+    "react-pdf": "^9.1.0",
+    "react-reader": "^2.0.2"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.38",
-    "tailwindcss": "^3.4.1",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.6",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.1",
     "typescript": "6.0.3"
   },
   "overrides": {

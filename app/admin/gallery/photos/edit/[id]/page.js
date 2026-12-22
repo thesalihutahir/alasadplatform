@@ -10,6 +10,7 @@ import { doc, getDoc, collection, query, orderBy } from 'firebase/firestore';
 import { updateDoc } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Global Modal & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -160,8 +161,9 @@ export default function EditPhotoPage() {
 
             // 1. Upload New File (if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `gallery/${Date.now()}_edited_${safeFileName(imageFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `gallery/${Date.now()}_edited_${safeFileName(jpgImageFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgImageFile);
 
                 await new Promise((resolve, reject) => {
                     uploadTask.on('state_changed',

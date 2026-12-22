@@ -9,6 +9,7 @@ import { db, storage } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { updateDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Context & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -274,8 +275,9 @@ export default function EditContentPage() {
             // Upload New File if exists
             if (mainFile) {
                 const folder = type === 'research' ? 'research_pdfs' : 'blog_images';
-                const storageRef = ref(storage, `${folder}/${Date.now()}_edited_${safeFileName(mainFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, mainFile);
+                const jpgMainFile = await toJpeg(mainFile);
+                const storageRef = ref(storage, `${folder}/${Date.now()}_edited_${safeFileName(jpgMainFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgMainFile);
                 
                 uploadTask.on('state_changed', (snapshot) => {
                     const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;

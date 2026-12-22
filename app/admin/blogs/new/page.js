@@ -10,6 +10,7 @@ import { collection, query, where } from 'firebase/firestore';
 import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { getDocs } from '@/lib/adminReads';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Context & Components
 import { useModal } from '@/context/ModalContext';
 import CustomSelect from '@/components/CustomSelect'; 
@@ -233,8 +234,9 @@ export default function CreateBlogPage() {
             let fileUrl = "";
             if (mainFile) {
                 const folder = contentType === 'research' ? 'research_pdfs' : 'blog_images';
-                const storageRef = ref(storage, `${folder}/${Date.now()}_${safeFileName(mainFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, mainFile);
+                const jpgMainFile = await toJpeg(mainFile);
+                const storageRef = ref(storage, `${folder}/${Date.now()}_${safeFileName(jpgMainFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgMainFile);
                 uploadTask.on('state_changed', (snapshot) => {
                     const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
                     setUploadProgress(progress);

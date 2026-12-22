@@ -185,14 +185,16 @@ export default function AboutPage() {
                     <div className="bg-brand-brown-dark rounded-[22px] p-5 md:p-7 text-white">
                         <p className="text-brand-gold text-[11px] font-bold tracking-[0.2em] uppercase mb-1">Our values</p>
                         <h2 className="font-agency text-[23px] md:text-3xl mb-4">The values we live by</h2>
-                        <div className="grid grid-cols-2 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             {values.map((val) => {
                                 const Icon = val.icon;
                                 return (
-                                    <div key={val.title} className="bg-white/5 rounded-2xl p-3.5">
-                                        <Icon className="w-5 h-5 text-brand-gold mb-2" />
-                                        <h3 className="text-[14px] font-bold mb-1">{val.title}</h3>
-                                        <p className="text-[12px] text-white/60 leading-relaxed">{val.text}</p>
+                                    <div key={val.title} className="flex items-start gap-3 bg-white/5 rounded-2xl p-3.5">
+                                        <span className="w-9 h-9 rounded-xl bg-white/10 text-brand-gold flex items-center justify-center shrink-0"><Icon className="w-[18px] h-[18px]" /></span>
+                                        <div className="min-w-0">
+                                            <h3 className="text-[14px] font-bold mb-0.5">{val.title}</h3>
+                                            <p className="text-[12.5px] text-white/60 leading-relaxed">{val.text}</p>
+                                        </div>
                                     </div>
                                 );
                             })}

@@ -9,6 +9,7 @@ import { db, storage } from '@/lib/firebase';
 import { collection } from 'firebase/firestore';
 import { addDoc, serverTimestamp } from '@/lib/adminWrites';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { toJpeg } from '@/lib/imageJpeg';
 // Context
 import { useModal } from '@/context/ModalContext';
 import { safeFileName } from '@/lib/adminUpload';
@@ -91,8 +92,9 @@ export default function CreateFundPage() {
 
             // 1. Upload Cover Image (Only if selected)
             if (imageFile) {
-                const storageRef = ref(storage, `funds/${Date.now()}_${safeFileName(imageFile.name)}`);
-                const uploadTask = uploadBytesResumable(storageRef, imageFile);
+                const jpgImageFile = await toJpeg(imageFile);
+                const storageRef = ref(storage, `funds/${Date.now()}_${safeFileName(jpgImageFile.name)}`);
+                const uploadTask = uploadBytesResumable(storageRef, jpgImageFile);
 
                 await new Promise((resolve, reject) => {
                     uploadTask.on('state_changed', 
