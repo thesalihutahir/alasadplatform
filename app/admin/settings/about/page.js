@@ -67,7 +67,7 @@ export default function AboutSettingsPage() {
         setSaving(true);
         try {
             await setDoc(doc(db, 'general_settings', 'about'), {
-                established: data.established, location: data.location, registration: data.registration,
+                established: data.en.established, location: data.en.location, registration: data.registration,
                 photos: data.photos.map((p) => ({ url: p.url, caption: p.caption || '' })),
                 en: data.en, ha: data.ha, ar: data.ar,
             });
@@ -102,12 +102,8 @@ export default function AboutSettingsPage() {
 
             <fieldset disabled={!editable} className="space-y-4 disabled:opacity-90">
                 {/* Facts shared by all languages */}
-                <Card title="Key facts" hint="Shown in every language. Only publish facts you can confirm.">
-                    <div className="grid sm:grid-cols-3 gap-3">
-                        <Field label="Established" value={data.established} max={LIM.established} onChange={(v) => setTop('established', v)} />
-                        <Field label="Based in" value={data.location} max={LIM.location} onChange={(v) => setTop('location', v)} />
-                        <Field label="Registration" value={data.registration} max={LIM.registration} onChange={(v) => setTop('registration', v)} />
-                    </div>
+                <Card title="Registration" hint="Shown in every language. Only publish facts you can confirm.">
+                    <Field label="Registration number" value={data.registration} max={LIM.registration} onChange={(v) => setTop('registration', v)} />
                 </Card>
 
                 {/* Language tabs */}
@@ -124,6 +120,13 @@ export default function AboutSettingsPage() {
                         <Field label="Tagline" value={t.tagline} max={LIM.tagline} onChange={(v) => setField('tagline', v)} />
                         <Field label="Summary (homepage)" value={t.summary} max={LIM.summary} rows={4} onChange={(v) => setField('summary', v)} />
                         <Field label="Our story" hint="Leave a blank line between paragraphs." value={t.story} max={LIM.story} rows={12} onChange={(v) => setField('story', v)} />
+                    </Card>
+
+                    <Card title="Key facts" hint="Written in this language. Only publish facts you can confirm.">
+                        <div className="grid sm:grid-cols-2 gap-3">
+                            <Field label="Established" value={t.established} max={LIM.established} onChange={(v) => setField('established', v)} />
+                            <Field label="Based in" value={t.location} max={LIM.location} onChange={(v) => setField('location', v)} />
+                        </div>
                     </Card>
 
                     <Card title="Mission and vision">

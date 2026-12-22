@@ -93,10 +93,10 @@ export default function AboutPage() {
                             <Typeset key={lang + t.story} lang={lang} dir={dir} className={`space-y-3 ${rtl ? 'text-[18px] md:text-[19px] leading-[1.85]' : 'text-[15px] md:text-[16px] leading-[1.7]'} text-gray-700 ${textFont}`}>
                                 {paragraphs(t.story).map((p, i) => <p key={i}>{p}</p>)}
                             </Typeset>
-                            <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
-                                <Fact icon={CalendarDays} label={L.est} value={about.established} />
-                                <Fact icon={MapPin} label={L.where} value={about.location} />
-                                <Fact icon={BadgeCheck} label={L.reg} value={about.registration} />
+                            <div className="mt-5 flex flex-wrap gap-2" dir={dir}>
+                                <Fact icon={CalendarDays} label={L.est} value={t.established} rtl={rtl} />
+                                <Fact icon={MapPin} label={L.where} value={t.location} rtl={rtl} />
+                                <Fact icon={BadgeCheck} label={L.reg} value={about.registration} rtl={rtl} latin />
                             </div>
                         </div>
                     </section>
@@ -269,13 +269,13 @@ export default function AboutPage() {
     );
 }
 
-function Fact({ icon: Icon, label, value }) {
+function Fact({ icon: Icon, label, value, rtl, latin }) {
     if (!value) return null;
     return (
-        <span className="inline-flex items-center gap-2 h-9 pl-2 pr-3 rounded-full bg-brand-sand text-[12px]">
-            <Icon className="w-4 h-4 text-brand-gold" />
+        <span className={`inline-flex items-center gap-2 h-9 ps-2.5 pe-3 rounded-full bg-brand-sand ${rtl ? 'font-tajawal text-[13px]' : 'text-[12px]'}`}>
+            <Icon className="w-4 h-4 text-brand-gold shrink-0" />
             <span className="text-gray-400 font-bold">{label}</span>
-            <span className="font-bold text-brand-brown-dark">{value}</span>
+            <bdi dir={latin ? 'ltr' : undefined} className={`font-bold text-brand-brown-dark ${latin ? 'font-lato text-[12px]' : ''}`}>{value}</bdi>
         </span>
     );
 }
