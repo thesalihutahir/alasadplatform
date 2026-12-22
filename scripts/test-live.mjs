@@ -1,7 +1,7 @@
 // Tests for going live on Facebook from the Admin app (key hand-out, who may go live,
 // public status, live control overlay).
 import assert from 'node:assert/strict';
-import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, FACEBOOK_RTMPS } from '../lib/live/service.js';
+import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
 import { splitStreamUrl, makeFacebook, readPreview } from '../lib/live/facebook.js';
 
@@ -269,6 +269,30 @@ await t('private test check: Facebook\'s "received the video signal" counts, ext
   assert.equal(ok.state, 'live'); assert.equal(ok.lowerThird.show, false);
   const p = await testPreview(w.deps, ADMIN);
   assert.equal(p.appSaidLive, true); assert.equal(p.statusError, '');
+});
+
+await t('preview through the website: only Facebook video addresses, absolute addresses, and a clear check', async () => {
+  assert.equal(previewUrlAllowed('https://video.xx.fbcdn.net/v/p.mpd?oh=1'), true);
+  assert.equal(previewUrlAllowed('https://scontent.xx.facebook.com/a'), true);
+  for (const bad of ['http://video.fbcdn.net/a', 'https://evil.com/fbcdn.net', 'https://fbcdn.net.evil.com/a', 'https://u:p@video.fbcdn.net/a', 'https://video.fbcdn.net:8443/a', 'file:///etc/passwd', 'nonsense']) {
+    assert.equal(previewUrlAllowed(bad), false, bad);
+  }
+  const m = absolutizeManifest('<?xml version="1.0"?><MPD type="dynamic"><Period><AdaptationSet><SegmentTemplate media="seg-$Number$.m4s"/></AdaptationSet></Period></MPD>', 'https://video.xx.fbcdn.net/live/abc/preview.mpd?oh=1');
+  assert.match(m, /<MPD type="dynamic"><BaseURL>https:\/\/video\.xx\.fbcdn\.net\/live\/abc\/<\/BaseURL>/);
+  const m2 = absolutizeManifest('<MPD><BaseURL>../x/</BaseURL><Location>p.mpd</Location></MPD>', 'https://video.xx.fbcdn.net/live/abc/preview.mpd');
+  assert.match(m2, /<BaseURL>https:\/\/video\.xx\.fbcdn\.net\/live\/x\/<\/BaseURL>/); assert.match(m2, /<Location>https:\/\/video\.xx\.fbcdn\.net\/live\/abc\/p\.mpd<\/Location>/);
+  const seen = [];
+  const pr = await probePreview('https://video.xx.fbcdn.net/p.mpd', { origin: 'https://www.alasadfoundation.org', fetchImpl: async (u, o) => { seen.push(o.headers.Origin); return { status: 200, headers: new Map([['content-type', 'application/dash+xml']]), text: async () => '<MPD type="dynamic"><BaseURL>https://video-2.xx.fbcdn.net/x/</BaseURL></MPD>' }; } });
+  assert.equal(seen[0], 'https://www.alasadfoundation.org');
+  assert.equal(pr.allowOrigin, ''); assert.equal(pr.isManifest, true); assert.equal(pr.live, true); assert.deepEqual(pr.segmentHosts, ['video-2.xx.fbcdn.net']);
+  assert.equal((await probePreview('https://evil.com/a')).ok, false);
+  const w = world();
+  w.deps.facebook = { createLive: async () => ({ id: 'T', server: 's/', key: 'k', link: '' }), setTitle: async () => {}, endLive: async () => {}, deleteLive: async () => {} };
+  await updateConfig(w.deps, SUPER, { allowed: ['a1'] });
+  await fails(currentTest(w.deps, ADMIN), 'no_test');
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'T', test: true });
+  assert.equal((await currentTest(w.deps, ADMIN)).id, 'T');
+  await fails(currentTest(w.deps, OTHER), 'forbidden');
 });
 
 await t('Facebook helper: a refused detailed check falls back to the basics', async () => {
