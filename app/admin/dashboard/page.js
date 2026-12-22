@@ -6,9 +6,10 @@ import { collection, query, where, getCountFromServer, getAggregateFromServer, s
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { getStats, getAudit } from '@/lib/adminApi';
+import ActivityDetails from '@/components/admin/ActivityDetails';
 import {
     FileText, Newspaper, FlaskConical, BookOpen, CalendarDays, Video, Mic, Radio, Book, Image as ImageIcon,
-    PenSquare, Upload, PlusCircle, Mail, Users, Handshake, Heart, ArrowRight, ShieldCheck, Activity, Clock, AlertTriangle,
+    PenSquare, Upload, PlusCircle, Mail, Users, Handshake, Heart, ArrowRight, ShieldCheck, Activity, Clock, AlertTriangle, ChevronRight,
 } from 'lucide-react';
 
 const TYPES = [
@@ -49,6 +50,7 @@ export default function DashboardPage() {
     const [stats, setStats] = useState(null);
     const [statsError, setStatsError] = useState('');
     const [activity, setActivity] = useState(null);
+    const [openEntry, setOpenEntry] = useState(null);
     const [attention, setAttention] = useState(null);
     const [donations, setDonations] = useState(null);
 
@@ -149,11 +151,15 @@ export default function DashboardPage() {
                     {activity === null ? <div className="space-y-3" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-gray-100" />)}</div>
                         : !activity.length ? <p className="py-6 text-center text-sm text-gray-400">No activity recorded yet.</p>
                         : <ul className="divide-y divide-gray-100">{activity.map((e) => (
-                            <li key={e.id} className="flex items-center gap-3 py-3">
-                                <Clock className="h-4 w-4 flex-shrink-0 text-gray-300" aria-hidden="true" />
-                                <span className="min-w-0 flex-1"><span className="block truncate text-sm text-[#432e16]">{e.summary || e.action}</span><span className="text-[11px] text-gray-400">{e.actorName}</span></span>
-                                <span className="text-[11px] text-gray-400">{relative(e.createdAt)}</span>
+                            <li key={e.id}>
+                                <button type="button" onClick={() => setOpenEntry(e)} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d17600]/40">
+                                    <Clock className="h-4 w-4 flex-shrink-0 text-gray-300" aria-hidden="true" />
+                                    <span className="min-w-0 flex-1"><span className="block truncate text-sm text-[#432e16]">{e.summary || e.action}</span><span className="block truncate text-[11px] text-gray-400">{e.actorName}</span></span>
+                                    <span className="shrink-0 text-[11px] text-gray-400">{relative(e.createdAt)}</span>
+                                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" aria-hidden="true" />
+                                </button>
                             </li>))}</ul>}
+                    <ActivityDetails entry={openEntry} onClose={() => setOpenEntry(null)} />
                 </section>
 
                 <div className="flex min-w-0 flex-col gap-6">

@@ -5,12 +5,12 @@ import { useAuth } from '@/context/AuthContext';
 import { getAudit } from '@/lib/adminApi';
 import PageHeader from '@/components/admin/PageHeader';
 import CustomSelect from '@/components/CustomSelect';
-import Overlay from '@/components/admin/Overlay';
+import ActivityDetails from '@/components/admin/ActivityDetails';
 import ExportMenu from '@/components/admin/ExportMenu';
 import { downloadCsv, downloadPdf } from '@/lib/exportDocs';
 import {
     Activity, LogIn, FileText, Image as ImageIcon, ShieldCheck, Settings, Wallet, ShieldAlert, Cpu, Search,
-    Loader2, X, Download, CheckCircle2, XCircle, AlertTriangle, ChevronRight,
+    Loader2, CheckCircle2, XCircle, AlertTriangle, ChevronRight,
 } from 'lucide-react';
 
 const CATEGORIES = {
@@ -147,38 +147,7 @@ export default function ActivityLogPage() {
             </div>
             <p className="text-center text-[11px] text-gray-400">Times are shown in West Africa Time (WAT).</p>
 
-            {open && (
-                <Overlay layer="drawer" label="Activity details" onClose={() => setOpen(null)}>
-                    <div className="h-full w-full max-w-md overflow-y-auto overscroll-contain bg-white p-5 shadow-2xl sm:p-6">
-                        <div className="mb-5 flex items-center justify-between">
-                            <h2 className="font-agency text-2xl text-[#432e16]">Activity details</h2>
-                            <button onClick={() => setOpen(null)} aria-label="Close" className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"><X className="h-5 w-5" /></button>
-                        </div>
-                        <p className="mb-5 text-sm text-gray-700">{open.summary}</p>
-                        <dl className="space-y-3 text-sm">
-                            {[['When', abs(open.createdAt)], ['Person', `${open.actorName}${open.actorEmail ? ` (${open.actorEmail})` : ''}`], ['Role', ROLE_LABEL[open.actorRole] || open.actorRole],
-                              ['Action', open.action], ['Item', open.entityTitle || '—'], ['Outcome', (OUTCOMES[open.outcome] || OUTCOMES.success).label], ['Reason', open.reason], ['IP address', open.ip], ['Device', open.userAgent]]
-                                .filter(([, v]) => v).map(([k, v]) => (
-                                    <div key={k} className="grid grid-cols-3 gap-2"><dt className="text-xs font-bold uppercase tracking-wider text-gray-400">{k}</dt><dd className="col-span-2 break-words text-gray-700">{v}</dd></div>
-                                ))}
-                        </dl>
-                        {open.changes && Object.keys(open.changes).length > 0 && (
-                            <div className="mt-6">
-                                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-400">What changed</h3>
-                                <ul className="space-y-2">
-                                    {Object.entries(open.changes).map(([field, c]) => (
-                                        <li key={field} className="rounded-xl bg-gray-50 p-3 text-xs">
-                                            <p className="mb-1 font-bold text-[#432e16]">{field}</p>
-                                            <p className="break-words text-red-600/80 line-through decoration-red-300">{String(c.from ?? '—')}</p>
-                                            <p className="break-words text-green-700">{String(c.to ?? '—')}</p>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                    </div>
-                </Overlay>
-            )}
+            <ActivityDetails entry={open} onClose={() => setOpen(null)} />
         </div>
     );
 }
