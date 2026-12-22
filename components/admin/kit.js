@@ -195,11 +195,16 @@ export function AdminLoading() {
  * optional extra content (for example a track list), and every action as one row of buttons.
  * actions: [{ label, icon, onClick, href, external, tone: 'primary'|'dark'|'sand'|'danger' }]
  */
-export function InfoSheet({ open, onClose, image, shape = 'square', kicker, title, chips = [], facts = [], description, children, actions = [], siteHref }) {
+export function InfoSheet({ open, onClose, image, shape = 'square', kicker, title, chips = [], facts = [], description, children, actions = [], siteHref, player }) {
     if (!open) return null;
     const rtl = isArabic(title);
     const coverBox = shape === 'wide' ? 'w-28 aspect-video' : shape === 'book' ? 'w-16 aspect-[2/3]' : 'w-20 h-20';
     const shownFacts = facts.filter((f) => f && f.value !== undefined && f.value !== null && f.value !== '');
+    const labels = chips.filter(Boolean).length > 0 && (
+        <div className={`flex flex-wrap gap-1 ${player ? 'mb-2 mt-1.5' : 'mt-1.5'}`}>
+            {chips.filter(Boolean).map((c) => <span key={c} className="px-2 py-0.5 rounded-full bg-white/12 bg-white/10 text-[10px] font-bold">{c}</span>)}
+        </div>
+    );
     return (
         <Overlay onClose={onClose} layer="sheet" label={title}>
             <div className="ui-sheet bg-[#F8F6F2] w-full md:max-w-xl rounded-t-[28px] md:rounded-[28px] overflow-hidden flex flex-col max-h-[88dvh] shadow-2xl">
@@ -208,24 +213,22 @@ export function InfoSheet({ open, onClose, image, shape = 'square', kicker, titl
                     <div className="relative mx-auto mb-3 h-1 w-10 rounded-full bg-white/30 md:hidden" aria-hidden="true" />
                     <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><X className="w-4 h-4" /></button>
                     <div className="relative flex items-center gap-3.5 pr-10">
-                        {image && (
+                        {image && !player && (
                             <span className={`relative shrink-0 overflow-hidden rounded-xl bg-white/10 ${coverBox}`}>
                                 <Image src={image} alt="" fill sizes="120px" className="object-cover" />
                             </span>
                         )}
                         <div className="min-w-0">
                             {kicker && <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#f0a64a]">{kicker}</p>}
-                            <h2 dir={rtl ? 'rtl' : 'ltr'} className={`text-[18px] md:text-[20px] leading-snug ${rtl ? 'font-tajawal font-bold text-right' : 'font-agency'}`}>{title}</h2>
-                            {chips.filter(Boolean).length > 0 && (
-                                <div className="flex flex-wrap gap-1 mt-1.5">
-                                    {chips.filter(Boolean).map((c) => <span key={c} className="px-2 py-0.5 rounded-full bg-white/12 bg-white/10 text-[10px] font-bold">{c}</span>)}
-                                </div>
-                            )}
+                            {player && labels}
+                            <h2 dir={rtl ? 'rtl' : 'ltr'} className={`${player ? 'text-[16px]' : 'text-[18px] md:text-[20px]'} leading-snug ${rtl ? 'font-tajawal font-bold text-right' : 'font-agency'}`}>{title}</h2>
+                            {!player && labels}
                         </div>
                     </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto overscroll-contain p-3 md:p-4 space-y-3">
+                    {player}
                     {shownFacts.length > 0 && (
                         <dl className="grid grid-cols-2 gap-2">
                             {shownFacts.map((f) => (

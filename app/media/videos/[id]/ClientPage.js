@@ -9,7 +9,7 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Imported Custom Player
 import CustomVideoPlayer, { fmtTime } from '@/components/CustomVideoPlayer';
-import { DetailHeader, InfoStrip, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
+import { VideoHeader, InfoStrip, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
 // Firebase
 import { db } from '@/lib/firebase';
 import { doc, collection, query, where, orderBy, limit } from 'firebase/firestore';
@@ -129,15 +129,15 @@ export default function WatchVideoPage({ initial = null }) {
 
             <main className="flex-grow">
                 {/* Video pages lead with the player: people come to watch, so the player takes the place of the cover. */}
-                <DetailHeader
+                <VideoHeader
                     backHref={playlistId ? `/media/videos/playlists/${playlistId}` : '/media/videos'} backLabel={playlistId ? 'Playlist' : 'Videos'}
-                    backdrop={video.thumbnail || '/fallback.webp'} coverShape="wide"
-                    top={<CustomVideoPlayer src={video.videoFile?.key ? `/api/video/videos/${video.id}` : undefined} videoId={video.videoId} thumbnail={video.thumbnail} title={video.title}
-                        next={nextVideo ? { href: `/media/videos/${nextVideo.id}`, title: nextVideo.title, image: nextVideo.thumbnail } : null} />}
+                    backdrop={video.thumbnail || '/fallback.webp'}
                     chips={[video.category, video.playlist ? 'Series' : null]}
                     title={video.title}
-                    meta={video.playlist ? (playlistId ? <Link href={`/media/videos/playlists/${playlistId}`} className="hover:text-brand-gold">{video.playlist}</Link> : video.playlist) : null}
-                />
+                    meta={video.playlist ? (playlistId ? <Link href={`/media/videos/playlists/${playlistId}`} className="hover:text-brand-gold">{video.playlist}</Link> : video.playlist) : null}>
+                    <CustomVideoPlayer src={video.videoFile?.key ? `/api/video/videos/${video.id}` : undefined} videoId={video.videoId} thumbnail={video.thumbnail} title={video.title}
+                        next={nextVideo ? { href: `/media/videos/${nextVideo.id}`, title: nextVideo.title, image: nextVideo.thumbnail } : null} />
+                </VideoHeader>
 
                 <InfoStrip facts={[{ icon: Calendar, label: formatDate(video.date) }, { icon: Clock, label: video.videoFile?.duration ? fmtTime(video.videoFile.duration) : '' }]}>
                     {video.videoFile?.key && (

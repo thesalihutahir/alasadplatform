@@ -9,7 +9,7 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Imported Custom Player (Reused for consistent look)
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
-import { DetailHeader, InfoStrip, LikeButton, ShareButton, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
+import { VideoHeader, InfoStrip, LikeButton, ShareButton, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
 // Firebase
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment, collection, query, where, orderBy, limit, addDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
@@ -290,15 +290,15 @@ export default function PodcastPlayPage({ initial = null }) {
             <Header />
 
             <main className="flex-grow">
-                <DetailHeader
+                <VideoHeader
                     backHref={playlistId ? `/media/podcasts/shows/${playlistId}` : '/media/podcasts'} backLabel={playlistId ? 'Show' : 'Podcasts'}
-                    backdrop={episode.thumbnail || '/fallback.webp'} coverShape="wide"
-                    top={<CustomVideoPlayer src={episode.videoFile?.key ? `/api/video/podcasts/${episode.id}` : undefined} videoId={episode.videoId} thumbnail={episode.thumbnail} title={episode.title}
-                        next={nextEpisode ? { href: `/media/podcasts/play/${nextEpisode.id}`, title: nextEpisode.title, image: nextEpisode.thumbnail } : null} />}
+                    backdrop={episode.thumbnail || '/fallback.webp'}
                     chips={[episode.category, episode.show ? 'Podcast' : null]}
                     title={episode.title}
-                    meta={episode.show ? (playlistId ? <Link href={`/media/podcasts/shows/${playlistId}`} className="hover:text-brand-gold">{episode.show}</Link> : episode.show) : null}
-                />
+                    meta={episode.show ? (playlistId ? <Link href={`/media/podcasts/shows/${playlistId}`} className="hover:text-brand-gold">{episode.show}</Link> : episode.show) : null}>
+                    <CustomVideoPlayer src={episode.videoFile?.key ? `/api/video/podcasts/${episode.id}` : undefined} videoId={episode.videoId} thumbnail={episode.thumbnail} title={episode.title}
+                        next={nextEpisode ? { href: `/media/podcasts/play/${nextEpisode.id}`, title: nextEpisode.title, image: nextEpisode.thumbnail } : null} />
+                </VideoHeader>
 
                 <InfoStrip facts={[
                     { icon: Calendar, label: formatDate(episode.date) },

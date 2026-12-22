@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, Heart, Share2, Check, Search, ArrowUpDown, ChevronRight } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment } from 'firebase/firestore';
+import { PLAYER_WIDTH } from '@/components/site/playerWidth';
 import Typeset from '@/components/site/Typeset';
 
 const isArabic = (t) => /[\u0600-\u06FF]/.test(t || '');
@@ -56,6 +57,40 @@ export function DetailHeader({ backHref, backLabel = 'Back', cover, coverShape =
                             {children && <div className="mt-4 md:mt-6">{children}</div>}
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/** Dark card for a video: back button and labels, the title at reading size, then the player. */
+export function VideoHeader({ backHref, backLabel, chips = [], title, meta, backdrop, children }) {
+    const rtl = isArabic(title);
+    return (
+        <div className="px-5 md:px-8 pt-3 md:pt-6">
+            <div className="ui-rise relative max-w-5xl mx-auto overflow-hidden rounded-[28px] bg-brand-brown-dark text-white">
+                {backdrop && (
+                    <div className="absolute inset-0" aria-hidden="true">
+                        <Image src={backdrop} alt="" fill sizes="100vw" className="object-cover opacity-25 blur-2xl scale-110" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-[#2B1D0D]/40 via-brand-brown-dark/80 to-brand-brown-dark" />
+                    </div>
+                )}
+                <div className="relative p-3 md:px-10 md:py-6">
+                    <div className={`mx-auto w-full px-1 md:px-0 ${PLAYER_WIDTH}`}>
+                        <div className="flex items-center justify-between gap-3">
+                            <Link href={backHref} className="inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-white/80 hover:bg-white/20 text-[11px] font-bold transition-colors">
+                                <ArrowLeft className="w-3.5 h-3.5" /> {backLabel}
+                            </Link>
+                            <div className="flex flex-wrap justify-end gap-1.5">
+                                {chips.filter(Boolean).map((c, i) => <span key={c} className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${i === 0 ? 'bg-brand-gold text-white' : 'bg-white/10 text-white/85'}`}>{c}</span>)}
+                            </div>
+                        </div>
+                        <div dir={rtl ? 'rtl' : 'ltr'} className="mb-3 mt-3 text-start">
+                            <h1 className={`text-[16px] leading-[1.35] ${rtl ? 'font-tajawal font-bold' : 'font-agency'}`}>{title}</h1>
+                            {meta && <div className="mt-0.5 text-[12px] text-white/60">{meta}</div>}
+                        </div>
+                    </div>
+                    {children}
                 </div>
             </div>
         </div>
