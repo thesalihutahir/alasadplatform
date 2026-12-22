@@ -57,24 +57,24 @@ export default function FAQPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pt-16 md:pt-24 pb-20 px-6">
+            <main className="flex-grow pt-16 md:pt-24 pb-10 px-6 md:pb-20">
 
                 {/* Page Title */}
-                <div className="max-w-4xl mx-auto text-center mb-16">
+                <div className="max-w-4xl mx-auto text-center mb-8 md:mb-16">
                     <div className="inline-flex items-center justify-center p-3 bg-brand-sand/50 rounded-full mb-4 text-brand-brown-dark">
                         <HelpCircle className="w-6 h-6" />
                     </div>
-                    <h1 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark mb-4">Frequently Asked Questions</h1>
+                    <h1 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark mb-4">Frequently Asked Questions</h1>
                     <p className="font-lato text-brand-brown text-base md:text-xl max-w-2xl mx-auto">
                         Everything you need to know about our mission, programs, and how you can be part of the change.
                     </p>
                 </div>
 
                 {/* Search Bar (Visual Only) */}
-                <div className="max-w-xl mx-auto mb-16 relative">
+                <div className="max-w-xl mx-auto mb-8 relative md:mb-16">
                     <input 
                         type="text" 
                         placeholder="Search for answers..." 
@@ -83,7 +83,7 @@ export default function FAQPage() {
                     <Search className="absolute left-4 top-4 text-gray-400 w-5 h-5" />
                 </div>
 
-                <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-12 lg:gap-20">
+                <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-7 lg:gap-20">
                     
                     {/* LEFT COLUMN: Sidebar Navigation (Desktop) */}
                     <div className="hidden lg:block lg:w-1/4">
@@ -105,7 +105,7 @@ export default function FAQPage() {
                     <div className="lg:w-3/4 space-y-12">
                         {faqs.map((section) => (
                             <div key={section.id} id={section.id} className="scroll-mt-32">
-                                <h2 className="font-agency text-2xl md:text-3xl text-brand-gold uppercase tracking-widest mb-6 border-b border-gray-100 pb-2">
+                                <h2 className="font-agency text-[21px] md:text-3xl text-brand-gold uppercase tracking-widest mb-6 border-b border-gray-100 pb-2">
                                     {section.category}
                                 </h2>
                                 <div className="space-y-4">
@@ -130,9 +130,9 @@ export default function FAQPage() {
                 </div>
 
                 {/* Still have questions? */}
-                <div className="text-center mt-20 md:mt-32 bg-brand-sand/30 rounded-3xl p-8 md:p-12 max-w-3xl mx-auto">
+                <div className="text-center mt-10 md:mt-32 bg-brand-sand/30 rounded-3xl p-5 md:p-12 max-w-3xl mx-auto">
                     <MessageCircle className="w-10 h-10 text-brand-brown-dark mx-auto mb-4" />
-                    <h3 className="font-agency text-2xl md:text-3xl text-brand-brown-dark mb-2">Still have questions?</h3>
+                    <h3 className="font-agency text-[21px] md:text-3xl text-brand-brown-dark mb-2">Still have questions?</h3>
                     <p className="font-lato text-sm md:text-base text-brand-brown mb-6">Can't find the answer you're looking for? Please chat to our friendly team.</p>
                     <a href="/contact" className="inline-block px-8 py-3 bg-brand-brown-dark text-white font-agency text-lg rounded-full hover:bg-brand-gold transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1">
                         Contact Support

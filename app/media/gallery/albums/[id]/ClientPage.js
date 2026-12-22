@@ -135,10 +135,10 @@ export default function ViewAlbumPage() {
     if (loading) return <Loader size="lg" className="h-screen bg-brand-sand" />;
     if (!album) return null;
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pb-20">
+            <main className="flex-grow pb-10 md:pb-20">
                 
                 {/* 1. IMMERSIVE HEADER SECTION */}
                 <div className="relative w-full bg-brand-brown-dark overflow-hidden">
@@ -185,7 +185,7 @@ export default function ViewAlbumPage() {
                                     </span>
                                 </div>
 
-                                <h1 className="font-agency text-3xl md:text-5xl lg:text-6xl font-bold mb-4 leading-tight">
+                                <h1 className="font-agency text-[26px] md:text-5xl lg:text-6xl font-bold mb-4 leading-tight">
                                     {album.title}
                                 </h1>
 
@@ -208,7 +208,7 @@ export default function ViewAlbumPage() {
                         
                         {/* Header & Search */}
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-gray-100 pb-6">
-                            <h2 className="font-agency text-3xl text-brand-brown-dark">
+                            <h2 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">
                                 Album Photos
                             </h2>
                             <div className="relative w-full md:w-72">
@@ -258,7 +258,7 @@ export default function ViewAlbumPage() {
                                 })}
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+                            <div className="flex flex-col items-center justify-center py-10 text-gray-400 md:py-20">
                                 <ImageIcon className="w-12 h-12 mb-4 opacity-20" />
                                 <p className="font-bold">No photos found.</p>
                                 <p className="text-xs">This album might be empty.</p>

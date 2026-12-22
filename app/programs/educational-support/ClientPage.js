@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -50,41 +51,19 @@ export default function EducationalSupportPage() {
     const otherPrograms = programs.filter(p => p.status !== 'Active');
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato text-brand-brown-dark">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION (High Contrast) */}
-                <section className="relative h-[60vh] min-h-[500px] w-full flex items-center justify-center overflow-hidden bg-black mb-20">
-                    <Image
-                        src="/images/heroes/programs-educational-support-hero.webp" 
-                        alt="Educational Support"
-                        fill
-                        className="object-cover object-center opacity-60" 
-                        priority
-                    />
-                    {/* Darker Gradient Overlay for Maximum Text Pop */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/30"></div>
-                    
-                    <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/30 bg-white/10 backdrop-blur-md text-brand-gold text-xs font-bold uppercase tracking-widest mb-6 shadow-lg">
-                            <BookOpen className="w-4 h-4" /> Core Pillar
-                        </div>
-                        <h1 className="font-agency text-5xl md:text-7xl lg:text-8xl text-white mb-6 leading-none drop-shadow-2xl">
-                            Educational Support
-                        </h1>
-                        <p className="font-lato text-white text-lg md:text-2xl max-w-3xl mx-auto leading-relaxed font-light drop-shadow-md opacity-95">
-                            Building a generation grounded in faith, pursuing academic excellence, and equipped for the modern world.
-                        </p>
-                    </div>
-                </section>
+                <DarkHero image="/images/heroes/programs-educational-support-hero.webp" title={"Educational Support"} subtitle={"Building a generation grounded in faith, pursuing academic excellence, and equipped for the modern world."} badge="Program pillar" />
 
                 {/* 2. AIMS & OBJECTIVES */}
                 <section className="px-6 md:px-12 lg:px-24 mb-24 md:mb-32">
-                    <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                    <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 items-center">
                         <div className="space-y-8">
-                            <h2 className="font-agency text-3xl md:text-5xl lg:text-6xl text-brand-brown-dark leading-[0.9]">
+                            <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark leading-[0.9]">
                                 Cultivating Minds,<br />
                                 <span className="text-brand-gold">Nurturing Souls.</span>
                             </h2>
@@ -114,7 +93,7 @@ export default function EducationalSupportPage() {
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
                             <div className="absolute bottom-8 left-8 text-white max-w-sm">
-                                <p className="font-agency text-3xl mb-2">Excellence in Action</p>
+                                <p className="font-agency text-[26px] mb-2 md:text-3xl">Excellence in Action</p>
                                 <p className="text-sm opacity-90 leading-relaxed">Empowering tomorrow's leaders through holistic education.</p>
                             </div>
                         </div>
@@ -123,17 +102,17 @@ export default function EducationalSupportPage() {
 
                 {/* 3. DYNAMIC PROGRAMS LIST (Active - Beautiful Cards) */}
                 <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto mb-24">
-                    <div className="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-gray-100 pb-6">
+                    <div className="flex flex-col md:flex-row justify-between items-end mb-7 border-b border-gray-100 pb-6 md:mb-12">
                         <div>
                             <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-2 block">Current Projects</span>
-                            <h3 className="font-agency text-4xl md:text-5xl text-brand-brown-dark">
+                            <h3 className="font-agency text-[28px] md:text-5xl text-brand-brown-dark">
                                 Active Initiatives
                             </h3>
                         </div>
                     </div>
 
                     {loading ? (
-                        <div className="flex justify-center py-20"><Loader size="md" /></div>
+                        <div className="flex justify-center py-10 md:py-20"><Loader size="md" /></div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
                             {/* ACTIVE PROGRAMS GRID */}
@@ -165,8 +144,8 @@ export default function EducationalSupportPage() {
                                         </div>
 
                                         {/* Content Section */}
-                                        <div className="p-8 flex flex-col flex-grow">
-                                            <h4 className="font-agency text-3xl text-brand-brown-dark mb-4 leading-tight group-hover:text-brand-gold transition-colors">
+                                        <div className="p-5 flex flex-col flex-grow md:p-8">
+                                            <h4 className="font-agency text-[26px] text-brand-brown-dark mb-4 leading-tight group-hover:text-brand-gold transition-colors md:text-3xl">
                                                 {program.title}
                                             </h4>
 
@@ -191,7 +170,7 @@ export default function EducationalSupportPage() {
                                     </div>
                                 ))
                             ) : (
-                                <div className="col-span-2 text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+                                <div className="col-span-2 text-center py-10 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 md:py-20">
                                     <p className="text-gray-400 font-agency text-xl">No active educational programs at the moment.</p>
                                 </div>
                             )}
@@ -201,10 +180,10 @@ export default function EducationalSupportPage() {
 
                 {/* 4. UPCOMING / COMPLETED (Grid) */}
                 {!loading && otherPrograms.length > 0 && (
-                    <section className="px-6 md:px-12 lg:px-24 mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-20">
-                        <div className="text-center mb-16">
+                    <section className="px-6 md:px-12 lg:px-24 mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-10 md:pt-20">
+                        <div className="text-center mb-8 md:mb-16">
                             <span className="text-gray-400 text-xs font-bold tracking-[0.2em] uppercase mb-3 block">Archive & Planning</span>
-                            <h3 className="font-agency text-2xl md:text-4xl text-brand-brown-dark">
+                            <h3 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark">
                                 Upcoming & Past Projects
                             </h3>
                         </div>
@@ -234,22 +213,22 @@ export default function EducationalSupportPage() {
                 )}
 
                 {/* 5. IMPACT STATS */}
-                <section className="py-24 bg-brand-sand/30 border-y border-brand-gold/10">
-                    <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 text-center divide-y md:divide-y-0 md:divide-x divide-brand-brown-dark/10">
+                <section className="py-12 bg-brand-sand/30 border-y border-brand-gold/10 md:py-24">
+                    <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-7 text-center divide-y md:divide-y-0 md:divide-x divide-brand-brown-dark/10 md:gap-12">
                         <div className="pb-8 md:pb-0">
-                            <h3 className="font-agency text-6xl md:text-7xl text-brand-gold mb-2">500+</h3>
+                            <h3 className="font-agency text-4xl md:text-7xl text-brand-gold mb-2">500+</h3>
                             <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
                                 Students Enrolled
                             </p>
                         </div>
                         <div className="py-8 md:py-0">
-                            <h3 className="font-agency text-6xl md:text-7xl text-brand-gold mb-2">30+</h3>
+                            <h3 className="font-agency text-4xl md:text-7xl text-brand-gold mb-2">30+</h3>
                             <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
                                 Huffaz Graduated
                             </p>
                         </div>
                         <div className="pt-8 md:pt-0">
-                            <h3 className="font-agency text-6xl md:text-7xl text-brand-gold mb-2">100%</h3>
+                            <h3 className="font-agency text-4xl md:text-7xl text-brand-gold mb-2">100%</h3>
                             <p className="font-lato text-brand-brown-dark text-sm uppercase tracking-widest font-bold opacity-80">
                                 Commitment to Excellence
                             </p>
@@ -259,14 +238,14 @@ export default function EducationalSupportPage() {
 
                 {/* 6. CTA */}
                 <section className="px-6 my-24">
-                    <div className="max-w-5xl mx-auto bg-brand-brown-dark rounded-[3rem] p-10 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
+                    <div className="max-w-5xl mx-auto bg-brand-brown-dark rounded-[3rem] p-6 md:p-16 text-center text-white relative overflow-hidden shadow-2xl">
                         {/* Background Deco */}
                         <div className="absolute top-0 left-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl -ml-20 -mt-20 pointer-events-none"></div>
                         <div className="absolute bottom-0 right-0 w-64 h-64 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-20 -mb-20 pointer-events-none"></div>
 
                         <Award className="w-16 h-16 text-brand-gold mx-auto mb-8 animate-bounce-slow" />
                         
-                        <h3 className="font-agency text-3xl md:text-5xl mb-4 relative z-10">Sponsor Knowledge</h3>
+                        <h3 className="font-agency text-[26px] md:text-5xl mb-4 relative z-10">Sponsor Knowledge</h3>
                         <p className="font-lato text-base md:text-xl text-white/80 mb-8 relative z-10 italic">
                             "He who follows a path in pursuit of knowledge, Allah will make the path to Paradise easy for him."
                         </p>

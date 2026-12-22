@@ -118,18 +118,18 @@ export default function WatchVideoPage({ initial = null }) {
         });
     };
 
-    if (loading) return <div className="min-h-screen flex flex-col bg-white"><Header /><div className="flex-grow flex items-center justify-center"><Loader size="lg" /></div><Footer /></div>;
-    if (!video) return <div className="min-h-screen flex flex-col bg-white"><Header /><div className="flex-grow flex flex-col items-center justify-center text-center p-6"><h2 className="text-2xl font-bold text-gray-400">Video Not Found</h2><Link href="/media/videos" className="mt-4 text-brand-gold hover:underline">Return to Library</Link></div><Footer /></div>;
+    if (loading) return <div className="min-h-screen flex flex-col bg-brand-sand"><Header /><div className="flex-grow flex items-center justify-center"><Loader size="lg" /></div><Footer /></div>;
+    if (!video) return <div className="min-h-screen flex flex-col bg-brand-sand"><Header /><div className="flex-grow flex flex-col items-center justify-center text-center p-6"><h2 className="text-2xl font-bold text-gray-400">Video Not Found</h2><Link href="/media/videos" className="mt-4 text-brand-gold hover:underline">Return to Library</Link></div><Footer /></div>;
 
     const dir = getDir(video.title);
     return (
         <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-lato">
             <Header />
 
-            <main className="flex-grow pb-24">
+            <main className="flex-grow pb-12 md:pb-24">
 
                 {/* 1. HERO BACKGROUND SECTION */}
-                <div className="relative w-full bg-brand-brown-dark pt-12 pb-32 lg:pb-48 px-4 overflow-hidden">
+                <div className="relative w-full bg-brand-brown-dark pt-12 pb-14 lg:pb-48 px-4 overflow-hidden">
                     {/* Fallback Overlay Image with Low Opacity */}
                     <div className="absolute inset-0 z-0">
                         <Image
@@ -157,7 +157,7 @@ export default function WatchVideoPage({ initial = null }) {
                 <div className="max-w-[1200px] mx-auto px-4 md:px-8 lg:px-12 relative z-20 -mt-24 lg:-mt-40">
 
                     {/* A) TOP ROW: PLAYER & DESKTOP UP NEXT */}
-                    <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-stretch mb-12">
+                    <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-stretch mb-7 md:mb-12">
 
                         {/* CUSTOM PLAYER WRAPPER */}
                         <div className={`w-full ${nextVideo ? 'lg:w-[65%]' : 'lg:max-w-[854px] mx-auto'}`}>
@@ -210,7 +210,7 @@ export default function WatchVideoPage({ initial = null }) {
 
                         {/* LEFT: VIDEO INFO */}
                         <div className="lg:col-span-8">
-                            <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm h-full" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
+                            <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm h-full md:p-8" dir={dir} lang={(dir) === 'rtl' ? 'ar' : undefined}>
                                 {/* Control Strip */}
                                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-6" dir="ltr">
                                     <div className="flex items-center gap-3">
@@ -340,6 +340,7 @@ export default function WatchVideoPage({ initial = null }) {
                                                             </h4>
                                                             <button 
                                                                 onClick={(e) => toggleExpand(e, rel.id)}
+                                                                aria-label="Show full title"
                                                                 className="absolute right-0 top-0 p-0.5 text-gray-300 hover:text-brand-gold transition-colors"
                                                             >
                                                                 {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}

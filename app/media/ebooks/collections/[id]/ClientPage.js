@@ -99,10 +99,10 @@ export default function ViewCollectionPage() {
     // Use 'category' field for language check
     const isArabic = colData.category === 'Arabic'; 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pb-20">
+            <main className="flex-grow pb-10 md:pb-20">
                 
                 {/* 1. IMMERSIVE HEADER SECTION */}
                 <div className="relative w-full bg-brand-brown-dark overflow-hidden">
@@ -194,7 +194,7 @@ export default function ViewCollectionPage() {
                         
                         {/* Header & Search */}
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-gray-100 pb-6">
-                            <h2 className="font-agency text-3xl text-brand-brown-dark">
+                            <h2 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">
                                 Books in this Set
                             </h2>
                             <div className="relative w-full md:w-72">
@@ -265,7 +265,7 @@ export default function ViewCollectionPage() {
                                 ))}
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+                            <div className="flex flex-col items-center justify-center py-10 text-gray-400 md:py-20">
                                 <Book className="w-12 h-12 mb-4 opacity-20" />
                                 <p className="font-bold">No books found.</p>
                                 <p className="text-xs">Try searching for something else.</p>

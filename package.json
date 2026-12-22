@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "predev": "node scripts/copy-pdf-worker.mjs",
     "build": "next build",
+    "prebuild": "node scripts/copy-pdf-worker.mjs",
     "start": "next start",
     "lint": "eslint .",
     "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs"

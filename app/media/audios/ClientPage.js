@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 import { db } from '@/lib/firebase';
 import { collection, orderBy, query, doc, updateDoc, increment } from 'firebase/firestore';
@@ -149,41 +150,24 @@ const handleDownload = async (e, audioItem) => {
     const visibleAudios = sortedAudios.slice(0, visibleCount);
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pb-20">
+            <main className="flex-grow pb-10 md:pb-20">
                 {/* 1. HERO SECTION */}
-                <section className="relative h-[220px] w-full overflow-hidden bg-brand-brown-dark mb-12">
-                    <Image
-                        src="/images/heroes/media-audios-hero.webp"
-                        alt="Audio Library"
-                        fill
-                        className="object-cover object-center opacity-20"
-                        priority
-                    />
-                    <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-6 z-10">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm text-brand-gold text-[10px] font-bold uppercase tracking-widest mb-3">
-                            <Headphones className="w-3 h-3" /> Audio Archive
-                        </div>
-                        <h1 className="font-agency text-4xl md:text-5xl text-white mb-2 leading-none">Audio Library</h1>
-                        <p className="font-lato text-white/60 text-sm md:text-base max-w-xl">
-                            Listen to sermons, tafsir, and educational series on the go.
-                        </p>
-                    </div>
-                </section>
+                <DarkHero image="/images/heroes/media-audios-hero.webp" title={"Audio Library"} subtitle={"Listen to sermons, tafsir, and educational series on the go."} badge="Audio Archive" />
 
                 {loading ? (
-                    <div className="flex justify-center items-center py-20">
+                    <div className="flex justify-center items-center py-10 md:py-20">
                         <Loader size="md" />
                     </div>
                 ) : (
                     <>
                         {/* 2. SERIES SHELF */}
                         {filteredSeries.length > 0 && (
-                            <section className="px-6 md:px-12 lg:px-24 mb-16 border-b border-gray-100 pb-12">
+                            <section className="px-5 md:px-12 lg:px-24 mb-6 border-b border-gray-100 pb-6 md:pb-12 md:mb-16">
                                 <div className="flex items-center justify-between mb-6">
-                                    <h2 className="font-agency text-2xl text-brand-brown-dark">Featured Series</h2>
+                                    <h2 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">Featured Series</h2>
                                     <Link
                                         href="/media/audios/series"
                                         className="text-xs font-bold text-gray-500 hover:text-brand-gold transition-colors flex items-center gap-1"
@@ -223,7 +207,7 @@ const handleDownload = async (e, audioItem) => {
                             </section>
                         )}
 {/* 3. CONTROL BAR */}
-                        <section className="px-6 md:px-12 lg:px-24 mb-12 flex flex-col lg:flex-row gap-12 items-start">
+                        <section className="px-6 md:px-12 lg:px-24 mb-7 flex flex-col lg:flex-row gap-5 items-start md:mb-12 md:gap-12">
                             {/* LEFT RAIL */}
                             <div className="w-full lg:w-[280px] lg:sticky lg:top-24 flex-shrink-0 space-y-8">
                                 <div>
@@ -272,7 +256,7 @@ const handleDownload = async (e, audioItem) => {
                             <div className="flex-grow w-full">
                                 {/* Header Row */}
                                 <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-                                    <h2 className="font-agency text-2xl text-brand-brown-dark">Recent Uploads</h2>
+                                    <h2 className="font-agency text-[21px] text-brand-brown-dark md:text-2xl">Recent Uploads</h2>
                                     <button
                                         onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
                                         className="flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-brand-brown-dark transition-colors"
@@ -335,6 +319,7 @@ const handleDownload = async (e, audioItem) => {
 
                                                             <button
                                                                 onClick={(e) => toggleExpand(e, audio.id)}
+                                                                aria-label="Show full title"
                                                                 className="absolute right-0 top-0 p-1 text-gray-300 hover:text-brand-gold transition-colors"
                                                             >
                                                                 {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -355,7 +340,7 @@ const handleDownload = async (e, audioItem) => {
                                         })}
                                     </div>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-center">
+                                    <div className="flex flex-col items-center justify-center py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-center md:py-16">
                                         <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-3 shadow-sm text-gray-300">
                                             <Search className="w-5 h-5" />
                                         </div>

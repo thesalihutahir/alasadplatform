@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import CustomSelect from '@/components/CustomSelect'; 
 import { useModal } from '@/context/ModalContext'; 
 // Firebase
@@ -142,43 +143,22 @@ export default function ContactPage() {
     // Dynamic Map URL
     const mapEmbedUrl = `https://maps.google.com/maps?q=${contactInfo.mapLatitude},${contactInfo.mapLongitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato text-brand-brown-dark">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
             <Header />
 
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="relative h-[50vh] min-h-[400px] w-full flex items-center justify-center overflow-hidden bg-brand-brown-dark">
-                    <Image
-                        src="/images/heroes/contact-hero.webp"
-                        alt="Contact Us"
-                        fill
-                        className="object-cover object-center opacity-40 mix-blend-overlay"
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-transparent to-transparent"></div>
-                    
-                    <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
-                        <span className="inline-block py-1 px-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-brand-gold text-xs font-bold uppercase tracking-widest mb-6">
-                            24/7 Support
-                        </span>
-                        <h1 className="font-agency text-5xl md:text-7xl lg:text-8xl text-white mb-6 leading-none drop-shadow-xl">
-                            Get in Touch
-                        </h1>
-                        <p className="font-lato text-white/80 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light">
-                            Have questions, want to get involved, or need media resources? We are here to listen and assist you.
-                        </p>
-                    </div>
-                </section>
+                <DarkHero image="/images/heroes/contact-hero.webp" title={"Get in Touch"} subtitle={"Have questions, want to get involved, or need media resources? We are here to listen and assist you."} badge="Contact" />
 
                 {/* 2. CONTACT INFO & FORM GRID */}
-                <section className="px-6 md:px-12 lg:px-24 py-16 md:py-24 max-w-7xl mx-auto -mt-20 relative z-20">
-                    <div className="flex flex-col lg:flex-row gap-12 lg:gap-20">
+                <section className="px-6 md:px-12 lg:px-24 py-10 md:py-24 max-w-7xl mx-auto relative z-20">
+                    <div className="flex flex-col lg:flex-row gap-7 lg:gap-20">
 
                         {/* LEFT: Contact Information & Map */}
                         <div className="flex-1 space-y-8">
-                            <div className="bg-white p-8 md:p-10 rounded-3xl border border-gray-100 shadow-xl">
-                                <h2 className="font-agency text-3xl text-brand-brown-dark mb-8 border-b border-gray-100 pb-4">Contact Information</h2>
+                            <div className="bg-white p-5 md:p-10 rounded-3xl border border-gray-100 shadow-xl">
+                                <h2 className="font-agency text-[26px] text-brand-brown-dark mb-8 border-b border-gray-100 pb-4 md:text-3xl">Contact Information</h2>
                                 <div className="space-y-8">
                                     <div className="flex items-start gap-5 group">
                                         <div className="w-12 h-12 rounded-2xl bg-brand-sand flex items-center justify-center text-brand-gold shadow-inner mt-1 flex-shrink-0 group-hover:bg-brand-gold group-hover:text-white transition-colors duration-300"><MapPin className="w-6 h-6" /></div>
@@ -223,8 +203,8 @@ export default function ContactPage() {
                         </div>
 
                         {/* RIGHT: Contact Form */}
-                        <div className="flex-1 bg-white rounded-3xl shadow-2xl p-8 md:p-12 border-t-8 border-brand-gold h-fit relative">
-                            <h2 className="font-agency text-2xl md:text-4xl text-brand-brown-dark mb-6">Send us a Message</h2>
+                        <div className="flex-1 bg-white rounded-3xl shadow-2xl p-5 md:p-12 border-t-8 border-brand-gold h-fit relative">
+                            <h2 className="font-agency text-[21px] md:text-4xl text-brand-brown-dark mb-6">Send us a Message</h2>
                             <form onSubmit={handleFormSubmit} className="space-y-6 relative">
                                 {guard.element}
                                 <div><label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Full Name</label><input type="text" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-brand-brown-dark focus:outline-none focus:ring-2 focus:ring-brand-gold/50 transition-all focus:border-brand-gold" placeholder="Enter your name" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} required /></div>
@@ -246,10 +226,10 @@ export default function ContactPage() {
                     </div>
                 </section>
                 {/* 3. MEDIA TEAM (Redesigned Cards) */}
-                <section className="px-6 md:px-12 lg:px-24 mb-16 md:mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-20">
-                    <div className="text-center mb-16">
+                <section className="px-6 md:px-12 lg:px-24 mb-8 md:mb-24 max-w-7xl mx-auto border-t border-gray-100 pt-10 md:pt-20">
+                    <div className="text-center mb-8 md:mb-16">
                         <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-3 block">Behind the Scenes</span>
-                        <h2 className="font-agency text-4xl md:text-5xl text-brand-brown-dark">Our Media Team</h2>
+                        <h2 className="font-agency text-[28px] md:text-5xl text-brand-brown-dark">Our Media Team</h2>
                         <div className="w-24 h-1 bg-brand-gold mx-auto mt-6 rounded-full"></div>
                     </div>
 
@@ -270,7 +250,7 @@ export default function ContactPage() {
                                                 />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                                    <span className="font-agency text-4xl opacity-20">PHOTO</span>
+                                                    <span className="font-agency text-[28px] opacity-20 md:text-4xl">PHOTO</span>
                                                 </div>
                                             )}
                                             
@@ -288,7 +268,7 @@ export default function ContactPage() {
                                             
                                             {/* Name Overlay */}
                                             <div className="absolute bottom-0 left-0 w-full p-6 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                                                <h3 className="font-agency text-2xl leading-none text-shadow-sm">{member.name}</h3>
+                                                <h3 className="font-agency text-[21px] leading-none text-shadow-sm md:text-2xl">{member.name}</h3>
                                             </div>
                                         </div>
 
@@ -322,7 +302,7 @@ export default function ContactPage() {
                                     </div>
                                 ))
                             ) : (
-                                <div className="col-span-4 py-16 text-center bg-gray-50 rounded-3xl border border-dashed border-gray-200">
+                                <div className="col-span-4 py-10 text-center bg-gray-50 rounded-3xl border border-dashed border-gray-200 md:py-16">
                                     <p className="text-gray-400 font-agency text-xl">Media team directory is being updated.</p>
                                 </div>
                             )}

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown'; 
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -16,8 +17,11 @@ import { getDoc, getDocs } from '@/lib/publicReads';
 import { 
     Calendar, User, Clock, Tag, Download, 
     ArrowLeft, Share2, Facebook, Twitter, Linkedin, Link as LinkIcon,
-    Quote, FileText, Layers, Heart, MessageCircle, Send, Check
+    Quote, FileText, Layers, Heart, MessageCircle, Send, Check, BookOpen
 } from 'lucide-react';
+
+// In-page reader for research PDFs (same reader as the eBooks).
+const PdfViewer = dynamic(() => import('@/components/PdfViewer'), { ssr: false });
 
 // --- HELPER: Date Formatter ---
 const formatDate = (dateString, locale = 'en-GB') => {
@@ -83,10 +87,10 @@ const SocialShare = ({ title }) => {
         <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mr-2 hidden sm:block">Share:</span>
             <a href={`https://wa.me/?text=${encodeURIComponent(title + " " + url)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-green-50 text-green-600 rounded-full hover:bg-green-600 hover:text-white transition-colors"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
-            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-600 hover:text-white transition-colors"><Facebook className="w-4 h-4" /></a>
-            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-50 text-gray-700 rounded-full hover:bg-black hover:text-white transition-colors"><Twitter className="w-4 h-4" /></a>
-            <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-blue-50 text-blue-700 rounded-full hover:bg-blue-700 hover:text-white transition-colors"><Linkedin className="w-4 h-4" /></a>
-            <button onClick={handleCopy} className="p-2 bg-gray-50 text-gray-600 rounded-full hover:bg-brand-gold hover:text-white transition-colors relative">{copied ? <Check className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}</button>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" className="p-2 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-600 hover:text-white transition-colors"><Facebook className="w-4 h-4" /></a>
+            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X" className="p-2 bg-gray-50 text-gray-700 rounded-full hover:bg-black hover:text-white transition-colors"><Twitter className="w-4 h-4" /></a>
+            <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" className="p-2 bg-blue-50 text-blue-700 rounded-full hover:bg-blue-700 hover:text-white transition-colors"><Linkedin className="w-4 h-4" /></a>
+            <button onClick={handleCopy} aria-label={copied ? "Link copied" : "Copy link"} className="p-2 bg-gray-50 text-gray-600 rounded-full hover:bg-brand-gold hover:text-white transition-colors relative">{copied ? <Check className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}</button>
         </div>
     );
 };
@@ -146,7 +150,7 @@ const CommentsSection = ({ postId, collectionName, isArabic }) => {
     };
 
     return (
-        <div className={`bg-brand-sand/20 rounded-2xl p-6 md:p-8 mt-12 border border-brand-brown/5 ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+        <div className={`bg-brand-sand/20 rounded-2xl p-6 md:p-8 mt-7 border border-brand-brown/5 md:mt-12 ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
             <h3 className={`font-agency text-xl md:text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5" /> {isArabic ? `التعليقات (${comments.length})` : `Discussion (${comments.length})`}
             </h3>
@@ -195,7 +199,6 @@ const ArticleLayout = ({ post, collectionName }) => {
 
     return (
         <div className="bg-brand-sand min-h-screen py-12 md:py-20 font-lato relative">
-            <div className="absolute top-0 left-0 w-full h-96 bg-[url('/pattern-light.svg')] opacity-5 pointer-events-none"></div>
 
             <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
                 <div className="flex justify-between items-center mb-8">
@@ -241,19 +244,14 @@ const ArticleLayout = ({ post, collectionName }) => {
 
                         <div className={`w-16 h-1 bg-brand-gold rounded-full mb-8 ${isArabic ? 'ml-auto mr-0' : 'mr-auto ml-0'}`}></div>
 
-                        <article className={`prose prose-base md:prose-lg prose-stone max-w-none leading-relaxed md:leading-loose text-gray-700 
-                            prose-headings:text-brand-brown-dark prose-headings:font-semibold
-                            prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl
-                            prose-a:text-brand-gold hover:prose-a:text-brand-brown-dark 
-                            prose-img:rounded-2xl prose-img:shadow-md 
-                            ${isArabic 
+                        <article className={`prose prose-base md:prose-lg prose-stone max-w-none leading-relaxed md:leading-loose text-gray-700 prose-headings:text-brand-brown-dark prose-headings:font-semibold prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl prose-a:text-brand-gold hover:prose-a:text-brand-brown-dark prose-img:rounded-2xl prose-img:shadow-md ${isArabic 
                                 ? 'font-arabic text-right prose-headings:font-tajawal prose-blockquote:border-r-4 prose-blockquote:border-l-0 prose-blockquote:border-brand-gold prose-blockquote:pr-4' 
                                 : 'font-lato text-left prose-headings:font-agency prose-blockquote:border-l-4 prose-blockquote:border-brand-gold prose-blockquote:pl-4'
                             }`}>
                             <ReactMarkdown>{post.body}</ReactMarkdown>
                         </article>
 
-                        <div className="mt-16 pt-8 border-t border-gray-100">
+                        <div className="mt-8 pt-8 border-t border-gray-100 md:mt-16">
                             <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
                                 <div className="flex items-center gap-4">
                                     <LikeButton postId={post.id} initialLikes={post.likes || 0} collectionName={collectionName} />
@@ -310,7 +308,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
                     </div>
                 </div>
                 <div className="lg:col-span-4 space-y-6">
-                    <div className="bg-brand-brown-dark rounded-3xl p-8 text-white shadow-lg relative overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+                    <div className="bg-brand-brown-dark rounded-3xl p-5 text-white shadow-lg relative overflow-hidden md:p-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
                         <div className="absolute top-0 right-0 w-40 h-40 bg-brand-gold opacity-10 rounded-full blur-3xl -mr-10 -mt-10"></div>
                         <h3 className={`text-xl md:text-2xl mb-6 relative z-10 ${isArabic ? 'font-tajawal font-bold text-right' : 'font-agency'}`}>{isArabic ? 'أحدث الأخبار' : 'Latest Updates'}</h3>
                         <div className="space-y-6 relative z-10">
@@ -337,6 +335,7 @@ const NewsLayout = ({ post, collectionName, relatedPosts }) => {
 // LAYOUT 3: RESEARCH
 // ==========================================
 const ResearchLayout = ({ post, collectionName }) => {
+    const [reading, setReading] = useState(false);
     const isArabic = post.language === 'Arabic';
     const publishDate = post.createdAt?.toDate ? post.createdAt.toDate() : new Date();
 
@@ -352,6 +351,8 @@ const ResearchLayout = ({ post, collectionName }) => {
                             <div><span className="block text-xs text-gray-400 uppercase font-bold">{isArabic ? 'النوع' : 'Type'}</span> <span className="font-bold text-blue-600">{post.researchType}</span></div>
                         </div>
                     </div>
+                    {reading && post.pdfUrl && <PdfViewer url={post.pdfUrl} title={post.researchTitle || post.title} onClose={() => setReading(false)} />}
+                    {post.pdfUrl && <button type="button" onClick={() => setReading(true)} className="w-full py-4 bg-brand-brown-dark text-white font-bold text-center rounded-xl shadow-lg hover:bg-brand-gold transition-colors flex justify-center items-center gap-2"><BookOpen className="w-5 h-5" /> {isArabic ? 'اقرأ على الإنترنت' : 'Read Online'}</button>}
                     {post.pdfUrl && <a href={post.pdfUrl} target="_blank" rel="noopener noreferrer" className="block w-full py-4 bg-blue-600 text-white font-bold text-center rounded-xl shadow-lg hover:bg-blue-700 transition-colors flex justify-center items-center gap-2"><Download className="w-5 h-5" /> {isArabic ? 'تحميل PDF' : 'Download PDF'}</a>}
                     {post.doi && <a href={post.doi} target="_blank" rel="noopener noreferrer" className="block w-full py-4 bg-white border border-gray-300 text-gray-700 font-bold text-center rounded-xl shadow-sm hover:bg-gray-50 transition-colors flex justify-center items-center gap-2"><LinkIcon className="w-4 h-4" /> DOI Link</a>}
                 </div>
@@ -368,7 +369,7 @@ const ResearchLayout = ({ post, collectionName }) => {
                                 <p className={`text-gray-700 italic text-sm leading-relaxed ${isArabic ? 'font-arabic not-italic' : ''}`}>{post.abstract}</p>
                             </div>
                         )}
-                        <div className="mt-12 pt-8 border-t border-gray-100 flex justify-end gap-4 items-center">
+                        <div className="mt-7 pt-8 border-t border-gray-100 flex justify-end gap-4 items-center md:mt-12">
                              <SocialShare title={post.researchTitle} />
                              <LikeButton postId={post.id} initialLikes={post.likes || 0} collectionName={collectionName} />
                         </div>
@@ -452,7 +453,7 @@ export default function BlogPostPage({ initial = null }) {
 
     if (!post) return (
         <div className="min-h-screen bg-brand-sand flex flex-col items-center justify-center">
-            <h1 className="font-agency text-4xl text-brand-brown-dark mb-4">Post Not Found</h1>
+            <h1 className="font-agency text-[28px] text-brand-brown-dark mb-4 md:text-4xl">Post Not Found</h1>
             <Link href="/blogs" className="px-6 py-2 bg-brand-gold text-white rounded-xl font-bold">Return to Blogs</Link>
         </div>
     );

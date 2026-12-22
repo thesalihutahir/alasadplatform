@@ -2,3 +2,6 @@
 .env*.local
 node_modules
 .next/
+
+# pdf.js worker, copied from node_modules at build time
+/public/pdfjs/

@@ -129,8 +129,8 @@ const CommentsSection = ({ bookId, isArabic }) => {
     };
 
     return (
-        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
-            <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
+        <div className="mt-7 border-t border-gray-100 pt-8 md:mt-12" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+            <h3 className={`font-agency text-[21px] text-brand-brown-dark mb-6 flex items-center gap-2 md:text-2xl ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5" /> {isArabic ? 'التعليقات' : 'Discussion'}
             </h3>
 
@@ -280,12 +280,13 @@ export default function BookReadPage({ initial = null }) {
     const isArabic = book.language === 'Arabic';
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
             {/* --- CUSTOM READER MODAL --- */}
             {isReading && (
                 <PdfViewer 
                     url={book.fileUrl} 
+                    title={book.title}
                     onClose={() => setIsReading(false)} 
                 />
             )}
@@ -376,7 +377,7 @@ export default function BookReadPage({ initial = null }) {
                 </div>
 
                 {/* 2. DETAILS & SIDEBAR GRID */}
-                <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-7 md:gap-12">
 
                     {/* LEFT: INFO & COMMENTS */}
                     <div className="lg:col-span-8">

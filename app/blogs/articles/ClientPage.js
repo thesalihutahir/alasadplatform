@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
 import Loader from '@/components/Loader';
 // Firebase Imports
 import { db } from '@/lib/firebase';
@@ -84,30 +85,10 @@ export default function ArticlesPage() {
             <main className="flex-grow pb-16">
 
                 {/* 1. HERO SECTION */}
-                <section className="w-full relative bg-white mb-8 md:mb-16">
-                    <div className="relative w-full aspect-[2.5/1] md:aspect-[3.5/1] lg:aspect-[4/1]">
-                        <Image 
-                            src="/images/heroes/blogs-articles-hero.webp" 
-                            alt="Articles Hero" 
-                            fill 
-                            className="object-cover object-center" 
-                            priority 
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-gold/40 to-transparent "></div>
-                    </div>
-                    <div className="relative -mt-16 md:-mt-32 text-center px-6 z-10 max-w-4xl mx-auto">
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-brand-brown-dark mb-4 drop-shadow-md">
-                            Articles
-                        </h1>
-                        <div className="w-16 md:w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
-                        <p className="font-lato text-brand-brown text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                            Reflections, knowledge, and insights. Deep dive into topics that matter to your faith and daily life.
-                        </p>
-                    </div>
-                </section>
+                <LightHero image="/images/heroes/blogs-articles-hero.webp" title={"Articles"} subtitle={"Reflections, knowledge, and insights. Deep dive into topics that matter to your faith and daily life."} />
 
                 {/* 2. MAIN CONTENT AREA */}
-                <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <section className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 md:gap-12">
                     {/* LEFT COLUMN: ARTICLE LIST */}
                     <div className="lg:col-span-8 space-y-8">
 
@@ -144,7 +125,7 @@ export default function ArticlesPage() {
                         </div>
 
                         {loading ? (
-                            <div className="flex justify-center items-center py-20">
+                            <div className="flex justify-center items-center py-10 md:py-20">
                                 <Loader size="md" />
                             </div>
                         ) : visibleArticles.length > 0 ? (
@@ -182,7 +163,7 @@ export default function ArticlesPage() {
                                                         </span>
                                                     </div>
 
-                                                    <h2 className={`text-2xl text-brand-brown-dark leading-tight mb-2 group-hover:text-brand-gold transition-colors ${isArabic ? 'font-tajawal text-right font-bold' : 'font-agency'}`}>
+                                                    <h2 className={`text-[16px] md:text-xl font-bold text-brand-brown-dark leading-snug mb-2 group-hover:text-brand-gold transition-colors ${isArabic ? 'font-tajawal text-right' : ''}`}>
                                                         {item.title}
                                                     </h2>
 
@@ -218,7 +199,7 @@ export default function ArticlesPage() {
                                 )}
                             </>
                         ) : (
-                            <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
+                            <div className="text-center py-10 bg-white rounded-3xl border border-dashed border-gray-200 md:py-20">
                                 <Tag className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                                 <p className="text-gray-400 font-bold">No articles found.</p>
                                 <p className="text-xs text-gray-300 mt-1">Try changing the language filter.</p>
@@ -244,10 +225,10 @@ export default function ArticlesPage() {
                         </div>
 
                         {/* Newsletter Widget */}
-                        <div className="bg-brand-brown-dark text-white p-8 rounded-3xl relative overflow-hidden">
+                        <div className="bg-brand-brown-dark text-white p-5 rounded-3xl relative overflow-hidden md:p-8">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-brand-gold opacity-10 rounded-full blur-2xl -mr-10 -mt-10"></div>
                             <Mail className="w-8 h-8 text-brand-gold mb-4" />
-                            <h4 className="font-agency text-2xl mb-2">Weekly Wisdom</h4>
+                            <h4 className="font-agency text-[21px] mb-2 md:text-2xl">Weekly Wisdom</h4>
                             <p className="text-sm text-white/70 mb-6">Get the latest articles and reflections delivered to your inbox.</p>
                             <NewsletterForm source="articles" variant="sidebar" />
                         </div>

@@ -108,10 +108,10 @@ export default function ProgramDetailsPage({ initial = null }) {
     if (!program) return null; 
 
     return (
-        <div className="min-h-screen flex flex-col bg-white font-lato">
+        <div className="min-h-screen flex flex-col bg-brand-sand font-lato">
             <Header />
 
-            <main className="flex-grow pb-20">
+            <main className="flex-grow pb-10 md:pb-20">
 
                 {/* 1. HERO HEADER (Revised) */}
                 <div className="relative w-full h-[50vh] md:h-[60vh] bg-brand-brown-dark">
@@ -147,7 +147,7 @@ export default function ProgramDetailsPage({ initial = null }) {
                         </div>
 
                         {/* Title */}
-                        <h1 className="font-agency text-4xl md:text-6xl lg:text-7xl text-white mb-6 leading-none drop-shadow-2xl max-w-4xl animate-in slide-in-from-bottom-6 fade-in duration-1000">
+                        <h1 className="font-agency text-[28px] md:text-6xl lg:text-7xl text-white mb-6 leading-none drop-shadow-2xl max-w-4xl animate-in slide-in-from-bottom-6 fade-in duration-1000">
                             {program.title}
                         </h1>
 
@@ -171,7 +171,7 @@ export default function ProgramDetailsPage({ initial = null }) {
                 </div>
 
                 {/* 2. CONTENT LAYOUT */}
-                <div className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto -mt-10 relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-16">
+                <div className="px-6 md:px-12 lg:px-24 max-w-7xl mx-auto -mt-10 relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-16">
 
                     {/* LEFT: MAIN ARTICLE */}
                     <div className="lg:col-span-2">
@@ -191,7 +191,7 @@ export default function ProgramDetailsPage({ initial = null }) {
                             </div>
 
                             {/* Share / Action Bar */}
-                            <div className="mt-12 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-6">
+                            <div className="mt-7 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-6 md:mt-12">
                                 <div className="flex items-center gap-4 w-full sm:w-auto">
                                     <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Share:</span>
                                     <button 
@@ -221,8 +221,8 @@ export default function ProgramDetailsPage({ initial = null }) {
                         <div className="lg:sticky lg:top-24 space-y-8">
 
                             {/* Key Pillars Widget */}
-                            <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-lg">
-                                <h3 className="font-agency text-2xl text-brand-brown-dark mb-4 border-b border-gray-100 pb-2">Impact Areas</h3>
+                            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-lg md:p-8">
+                                <h3 className="font-agency text-[21px] text-brand-brown-dark mb-4 border-b border-gray-100 pb-2 md:text-2xl">Impact Areas</h3>
                                 <ul className="space-y-3">
                                     {['Education', 'Welfare', 'Sustainability', 'Faith'].map((tag, i) => (
                                         <li key={i} className="flex items-center gap-3 text-sm font-bold text-brand-brown">
@@ -235,7 +235,7 @@ export default function ProgramDetailsPage({ initial = null }) {
                             {/* Related Programs Widget */}
                             {relatedPrograms.length > 0 && (
                                 <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-                                    <h3 className="font-agency text-2xl text-brand-brown-dark mb-6 pl-2 border-l-4 border-brand-gold">
+                                    <h3 className="font-agency text-[21px] text-brand-brown-dark mb-6 pl-2 border-l-4 border-brand-gold md:text-2xl">
                                         Similar Initiatives
                                     </h3>
                                     <div className="space-y-6">
@@ -261,9 +261,9 @@ export default function ProgramDetailsPage({ initial = null }) {
                             )}
 
                             {/* Volunteer Call */}
-                            <div className="bg-brand-brown-dark p-8 rounded-3xl text-white text-center relative overflow-hidden shadow-xl">
+                            <div className="bg-brand-brown-dark p-5 rounded-3xl text-white text-center relative overflow-hidden shadow-xl md:p-8">
                                 <div className="absolute top-0 right-0 w-24 h-24 bg-brand-gold opacity-10 rounded-full blur-2xl -mr-6 -mt-6"></div>
-                                <h3 className="font-agency text-2xl mb-3 relative z-10">Join the Team</h3>
+                                <h3 className="font-agency text-[21px] mb-3 relative z-10 md:text-2xl">Join the Team</h3>
                                 <p className="text-sm text-white/70 mb-6 relative z-10">
                                     Be a part of this initiative. Your time and skills can make a difference.
                                 </p>

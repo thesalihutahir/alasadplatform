@@ -168,8 +168,8 @@ const CommentsSection = ({ postId, isArabic }) => {
     };
 
     return (
-        <div className="mt-12 border-t border-gray-100 pt-8" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
-            <h3 className={`font-agency text-2xl text-brand-brown-dark mb-6 flex items-center gap-2 ${isArabic ? 'font-tajawal' : ''}`}>
+        <div className="mt-7 border-t border-gray-100 pt-8 md:mt-12" dir={isArabic ? 'rtl' : 'ltr'} lang={(isArabic ? 'rtl' : 'ltr') === 'rtl' ? 'ar' : undefined}>
+            <h3 className={`font-agency text-[21px] text-brand-brown-dark mb-6 flex items-center gap-2 md:text-2xl ${isArabic ? 'font-tajawal' : ''}`}>
                 <MessageCircle className="w-5 h-5 text-brand-gold" /> {isArabic ? 'التعليقات' : 'Discussion'}
             </h3>
 
@@ -350,8 +350,8 @@ export default function PodcastPlayPage({ initial = null }) {
         });
     };
 
-    if (loading) return <div className="min-h-screen flex flex-col bg-white"><Header /><div className="flex-grow flex items-center justify-center"><Loader size="lg" /></div><Footer /></div>;
-    if (!episode) return <div className="min-h-screen flex flex-col bg-white"><Header /><div className="flex-grow flex flex-col items-center justify-center text-center p-6"><h2 className="text-2xl font-bold text-gray-400">Podcast Not Found</h2><Link href="/media/podcasts" className="mt-4 text-brand-gold hover:underline">Return to Library</Link></div><Footer /></div>;
+    if (loading) return <div className="min-h-screen flex flex-col bg-brand-sand"><Header /><div className="flex-grow flex items-center justify-center"><Loader size="lg" /></div><Footer /></div>;
+    if (!episode) return <div className="min-h-screen flex flex-col bg-brand-sand"><Header /><div className="flex-grow flex flex-col items-center justify-center text-center p-6"><h2 className="text-2xl font-bold text-gray-400">Podcast Not Found</h2><Link href="/media/podcasts" className="mt-4 text-brand-gold hover:underline">Return to Library</Link></div><Footer /></div>;
 
     const isArabic = episode.category === 'Arabic';
     const dir = getDir(episode.title);
@@ -359,10 +359,10 @@ export default function PodcastPlayPage({ initial = null }) {
         <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-lato">
             <Header />
 
-            <main className="flex-grow pb-24">
+            <main className="flex-grow pb-12 md:pb-24">
 
                 {/* 1. HERO BACKGROUND SECTION */}
-                <div className="relative w-full bg-brand-brown-dark pt-12 pb-32 lg:pb-48 px-4 overflow-hidden">
+                <div className="relative w-full bg-brand-brown-dark pt-12 pb-14 lg:pb-48 px-4 overflow-hidden">
                     <div className="absolute inset-0 z-0">
                         <Image
                             src="/fallback.webp"
@@ -386,7 +386,7 @@ export default function PodcastPlayPage({ initial = null }) {
                 {/* 2. OVERLAPPING PLAYER & CONTENT */}
                 <div className="max-w-[1200px] mx-auto px-4 md:px-8 lg:px-12 relative z-20 -mt-24 lg:-mt-40">
 {/* A) TOP ROW: PLAYER & DESKTOP UP NEXT */}
-                    <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-stretch mb-12">
+                    <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-stretch mb-7 md:mb-12">
                         <div className={`w-full ${nextEpisode ? 'lg:w-[65%]' : 'lg:max-w-[854px] mx-auto'}`}>
                             <CustomVideoPlayer 
                                 videoId={episode.videoId} 
@@ -602,6 +602,7 @@ export default function PodcastPlayPage({ initial = null }) {
                                                             </h4>
                                                             <button 
                                                                 onClick={(e) => toggleExpand(e, rel.id)}
+                                                                aria-label="Show full title"
                                                                 className="absolute right-0 top-0 p-0.5 text-gray-300 hover:text-brand-gold transition-colors"
                                                             >
                                                                 {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
