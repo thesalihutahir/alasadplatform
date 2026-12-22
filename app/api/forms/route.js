@@ -6,6 +6,8 @@ import { verifyTurnstile, rateLimit, clientIp } from '@/lib/forms/protect';
 import { sendEmail } from '@/lib/email/send';
 import { unsubscribeToken } from '@/lib/email/tokens';
 import { staffRecipients } from '@/lib/email/recipients';
+import { getMessaging } from 'firebase-admin/messaging';
+import { alertAdmins, formAlert } from '@/lib/push/adminAlerts';
 
 export const runtime = 'nodejs';
 
@@ -29,6 +31,10 @@ export async function POST(request) {
       rateLimit,
       unsubscribeToken,
       staff: () => staffRecipients(db),
+    };
+    deps.alertAdmins = (form, id, data) => {
+      const alert = formAlert(form, id, data);
+      return alert ? alertAdmins({ db, sendMulticast: (m) => getMessaging().sendEachForMulticast(m) }, alert) : null;
     };
     const { status, body } = await submitForm(deps, {
       form: String(payload?.form || ''),

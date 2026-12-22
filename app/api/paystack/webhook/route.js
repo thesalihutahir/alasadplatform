@@ -3,6 +3,8 @@ import crypto from 'crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/lib/firebaseAdmin';
 import { buildAudit } from '@/lib/admin/audit';
+import { getMessaging } from 'firebase-admin/messaging';
+import { alertAdmins, donationAlert } from '@/lib/push/adminAlerts';
 
 export const runtime = 'nodejs';
 
@@ -66,6 +68,8 @@ export async function POST(request) {
                                 paystackTransactionId: String(data.id),
                                 gateway: "paystack",
                             });
+                            // Push to Super Admins' phones (Admin app); best-effort, never throws.
+                            await alertAdmins({ db: adminDb, sendMulticast: (m) => getMessaging().sendEachForMulticast(m) }, donationAlert(docSnapshot.id, donation));
                         } else {
                             await docSnapshot.ref.update({
                                 flag: 'amount_mismatch',

@@ -30,6 +30,7 @@ import {
     ChevronUp,
     ArrowLeft
 } from 'lucide-react';
+import { reportComment } from '@/lib/reportComment';
 
 const formatDate = (dateString) => {
     if (!dateString) return '';
@@ -63,12 +64,13 @@ const CommentsSection = ({ audioId, isArabic }) => {
         if (!newComment.trim() || !authorName.trim()) return;
         setIsSubmitting(true);
         try {
-            await addDoc(collection(db, 'audios', audioId, 'comments'), {
+            const ref = await addDoc(collection(db, 'audios', audioId, 'comments'), {
                 text: newComment,
                 author: authorName,
                 createdAt: serverTimestamp(),
                 createdAtClient: Date.now()
             });
+            reportComment('audios', audioId, ref);
             setNewComment('');
         } catch (error) {
             console.error('Error posting comment:', error);
