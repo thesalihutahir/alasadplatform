@@ -156,6 +156,8 @@ await t('connected Page: the live is created on Facebook, its link fills in by i
   const ov = await liveOverview(w.deps, ADMIN);
   assert.equal(ov.mode, 'page'); assert.equal(ov.keySet, true);
   const got = await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Tafsir' });
+  const again = await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Tafsir' });
+  assert.equal(again.key, 'FB-ONE-TIME'); assert.equal(calls.filter((c) => c[0] === 'create').length, 1, 'a reconnect reuses the same Facebook live');
   assert.equal(got.key, 'FB-ONE-TIME'); assert.equal(got.videoUrl, 'https://www.facebook.com/alasad/videos/987/');
   await setStatus(w.deps, ADMIN, { state: 'live', title: 'Tafsir night' });
   assert.equal(w.docs.get('general_settings/live').videoUrl, 'https://www.facebook.com/alasad/videos/987/');
@@ -163,6 +165,8 @@ await t('connected Page: the live is created on Facebook, its link fills in by i
   await setStatus(w.deps, SUPER, { state: 'ended' });
   assert.deepEqual(calls.at(-1), ['end', 'LV1']);
   assert.equal(w.docs.get('live_config/main').fbLive, null);
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Next' });
+  assert.equal(calls.filter((c) => c[0] === 'create').length, 2, 'after ending, the next Go live makes a new one');
 });
 
 await t('Facebook helper: splits the stream address and reads the link', async () => {
