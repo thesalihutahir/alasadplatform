@@ -11,6 +11,7 @@ import { DarkHero } from '@/components/site/ui';
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy, limit, doc } from 'firebase/firestore';
 import { getDocs, getDoc } from '@/lib/publicReads';
+import { mergeAbout } from '@/lib/aboutContent';
 
 import {
     ArrowRight, Clock, ChevronRight, ClipboardList, MonitorPlay, Newspaper, Users, MapPin,
@@ -64,6 +65,7 @@ const FEATURED_GROUPS = [
 
 export default function HomePage({ variant = 'foundation' }) {
     const isMedia = variant === 'media';
+    const [about, setAbout] = useState(() => mergeAbout(null));
     // --- Data State ---
     const [featured, setFeatured] = useState([]);
     const [latest, setLatest] = useState([]);
@@ -79,6 +81,7 @@ export default function HomePage({ variant = 'foundation' }) {
             try {
                 // Homepage settings from the admin panel (hero, announcement, sections, featured items)
                 let cfg = null;
+                if (!isMedia) getDoc(doc(db, 'general_settings', 'about')).then((a) => { if (a.exists()) setAbout(mergeAbout(a.data())); }).catch(() => {});
                 try {
                     const homeSnap = await getDoc(doc(db, 'general_settings', 'homepage'));
                     if (homeSnap.exists()) { cfg = homeSnap.data(); setHome(cfg); }
@@ -140,7 +143,7 @@ export default function HomePage({ variant = 'foundation' }) {
         };
 
         fetchData();
-    }, []);
+    }, [isMedia]);
 
     return (
         <div className="min-h-screen flex flex-col bg-brand-sand font-lato text-brand-brown-dark">
@@ -253,22 +256,28 @@ export default function HomePage({ variant = 'foundation' }) {
                 {/* 7. VISION & MISSION (redesigned) */}
                 <section className="pt-7 md:pt-16 px-5 md:px-8" aria-labelledby="vm-heading">
                     <div className="max-w-6xl mx-auto">
-                        <div className="mb-3 md:mb-8">
+                        <div data-reveal className="bg-white rounded-[22px] p-5 md:p-8 mb-3 md:mb-6">
                             <span className="text-brand-gold text-[10.5px] font-bold tracking-[0.2em] uppercase">Who we are</span>
-                            <h2 id="vm-heading" className="font-agency text-[23px] md:text-4xl text-brand-brown-dark leading-none mt-1">Our Vision &amp; Mission</h2>
+                            <h2 id="vm-heading" className="font-agency text-[23px] md:text-4xl text-brand-brown-dark leading-tight mt-1 mb-2">{about.en.tagline}</h2>
+                            <p className="font-lato text-[14px] md:text-[16px] leading-[1.7] text-gray-600">{about.en.summary}</p>
+                            <div className="mt-4 flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-brand-sand text-[11.5px] font-bold text-brand-brown-dark"><MapPin className="w-3.5 h-3.5 text-brand-gold" />{about.location}</span>
+                                <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-brand-sand text-[11.5px] font-bold text-brand-brown-dark">Since the {about.established}</span>
+                                <Link href="/about" className="ui-press inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-brand-brown-dark text-white text-[11.5px] font-bold hover:bg-brand-gold transition-colors">Read our story <ArrowRight className="w-3.5 h-3.5" /></Link>
+                            </div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
                             <div className="relative overflow-hidden rounded-[22px] bg-brand-brown-dark text-white p-5 md:p-10">
                                 <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full border-[18px] border-brand-gold/15" aria-hidden="true" />
                                 <div className="w-9 h-9 rounded-xl bg-brand-gold/20 flex items-center justify-center mb-3"><Eye className="w-[18px] h-[18px] text-brand-gold" /></div>
                                 <h3 className="font-agency text-xl md:text-3xl mb-1">Vision</h3>
-                                <p className="font-lato text-[13.5px] md:text-lg leading-[1.6] text-white/80">To be a leading force in transforming education through Qur&apos;an values, excellence in learning, and empowerment of communities.</p>
+                                <p className="font-lato text-[13.5px] md:text-lg leading-[1.6] text-white/80">{about.en.vision}</p>
                             </div>
                             <div className="relative overflow-hidden rounded-[22px] bg-white p-5 md:p-10">
                                 <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full border-[18px] border-brand-gold/10" aria-hidden="true" />
                                 <div className="w-9 h-9 rounded-xl bg-brand-gold/15 flex items-center justify-center mb-3"><Compass className="w-[18px] h-[18px] text-brand-gold" /></div>
                                 <h3 className="font-agency text-xl md:text-3xl text-brand-brown-dark mb-1">Mission</h3>
-                                <p className="font-lato text-[13.5px] md:text-lg leading-[1.6] text-brand-brown">Expanding access to knowledge through Qur&apos;an-centered and community driven education that nurtures both mind and soul.</p>
+                                <p className="font-lato text-[13.5px] md:text-lg leading-[1.6] text-brand-brown">{about.en.mission}</p>
                             </div>
                         </div>
                         <div className="grid grid-cols-3 gap-2.5 md:gap-6 mt-3 md:mt-6">

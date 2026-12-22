@@ -5,190 +5,193 @@ import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { PersonCard, EmptyState } from '@/components/site/detail';
-import { DarkHero, LightHero, SectionTitle } from '@/components/site/ui';
+import { DarkHero, SectionTitle } from '@/components/site/ui';
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, where } from 'firebase/firestore';
-import { getDocs } from '@/lib/publicReads';
-import { Quote, Target, Eye, Heart, Book, Star, Users, Loader2 } from 'lucide-react';
+import { collection, query, orderBy, where, doc } from 'firebase/firestore';
+import { getDocs, getDoc } from '@/lib/publicReads';
+import { ABOUT_LANGS, mergeAbout, paragraphs, partnerList } from '@/lib/aboutContent';
+import { Quote, Target, Eye, Heart, Book, Star, Users, Loader2, GraduationCap, Radio, HandHeart, MapPin, CalendarDays, BadgeCheck, Sparkles, ExternalLink } from 'lucide-react';
+
+// Section labels for the translated part of the page.
+const LABELS = {
+    en: { story: 'Our story', mission: 'Our mission', vision: 'Our vision', work: 'What we do', est: 'Established', where: 'Based in', reg: 'Registered', photos: 'Moments' },
+    ha: { story: 'Labarinmu', mission: 'Manufarmu', vision: 'Hangen nesanmu', work: 'Abin da muke yi', est: 'An kafa', where: 'Muna', reg: 'Rajista', photos: 'Hotuna' },
+    ar: { story: 'قصتنا', mission: 'رسالتنا', vision: 'رؤيتنا', work: 'ما نقوم به', est: 'التأسيس', where: 'المقر', reg: 'التسجيل', photos: 'لقطات' },
+};
+const PILLAR_ICONS = [GraduationCap, Radio, HandHeart, Sparkles, Heart, Star];
+
+const values = [
+    { title: 'Iman (Faith)', text: 'Our work is grounded in sincere belief in Allah and adherence to the Qur’an and Sunnah.', icon: Heart },
+    { title: '‘Ilm (Knowledge)', text: 'We uphold authentic learning, scholarly discipline and intellectual honesty.', icon: Book },
+    { title: 'Ihsan (Excellence)', text: 'We strive for excellence in teaching, organisation and service, as an act of worship.', icon: Star },
+    { title: 'Khidmah (Service)', text: 'We exist to serve individuals and communities with compassion and responsibility.', icon: Users },
+];
 
 export default function AboutPage() {
     const [leaders, setLeaders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [about, setAbout] = useState(() => mergeAbout(null));
+    const [partners, setPartners] = useState([]);
+    const [lang, setLang] = useState('en');
 
-    // --- FETCH LEADERSHIP DATA ---
     useEffect(() => {
-        const fetchLeaders = async () => {
+        const load = async () => {
             try {
-                const q = query(
-                    collection(db, "leadership_members"),
-                    where("visibility", "==", "Visible"),
-                    orderBy("order", "asc")
-                );
+                const q = query(collection(db, 'leadership_members'), where('visibility', '==', 'Visible'), orderBy('order', 'asc'));
                 const snapshot = await getDocs(q);
-                setLeaders(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                setLeaders(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
             } catch (error) {
-                console.error("Error fetching leadership:", error);
+                console.error('Error fetching leadership:', error);
             } finally {
                 setLoading(false);
             }
         };
-        fetchLeaders();
+        load();
+        getDoc(doc(db, 'general_settings', 'about')).then((s) => { if (s.exists()) setAbout(mergeAbout(s.data())); }).catch(() => {});
+        getDoc(doc(db, 'general_settings', 'partners')).then((s) => { if (s.exists()) setPartners(partnerList(s.data())); }).catch(() => {});
     }, []);
 
-    // Core Values Data
-    const values = [
-        { title: "Iman (Faith)", text: "Our work is grounded in sincere belief in Allah and adherence to the Qur’an and Sunnah.", icon: Heart },
-        { title: "‘Ilm (Knowledge)", text: "We uphold authentic learning, scholarly discipline, and intellectual honesty.", icon: Book },
-        { title: "Ihsan (Excellence)", text: "We strive for excellence in teaching, organisation, and service, doing our work as an act of worship.", icon: Star },
-        { title: "Khidmah (Service)", text: "We exist to serve, supporting individuals and communities with compassion and responsibility.", icon: Users },
-    ];
+    const t = about[lang];
+    const L = LABELS[lang];
+    const dir = ABOUT_LANGS.find((l) => l.id === lang)?.dir || 'ltr';
+    const rtl = dir === 'rtl';
+    const textFont = rtl ? 'font-tajawal' : 'font-lato';
+    const headFont = rtl ? 'font-tajawal font-bold' : 'font-agency';
 
     return (
         <div className="min-h-screen flex flex-col bg-brand-sand font-lato overflow-x-hidden text-brand-brown-dark">
             <Header />
 
-            <main className="flex-grow pb-0">
+            <main className="flex-grow pb-10">
+                <DarkHero image="/images/heroes/about-hero.webp" badge="About us" title={about.en.tagline} subtitle="Al-Asad Education Foundation, Katsina" />
 
-                {/* 1. HERO SECTION */}
-                <LightHero image="/images/heroes/about-hero.webp" title={"Faith. Knowledge. Service."} subtitle={"Building minds, nurturing character, and serving communities through Islamic education and purposeful action."} />
-
-                {/* 2. NARRATIVE SECTION */}
-                <section className="py-10 md:py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 items-start">
-                        
-                        {/* Left: Text Content */}
-                        <div className="relative">
-                            <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark mb-8 leading-[0.9]">
-                                We Are More Than <br/> Just A Foundation.
-                            </h2>
-                            {/* FIXED: Changed alignment to text-left to remove awkward spacing rivers */}
-                            <div className="space-y-6 text-gray-600 text-lg leading-relaxed text-left font-lato">
-                                <p>
-                                    Al-Asad Education Foundation is an Islamic educational and community-focused organisation established in the early 2000s, dedicated to the preservation, transmission, and practical application of authentic Islamic knowledge.
-                                </p>
-                                <p>
-                                    From its beginnings as a modest learning circle, the foundation has grown into a structured platform for education, da‘wah, mentorship, and community development. Its work is rooted in the Qur’an and Sunnah, guided by scholarship, and driven by sincere service to society.
-                                </p>
-                                <p>
-                                    Al-Asad exists to nurture individuals who combine sound knowledge with upright character, and who contribute positively to their communities with wisdom, humility, and responsibility.
-                                </p>
-                            </div>
-                            <div className="mt-7 pl-6 border-l-4 border-brand-gold md:mt-12">
-                                <p className="font-agency text-[21px] md:text-3xl text-brand-brown-dark italic leading-tight">
-                                    “Knowledge without character is a burden. Character without knowledge is blind.”
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Right: Mission & Vision Cards (Clean & Modern) */}
-                        <div className="flex flex-col gap-8">
-                            {/* Mission */}
-                            <div className="bg-brand-sand/30 p-5 md:p-10 rounded-3xl border border-brand-gold/10 hover:border-brand-gold/30 transition-all duration-300">
-                                <div className="flex items-center gap-4 mb-4">
-                                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-gold shadow-sm">
-                                        <Target className="w-6 h-6" />
-                                    </div>
-                                    <h3 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">Our Mission</h3>
-                                </div>
-                                <p className="text-brand-brown leading-relaxed text-base md:text-lg">
-                                    Expanding access to knowledge through Qur'an-centered and community driven education that nurtures both mind and soul.
-                                </p>
-                            </div>
-
-                            {/* Vision */}
-                            <div className="bg-white p-5 md:p-10 rounded-[22px] shadow-gray-100/50 hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-300">
-                                <div className="flex items-center gap-4 mb-4">
-                                    <div className="w-12 h-12 bg-brand-brown-dark rounded-full flex items-center justify-center text-white shadow-sm">
-                                        <Eye className="w-6 h-6" />
-                                    </div>
-                                    <h3 className="font-agency text-[26px] text-brand-brown-dark md:text-3xl">Our Vision</h3>
-                                </div>
-                                <p className="text-gray-600 leading-relaxed text-base md:text-lg">
-                                    To be a leading force in transforming education through Qur'an values, excellence in learning, and empowerment of communities.
-                                </p>
-                            </div>
-                        </div>
-
+                {/* Language switch (English by default) */}
+                <div className="px-5 md:px-8 mt-4 max-w-4xl mx-auto">
+                    <div role="tablist" aria-label="Language" className="flex bg-white p-1 rounded-full">
+                        {ABOUT_LANGS.map((l) => (
+                            <button key={l.id} role="tab" type="button" aria-selected={lang === l.id} onClick={() => setLang(l.id)}
+                                className={`ui-press flex-1 h-10 rounded-full text-[13px] font-bold transition-colors ${l.id === 'ar' ? 'font-tajawal text-[14px]' : ''} ${lang === l.id ? 'bg-brand-brown-dark text-white' : 'text-gray-500 hover:text-brand-brown-dark'}`}>
+                                {l.label}
+                            </button>
+                        ))}
                     </div>
-                </section>
+                </div>
 
-                {/* 3. FOUNDER'S MESSAGE */}
-                <section className="bg-brand-sand/20 py-10 md:py-32 px-6">
-                    <div className="max-w-6xl mx-auto bg-white rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row border border-gray-100">
-                        {/* Image Side */}
-                        <div className="lg:w-5/12 relative h-[500px] lg:h-auto bg-brand-brown-dark">
-                            <Image 
-                                src="/images/chairman/sheikh2.webp" 
-                                alt="Sheikh Goni Dr. Muneer Ja‘afar Katsina" 
-                                fill 
-                                className="object-cover object-top opacity-95"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent lg:bg-gradient-to-r"></div>
-                            <div className="absolute bottom-8 left-8 text-white z-10 pr-8">
-                                <p className="font-agency text-[21px] md:text-4xl leading-none mb-2">Sheikh Goni Dr. Muneer</p>
-                                <p className="font-lato text-xs uppercase tracking-widest text-brand-gold font-bold">Chairman, Al-Asad Foundation</p>
+                <div key={lang} dir={dir} lang={lang} className="ui-rise">
+                    {/* Story */}
+                    <section className="px-5 md:px-8 mt-6 max-w-4xl mx-auto">
+                        <div className="bg-white rounded-[22px] p-5 md:p-8">
+                            <p className="text-brand-gold text-[11px] font-bold tracking-[0.2em] uppercase mb-1">{L.story}</p>
+                            <h2 className={`${headFont} text-[26px] md:text-4xl leading-tight text-brand-brown-dark mb-4`}>{t.tagline}</h2>
+                            <div className={`space-y-4 text-[15px] md:text-[16px] leading-[1.75] text-gray-700 ${textFont}`}>
+                                {paragraphs(t.story).map((p, i) => <p key={i}>{p}</p>)}
+                            </div>
+                            <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
+                                <Fact icon={CalendarDays} label={L.est} value={about.established} />
+                                <Fact icon={MapPin} label={L.where} value={about.location} />
+                                <Fact icon={BadgeCheck} label={L.reg} value={about.registration} />
                             </div>
                         </div>
+                    </section>
 
-                        {/* Content Side */}
-                        <div className="lg:w-7/12 p-6 md:p-16 flex flex-col justify-center relative">
-                            <Quote className="text-brand-sand w-32 h-32 absolute top-4 right-4 md:top-8 md:right-8 -z-0 opacity-50 transform rotate-180" />
-                            
-                            <h3 className="font-agency text-[26px] md:text-5xl text-brand-brown-dark mb-8 relative z-10">From the Chairman's Desk</h3>
-                            
-                            <div className="space-y-6 text-gray-600 text-lg leading-relaxed italic relative z-10">
-                                <p>
-                                    "Islamic education is not merely the transfer of information, it is the cultivation of hearts, minds, and conduct."
-                                </p>
-                                <p>
-                                    "Al-Asad Education Foundation was established with the conviction that true reform begins with sound knowledge, sincere intention, and consistent action. Over the years, our efforts have remained focused on teaching Islam with depth, balance, and relevance, while addressing the real needs of people and communities."
-                                </p>
-                                <p>
-                                    "We believe that education should inspire responsibility, humility, and service, not arrogance or division. Our work is a trust, and we remain committed to fulfilling it with integrity and excellence, seeking the pleasure of Allah above all."
-                                </p>
+                    {/* Mission and vision */}
+                    <section className="px-5 md:px-8 mt-4 max-w-4xl mx-auto grid md:grid-cols-2 gap-3">
+                        <div data-reveal className="bg-brand-brown-dark text-white rounded-[22px] p-5 md:p-6 relative overflow-hidden">
+                            <div className="absolute -top-10 -right-10 w-36 h-36 bg-brand-gold/15 rounded-full blur-2xl" />
+                            <span className="relative w-10 h-10 rounded-xl bg-white/10 text-brand-gold flex items-center justify-center mb-3"><Eye className="w-5 h-5" /></span>
+                            <h3 className={`relative ${headFont} text-[22px] md:text-[26px] mb-1.5`}>{L.vision}</h3>
+                            <p className={`relative text-[14.5px] leading-relaxed text-white/80 ${textFont}`}>{t.vision}</p>
+                        </div>
+                        <div data-reveal className="bg-white rounded-[22px] p-5 md:p-6">
+                            <span className="w-10 h-10 rounded-xl bg-brand-gold/10 text-brand-gold flex items-center justify-center mb-3"><Target className="w-5 h-5" /></span>
+                            <h3 className={`${headFont} text-[22px] md:text-[26px] text-brand-brown-dark mb-1.5`}>{L.mission}</h3>
+                            <p className={`text-[14.5px] leading-relaxed text-gray-600 ${textFont}`}>{t.mission}</p>
+                        </div>
+                    </section>
+
+                    {/* What we do */}
+                    <section className="px-5 md:px-8 mt-8 max-w-4xl mx-auto">
+                        <h2 className={`${headFont} text-[23px] md:text-3xl text-brand-brown-dark mb-3`}>{L.work}</h2>
+                        <div className="grid sm:grid-cols-3 gap-3">
+                            {t.pillars.map((p, i) => {
+                                const Icon = PILLAR_ICONS[i % PILLAR_ICONS.length];
+                                return (
+                                    <div key={i} data-reveal className="bg-white rounded-[22px] p-4 md:p-5">
+                                        <span className="w-10 h-10 rounded-xl bg-brand-sand text-brand-gold flex items-center justify-center mb-3"><Icon className="w-5 h-5" /></span>
+                                        <h3 className={`text-[15px] font-bold text-brand-brown-dark mb-1 ${rtl ? 'font-tajawal' : ''}`}>{p.title}</h3>
+                                        <p className={`text-[13px] leading-relaxed text-gray-500 ${textFont}`}>{p.text}</p>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </section>
+                </div>
+
+                {/* Photos (added by Super Admins) */}
+                {about.photos.length > 0 && (
+                    <section className="mt-8 max-w-4xl mx-auto">
+                        <h2 className="px-5 md:px-8 font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-3">{LABELS.en.photos}</h2>
+                        <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 md:px-8 snap-x">
+                            {about.photos.map((p, i) => (
+                                <figure key={i} className="snap-start shrink-0 w-[78%] sm:w-[46%] bg-white rounded-[22px] p-2">
+                                    <span className="relative block aspect-[4/3] rounded-2xl overflow-hidden bg-brand-sand">
+                                        <Image src={p.url} alt={p.caption || 'Al-Asad Foundation'} fill sizes="(max-width:640px) 80vw, 420px" className="object-cover" />
+                                    </span>
+                                    {p.caption && <figcaption className="px-1.5 pt-2 pb-1 text-[12.5px] text-gray-500">{p.caption}</figcaption>}
+                                </figure>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Chairman's message */}
+                <section className="px-5 md:px-8 mt-8 max-w-4xl mx-auto">
+                    <div className="bg-white rounded-[22px] overflow-hidden grid md:grid-cols-5">
+                        <div className="relative md:col-span-2 h-[300px] md:h-auto bg-brand-brown-dark">
+                            <Image src="/images/chairman/sheikh2.webp" alt="Sheikh Goni Dr. Muneer Ja‘afar Katsina" fill sizes="(max-width:768px) 100vw, 360px" className="object-cover object-top" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                            <div className="absolute bottom-4 left-4 right-4 text-white">
+                                <p className="font-agency text-[22px] leading-none mb-1">Sheikh Goni Dr. Muneer</p>
+                                <p className="text-[10.5px] uppercase tracking-widest text-brand-gold font-bold">Chairman</p>
                             </div>
-                            
-                            <div className="mt-10 pt-8 border-t border-gray-100 flex items-center justify-between">
-                                <div>
-                                    <p lang="ar" dir="rtl" className="font-arabic text-3xl text-brand-brown-dark opacity-80">الشيخ منير جعفر</p>
-                                </div>
+                        </div>
+                        <div className="md:col-span-3 p-5 md:p-7 relative">
+                            <Quote className="absolute top-4 right-4 w-12 h-12 text-brand-sand rotate-180" />
+                            <h3 className="font-agency text-[23px] md:text-3xl text-brand-brown-dark mb-3 relative">From the Chairman</h3>
+                            <div className="space-y-3 text-[14.5px] leading-relaxed text-gray-600 italic relative">
+                                <p>&ldquo;Islamic education is not merely the transfer of information, it is the cultivation of hearts, minds and conduct.&rdquo;</p>
+                                <p>&ldquo;Al-Asad Education Foundation was established with the conviction that true reform begins with sound knowledge, sincere intention and consistent action. Our efforts have remained focused on teaching Islam with depth, balance and relevance, while addressing the real needs of people and communities.&rdquo;</p>
+                                <p>&ldquo;Education should inspire responsibility, humility and service, not arrogance or division. Our work is a trust, and we remain committed to fulfilling it with integrity and excellence, seeking the pleasure of Allah above all.&rdquo;</p>
                             </div>
+                            <p lang="ar" dir="rtl" className="font-arabic text-2xl text-brand-brown-dark/80 mt-4 pt-4 border-t border-gray-100">الشيخ منير جعفر</p>
                         </div>
                     </div>
                 </section>
 
-                {/* 3b. QUR'AN VERSE (moved here from the homepage) */}
-                <section className="py-14 md:py-20 px-6">
-                    <figure className="relative max-w-3xl mx-auto text-center rounded-3xl border border-brand-gold/20 bg-brand-sand/40 px-6 py-10 md:px-14 md:py-14 overflow-hidden">
-                        <span className="absolute top-3 left-5 text-4xl text-brand-gold/15 font-serif leading-none md:text-6xl" aria-hidden="true">&ldquo;</span>
-                        <span className="absolute bottom-0 right-5 text-4xl text-brand-gold/15 font-serif leading-none md:text-6xl" aria-hidden="true">&rdquo;</span>
+                {/* Qur'an verse */}
+                <section className="px-5 md:px-8 mt-4 max-w-4xl mx-auto">
+                    <figure data-reveal className="text-center rounded-[22px] bg-white/60 px-5 py-7 md:py-10">
                         <blockquote>
-                            <p lang="ar" dir="rtl" className="font-arabic text-3xl md:text-5xl text-brand-gold leading-relaxed mb-5">قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ</p>
-                            <p className="font-agency text-lg md:text-2xl text-brand-brown-dark/90 tracking-wide">&ldquo;Say, &lsquo;Are those who know equal to those who do not know?&rsquo;&rdquo;</p>
+                            <p lang="ar" dir="rtl" className="font-arabic text-[26px] md:text-4xl text-brand-gold leading-relaxed mb-3">قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ</p>
+                            <p className="font-agency text-[17px] md:text-xl text-brand-brown-dark/90">&ldquo;Say, &lsquo;Are those who know equal to those who do not know?&rsquo;&rdquo;</p>
                         </blockquote>
-                        <div className="w-12 h-0.5 bg-brand-gold/40 mx-auto my-4" aria-hidden="true" />
-                        <figcaption className="font-lato text-brand-brown/70 text-xs md:text-sm italic">The Holy Qur&apos;an, Surah Az-Zumar (39:9)</figcaption>
+                        <figcaption className="text-brand-brown/70 text-[12px] italic mt-2">The Holy Qur&apos;an, Surah Az-Zumar (39:9)</figcaption>
                     </figure>
                 </section>
 
-                {/* 4. CORE VALUES */}
-                <section className="py-10 md:py-32 bg-brand-brown-dark text-white px-6 md:px-12 lg:px-24">
-                    <div className="max-w-7xl mx-auto">
-                        <div className="text-center mb-8 md:mb-16">
-                            <span className="text-brand-gold text-xs font-bold tracking-[0.2em] uppercase mb-4 block">Our DNA</span>
-                            <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl">The Values We Live By</h2>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {values.map((val, idx) => {
+                {/* Values */}
+                <section className="px-5 md:px-8 mt-8 max-w-4xl mx-auto">
+                    <div className="bg-brand-brown-dark rounded-[22px] p-5 md:p-7 text-white">
+                        <p className="text-brand-gold text-[11px] font-bold tracking-[0.2em] uppercase mb-1">Our values</p>
+                        <h2 className="font-agency text-[23px] md:text-3xl mb-4">The values we live by</h2>
+                        <div className="grid grid-cols-2 gap-2.5">
+                            {values.map((val) => {
                                 const Icon = val.icon;
                                 return (
-                                    <div key={idx} className="group relative bg-white/5 p-5 rounded-[22px] border border-white/10 hover:bg-white hover:border-white transition-all duration-500 hover:-translate-y-2 md:p-8">
-                                        <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-6 text-brand-gold group-hover:text-white group-hover:bg-brand-brown-dark transition-colors duration-500">
-                                            <Icon className="w-7 h-7" />
-                                        </div>
-                                        <h3 className="font-agency text-[21px] text-white group-hover:text-brand-brown-dark mb-3 transition-colors duration-500 md:text-2xl">{val.title}</h3>
-                                        <p className="font-lato text-sm text-white/60 group-hover:text-gray-600 leading-relaxed transition-colors duration-500">{val.text}</p>
+                                    <div key={val.title} className="bg-white/5 rounded-2xl p-3.5">
+                                        <Icon className="w-5 h-5 text-brand-gold mb-2" />
+                                        <h3 className="text-[14px] font-bold mb-1">{val.title}</h3>
+                                        <p className="text-[12px] text-white/60 leading-relaxed">{val.text}</p>
                                     </div>
                                 );
                             })}
@@ -196,23 +199,13 @@ export default function AboutPage() {
                     </div>
                 </section>
 
-                {/* 5. DYNAMIC LEADERSHIP TEAM */}
-                <section className="py-10 md:py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
-                    <div className="text-center mb-8 md:mb-16">
-                        <h2 className="font-agency text-[26px] md:text-5xl lg:text-6xl text-brand-brown-dark mb-6">
-                            Our Leadership
-                        </h2>
-                        <p className="font-lato text-gray-500 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-                            Al-Asad Education Foundation is guided by scholars, educators, and professionals committed to Islamic ethics, transparency, and long-term impact. Leadership is exercised as responsibility, not privilege, with accountability to Allah and to the communities we serve.
-                        </p>
-                    </div>
-
+                {/* Leadership */}
+                <section className="px-5 md:px-8 mt-8 max-w-4xl mx-auto">
+                    <SectionTitle title="Our leadership" size="sm" subtitle="Scholars, educators and professionals who lead with accountability to Allah and to the communities we serve." className="mb-3" />
                     {loading ? (
-                        <div className="flex justify-center items-center h-64">
-                            <Loader2 className="w-10 h-10 animate-spin text-brand-gold" />
-                        </div>
+                        <div className="flex justify-center items-center h-40"><Loader2 className="w-8 h-8 animate-spin text-brand-gold" /></div>
                     ) : leaders.length > 0 ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                             {leaders.map((leader) => (
                                 <PersonCard key={leader.id} image={leader.image} name={leader.name} role={leader.position} bio={leader.bio} />
                             ))}
@@ -222,19 +215,49 @@ export default function AboutPage() {
                     )}
                 </section>
 
-                {/* 6. CLOSING STATEMENT */}
-                <section className="py-10 px-6 bg-brand-sand/30 border-t border-brand-gold/10 md:py-20">
-                    <div className="max-w-4xl mx-auto text-center">
-                        <div className="w-16 h-1 bg-brand-gold mx-auto mb-8 rounded-full"></div>
-                        <h2 className="font-agency text-[26px] md:text-5xl text-brand-brown-dark leading-snug">
-                            "Al-Asad Education Foundation continues its journey with humility, purpose, and trust in Allah, seeking to educate, uplift, and serve, today and for generations to come."
-                        </h2>
-                    </div>
-                </section>
+                {/* Partners: hidden until Super Admins add at least one */}
+                {partners.length > 0 && (
+                    <section className="px-5 md:px-8 mt-8 max-w-4xl mx-auto">
+                        <SectionTitle title="Our partners" size="sm" subtitle="Organisations we work with." className="mb-3" />
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            {partners.map((p) => {
+                                const inner = (
+                                    <>
+                                        <span className="relative w-full h-16 flex items-center justify-center">
+                                            {p.logo ? <Image src={p.logo} alt={p.name} fill sizes="200px" className="object-contain" />
+                                                : <span className="w-14 h-14 rounded-full bg-brand-sand text-brand-gold font-agency text-[22px] flex items-center justify-center">{p.name.slice(0, 1)}</span>}
+                                        </span>
+                                        <span className="block mt-3 text-[13px] font-bold text-brand-brown-dark leading-snug line-clamp-2">{p.name}</span>
+                                        {p.url && <span className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-brand-gold">Visit <ExternalLink className="w-3 h-3" /></span>}
+                                    </>
+                                );
+                                return p.url
+                                    ? <a key={p.id || p.name} href={p.url} target="_blank" rel="noopener noreferrer" data-reveal className="ui-lift bg-white rounded-[22px] p-4 text-center">{inner}</a>
+                                    : <div key={p.id || p.name} data-reveal className="bg-white rounded-[22px] p-4 text-center">{inner}</div>;
+                            })}
+                        </div>
+                    </section>
+                )}
 
+                {/* Closing */}
+                <section className="px-5 md:px-8 mt-10 max-w-3xl mx-auto text-center">
+                    <div className="w-12 h-1 bg-brand-gold mx-auto mb-5 rounded-full" />
+                    <p dir={dir} className={`${headFont} text-[22px] md:text-[30px] text-brand-brown-dark leading-snug`}>&ldquo;{t.closing}&rdquo;</p>
+                </section>
             </main>
 
             <Footer />
         </div>
+    );
+}
+
+function Fact({ icon: Icon, label, value }) {
+    if (!value) return null;
+    return (
+        <span className="inline-flex items-center gap-2 h-9 pl-2 pr-3 rounded-full bg-brand-sand text-[12px]">
+            <Icon className="w-4 h-4 text-brand-gold" />
+            <span className="text-gray-400 font-bold">{label}</span>
+            <span className="font-bold text-brand-brown-dark">{value}</span>
+        </span>
     );
 }
