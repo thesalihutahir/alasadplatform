@@ -133,9 +133,9 @@ export default function WatchVideoPage({ initial = null }) {
                     backHref={playlistId ? `/media/videos/playlists/${playlistId}` : '/media/videos'} backLabel={playlistId ? 'Playlist' : 'Videos'}
                     backdrop={video.thumbnail || '/fallback.webp'}
                     chips={[video.category, video.playlist ? 'Series' : null]}
-                    title={video.title}
+                    title={video.title} size={video.videoFile}
                     meta={video.playlist ? (playlistId ? <Link href={`/media/videos/playlists/${playlistId}`} className="hover:text-brand-gold">{video.playlist}</Link> : video.playlist) : null}>
-                    <CustomVideoPlayer src={video.videoFile?.key ? `/api/video/videos/${video.id}` : undefined} videoId={video.videoId} thumbnail={video.thumbnail} title={video.title}
+                    <CustomVideoPlayer src={video.videoFile?.key ? `/api/video/videos/${video.id}` : undefined} videoId={video.videoId} thumbnail={video.thumbnail} title={video.title} size={video.videoFile}
                         next={nextVideo ? { href: `/media/videos/${nextVideo.id}`, title: nextVideo.title, image: nextVideo.thumbnail } : null} />
                 </VideoHeader>
 

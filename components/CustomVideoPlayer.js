@@ -1,6 +1,6 @@
 "use client";
 
-import { PLAYER_WIDTH } from "@/components/site/playerWidth";
+import { playerWidth, videoShape } from "@/components/site/playerWidth";
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -69,15 +69,19 @@ const filePlayer = (el) => ({
  *  - repeat a part, saved moments, sleep timer, share at this moment, up next
  *  - remembers where each viewer stopped, and their speed; lock-screen controls via Media Session
  * next: { href, title, image } plays after this one. compact: only the main controls (used in the admin).
+ * size: { width, height } of the file, so the frame has the video's own shape before it loads. The file itself has the last word.
  * overlay: drawn over the picture (used in the admin to show the imprint before it is part of the video).
  */
-export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "", autoPlay = true, resume = true, next = null, compact = false, overlay = null }) {
+export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "", autoPlay = true, resume = true, next = null, compact = false, overlay = null, size = null }) {
   const uid = useId().replace(/:/g, "");
   const holderId = `yt-${uid}`;
   const mediaKey = src || videoId;
   const hasNext = !!next?.href;
   const nextRef = useRef(next); // read when the video ends, so a change here never reloads the video
   useEffect(() => { nextRef.current = next; });
+  const [measured, setMeasured] = useState(null); // { src, width, height }
+  const shape = src ? videoShape(measured?.src === src ? measured : size) : videoShape(null);
+  const room = playerWidth(shape, compact);
   const poster = src ? thumbnail || "" : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
   const videoRef = useRef(null);
   const wrapRef = useRef(null);
@@ -192,6 +196,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
     const on = {
       loadedmetadata: () => {
         setReady(true); setDuration(p.getDuration());
+        if (el.videoWidth) setMeasured({ src, width: el.videoWidth, height: el.videoHeight });
         if (startAt > 0) el.currentTime = startAt;
         el.defaultPlaybackRate = savedRate(); el.playbackRate = savedRate(); setRate(savedRate());
         if (autoPlay && !userPaused.current) start();
@@ -531,7 +536,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
       <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
         <div className="flex items-center">
           {canPip && <button type="button" onClick={togglePip} disabled={!ready} aria-pressed={pip} aria-label={pip ? "Close the small window" : "Play in a small window"} title="Small window" className={`${round} h-11 w-11 ${pip ? "text-[#f6c27a]" : ""}`}><PictureInPicture2 className="h-5 w-5" /></button>}
-          {fullscreen && <button type="button" onClick={() => setPanel(panel === "speed" ? "" : "speed")} aria-label={`Speed, now ${rate} times`} aria-expanded={panel === "speed"} className={`${round} h-11 gap-1.5 px-2.5 text-[13px] font-bold ${rate !== 1 || panel === "speed" ? "text-[#f6c27a]" : ""}`}><Gauge className="h-[18px] w-[18px]" aria-hidden="true" />{rate}×</button>}
+          {fullscreen && <button type="button" onClick={() => setPanel(panel === "speed" ? "" : "speed")} aria-label={`Speed, now ${rate} times`} aria-expanded={panel === "speed"} className={`${round} h-11 min-w-10 gap-1.5 px-1 text-[13px] font-bold sm:px-2.5 ${rate !== 1 || panel === "speed" ? "text-[#f6c27a]" : ""}`}><Gauge className="hidden h-[18px] w-[18px] sm:block" aria-hidden="true" />{rate}×</button>}
           <button type="button" onClick={toggleMute} aria-label={muted ? "Turn the sound on" : "Mute"} className={`${round} hidden h-11 w-11 sm:flex`}>{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
@@ -565,9 +570,10 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
     <div
       ref={wrapRef} role="region" aria-label={`Video player${title ? `: ${title}` : ""}`}
       onPointerMove={(e) => { if (e.pointerType !== "touch") poke(); }} onKeyDown={onKey}
-      className={`group select-none overflow-hidden bg-[#2b1d0d] font-lato text-white ${fullscreen ? "fixed inset-0 z-[9999] h-dvh w-screen bg-black" : `relative mx-auto w-full rounded-[22px] ring-1 ring-white/10 ${compact ? "" : PLAYER_WIDTH}`} ${fullscreen && !show ? "cursor-none" : ""}`}
+      className={`group select-none overflow-hidden bg-[#2b1d0d] font-lato text-white ${fullscreen ? "fixed inset-0 z-[9999] h-dvh w-screen bg-black" : `relative mx-auto w-full rounded-[22px] ring-1 ring-white/10 ${room.className}`} ${fullscreen && !show ? "cursor-none" : ""}`}
+      style={fullscreen ? undefined : room.style}
     >
-      <div className={`relative overflow-hidden bg-black ${fullscreen ? "h-full w-full" : "aspect-video w-full"}`}>
+      <div className={`relative overflow-hidden bg-black ${fullscreen ? "h-full w-full" : "w-full"}`} style={fullscreen ? undefined : { aspectRatio: shape }}>
         {/* Cover while loading */}
         {!ready && poster && <div className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: `url("${poster}")` }} />}
 

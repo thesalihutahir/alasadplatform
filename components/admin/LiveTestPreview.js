@@ -94,7 +94,7 @@ export default function LiveTestPreview() {
             <p className="text-[11px] text-gray-400">Facebook status: {p.status || 'unknown'} · live {p.facebookId} · started {Math.round((p.ageSeconds || 0) / 60)} min ago{p.ingestCount !== undefined ? ` · ${p.ingestCount} ingest` : ''}</p>
             {url && (
                 <div className="overflow-hidden rounded-2xl bg-black">
-                    <video ref={video} controls muted playsInline className="aspect-video w-full" />
+                    <video ref={video} controls muted playsInline className="mx-auto block max-h-[68svh] w-full" style={{ aspectRatio: p.width && p.height ? `${p.width} / ${p.height}` : '16 / 9' }} />
                 </div>
             )}
             {playErr && !directErr && <p className="text-[13px] text-gray-600">{playErr}</p>}
