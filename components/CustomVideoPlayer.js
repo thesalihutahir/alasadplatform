@@ -69,8 +69,9 @@ const filePlayer = (el) => ({
  *  - repeat a part, saved moments, sleep timer, share at this moment, up next
  *  - remembers where each viewer stopped, and their speed; lock-screen controls via Media Session
  * next: { href, title, image } plays after this one. compact: only the main controls (used in the admin).
+ * overlay: drawn over the picture (used in the admin to show the imprint before it is part of the video).
  */
-export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "", autoPlay = true, resume = true, next = null, compact = false }) {
+export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "", autoPlay = true, resume = true, next = null, compact = false, overlay = null }) {
   const uid = useId().replace(/:/g, "");
   const holderId = `yt-${uid}`;
   const mediaKey = src || videoId;
@@ -574,6 +575,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
         {src
           ? <video ref={videoRef} playsInline preload="metadata" poster={poster || undefined} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
           : <div className="pointer-events-none absolute inset-0"><div id={holderId} className="h-full w-full" /></div>}
+        {overlay}
         {!src && <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-black via-black/90 to-transparent" />}
 
         <button type="button" data-stage onClick={onStage} aria-label={playing ? "Pause video" : "Play video"} className="absolute inset-0 z-20 cursor-pointer touch-manipulation focus:outline-none" />
