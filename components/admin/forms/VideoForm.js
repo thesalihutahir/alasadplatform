@@ -38,6 +38,7 @@ export default function VideoForm({ kind, item, onAgain }) {
     const [form, set, patch] = useForm(pick(item, { ...k.fields, date: today() }));
     const [video, setVideo] = useState(item?.videoFile || null);
     const [videoBusy, setVideoBusy] = useState(false);
+    const [picked, setPicked] = useState(false); // chosen on this device, not uploaded yet
     const [cover, setCover] = useState({ url: item?.thumbnail || '', file: null });
     const [audio, setAudio] = useState({ file: null, url: item?.audioUrl || '' });
     const [preparing, setPreparing] = useState(false);
@@ -83,7 +84,7 @@ export default function VideoForm({ kind, item, onAgain }) {
     return (
         <EditorShell title={item ? `Edit ${podcast ? 'episode' : 'video'}` : `New ${podcast ? 'episode' : 'video'}`} subtitle={item ? form.title : k.subtitle} saver={saver} pub={pub} notify={notify}
             waiting={videoBusy ? 'The video is still uploading' : preparing ? 'Getting the audio ready' : taking ? 'Taking a cover from the video' : ''} watch={[form, video, cover, audio, pub]}
-            need={[['title', 'a title', !form.title.trim()], ['video-file', 'a video', !video && !youtube]]}
+            need={[['title', 'a title', !form.title.trim()], ['video-file', picked ? 'the video upload' : 'a video', picked || (!video && !youtube)]]}
             onSave={(p) => saver.save({ pub: p, notify, build, after: async () => { clearUploadRecord(); } })}
             side={<>
                 <Section title="Cover picture" hint="Taken from the video if you don't choose one." icon={ImageIcon}><CoverField value={chosen ? cover : { url: '', file: null }} onChange={setCover} taken={chosen ? '' : coverUrl} busy={taking} /></Section>
@@ -102,13 +103,13 @@ export default function VideoForm({ kind, item, onAgain }) {
                 <NotifyField value={notify} status={pub.status} image={coverUrl} />
             </>}>
             <Section title="Video" icon={Film}>
-                {video ? <AdminVideoPreview file={video} poster={coverUrl} /> : youtube ? (
+                {video ? <AdminVideoPreview file={video} poster={coverUrl} /> : youtube && !picked ? (
                     <div>
                         <CustomVideoPlayer videoId={youtube} title={form.title} autoPlay={false} resume={false} compact />
                         <p className="mt-2 text-[12px] text-gray-500">Plays from YouTube until you upload a file.</p>
                     </div>
                 ) : null}
-                <VideoFileField value={video} onChange={setVideo} onPicture={(file, key) => setTaken({ key, file })} onBusy={setVideoBusy} />
+                <VideoFileField value={video} onChange={setVideo} onPicture={(file, key) => setTaken({ key, file })} onBusy={setVideoBusy} onPicked={setPicked} />
             </Section>
             <Section title="Details" icon={FileText}>
                 <TextField id="title" label="Title" required big max={200} value={form.title} onChange={set('title')} placeholder={podcast ? 'For example: Raising children with good character' : 'For example: Friday lecture on patience'} warning={same ? `Another ${podcast ? 'episode' : 'video'} already has this title.` : ''} />
