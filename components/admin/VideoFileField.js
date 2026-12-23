@@ -7,6 +7,7 @@ import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 import { DropZone, Switch, useFileUrl } from '@/components/admin/editor';
 import { VIDEO_QUALITIES, prepareVideo, uploadVideo, discardUpload, interruptedChoices, fmtSize, fmtDuration } from '@/lib/videoUpload';
 import { videoEvent } from '@/lib/videoCover';
+import { playerWidth, videoShape } from '@/components/site/playerWidth';
 import { drawImprint, hasImprint } from '@/lib/imprint';
 
 /** Plays an uploaded video inside the admin, including drafts the public cannot see yet. */
@@ -23,8 +24,8 @@ export function AdminVideoPreview({ file, poster }) {
     }, [key]);
     const { url, error } = loaded.key === key ? loaded : {};
     return (
-        url ? <CustomVideoPlayer src={url} thumbnail={poster || undefined} autoPlay={false} resume={false} compact />
-            : <div className="flex aspect-video items-center justify-center rounded-[22px] bg-[#2b1d0d] text-xs text-white">{error ? <p className="px-6 text-center">{error}</p> : <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading video" />}</div>
+        url ? <CustomVideoPlayer src={url} thumbnail={poster || undefined} autoPlay={false} resume={false} compact size={file} />
+            : <div style={{ ...playerWidth(videoShape(file), true).style, aspectRatio: videoShape(file) }} className="mx-auto flex items-center justify-center rounded-[22px] bg-[#2b1d0d] text-xs text-white">{error ? <p className="px-6 text-center">{error}</p> : <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading video" />}</div>
     );
 }
 
@@ -51,7 +52,7 @@ function LocalPreview({ file, imprint }) {
     }, [url]);
     if (!url || size?.url !== url) return <div className="flex aspect-video items-center justify-center rounded-[22px] bg-[#2b1d0d] text-white"><Loader2 className="h-6 w-6 animate-spin" aria-label="Loading video" /></div>;
     if (!size.width) return <p className="rounded-2xl bg-[#F8F6F2] p-4 text-[13px] text-gray-600">This browser can&apos;t show this video before the upload. You can still upload it{imprint ? ', and the imprint will be added' : ''}.</p>;
-    return <CustomVideoPlayer src={url} autoPlay={false} resume={false} compact overlay={imprint ? <ImprintLayer width={size.width} height={size.height} /> : null} />;
+    return <CustomVideoPlayer src={url} autoPlay={false} resume={false} compact size={size} overlay={imprint ? <ImprintLayer width={size.width} height={size.height} /> : null} />;
 }
 
 /**

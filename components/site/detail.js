@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, Heart, Share2, Check, Search, ArrowUpDown, ChevronRight } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment } from 'firebase/firestore';
-import { PLAYER_WIDTH } from '@/components/site/playerWidth';
+import { playerWidth, videoShape } from '@/components/site/playerWidth';
 import Typeset from '@/components/site/Typeset';
 
 const isArabic = (t) => /[\u0600-\u06FF]/.test(t || '');
@@ -64,8 +64,9 @@ export function DetailHeader({ backHref, backLabel = 'Back', cover, coverShape =
 }
 
 /** Dark card for a video: back button and labels, the title at reading size, then the player. */
-export function VideoHeader({ backHref, backLabel, chips = [], title, meta, backdrop, children }) {
+export function VideoHeader({ backHref, backLabel, chips = [], title, meta, backdrop, size, children }) {
     const rtl = isArabic(title);
+    const room = playerWidth(videoShape(size)); // as wide as the player under it
     return (
         <div className="px-5 md:px-8 pt-3 md:pt-6">
             <div className="ui-rise relative max-w-5xl mx-auto overflow-hidden rounded-[28px] bg-brand-brown-dark text-white">
@@ -76,7 +77,7 @@ export function VideoHeader({ backHref, backLabel, chips = [], title, meta, back
                     </div>
                 )}
                 <div className="relative p-3 md:px-10 md:py-6">
-                    <div className={`mx-auto w-full px-1 md:px-0 ${PLAYER_WIDTH}`}>
+                    <div className={`mx-auto w-full px-1 md:px-0 ${room.className}`} style={room.style}>
                         <div className="flex items-center justify-between gap-3">
                             <Link href={backHref} className="inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-white/80 hover:bg-white/20 text-[11px] font-bold transition-colors">
                                 <ArrowLeft className="w-3.5 h-3.5" /> {backLabel}
