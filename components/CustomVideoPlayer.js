@@ -578,9 +578,6 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
 
         <button type="button" data-stage onClick={onStage} aria-label={playing ? "Pause video" : "Play video"} className="absolute inset-0 z-20 cursor-pointer touch-manipulation focus:outline-none" />
 
-        {/* Our mark, always in the corner */}
-        <LionHead className={`pointer-events-none absolute right-3 top-3 z-30 h-7 w-auto text-white drop-shadow transition-opacity duration-300 sm:right-4 sm:top-4 sm:h-9 ${show ? "opacity-90" : "opacity-40"}`} />
-
         {(!ready || (waiting && playing)) && !failed && (
           <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center" role="status" aria-label="Loading">
             <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#2b1d0d]/80"><span className="absolute inset-0 animate-spin rounded-full border-[3px] border-white/15 border-t-brand-gold" /><LionHead className="h-10 w-auto text-brand-gold" /></span>
@@ -638,7 +635,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
 
         {fullscreen && (
           <>
-            <div className={`pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/70 to-transparent px-5 pb-12 pr-20 pt-4 transition-opacity duration-300 ${show ? "opacity-100" : "opacity-0"}`}>
+            <div className={`pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/70 to-transparent px-5 pb-12 pt-4 transition-opacity duration-300 ${show ? "opacity-100" : "opacity-0"}`}>
               <p dir={rtl ? "rtl" : "ltr"} className={`truncate ${rtl ? "text-right font-tajawal text-[16px] font-bold" : "font-agency text-[16px]"}`}>{title}</p>
             </div>
             <div className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-16 transition-opacity duration-300 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}>{deck}</div>
