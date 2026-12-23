@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Upload, Cast, Radio, Captions, Image as ImageIcon, KeyRound, Users, Link2, Loader2, Plus, Trash2, Smartphone, Square } from 'lucide-react';
+import { Upload, Cast, Radio, Captions, Image as ImageIcon, KeyRound, Users, Link2, Loader2, Plus, Trash2, Smartphone, Square, Eye } from 'lucide-react';
 import { adminGet, adminPost, adminPut } from '@/lib/adminApi';
 import { useModal } from '@/context/ModalContext';
 import PageHeader from '@/components/admin/PageHeader';
 import ReadOnlyNotice from '@/components/admin/ReadOnlyNotice';
 import { Section, TextField, Switch, Choices } from '@/components/admin/editor';
 import LiveTestPreview from '@/components/admin/LiveTestPreview';
+import LiveAudience from '@/components/admin/LiveAudience';
 
 const LANGS = [['en', 'English'], ['ha', 'Hausa'], ['ar', 'Arabic']];
 const since = (ms) => {
@@ -165,6 +166,12 @@ export default function LivePage() {
                     <p className="text-[13px] text-gray-600">The controls below work while someone is live. You can prepare the lower third now.</p>
                 )}
             </Section>
+
+            {info.mode === 'page' && on && !live.test && (
+                <Section title="Viewers and comments" hint="From the live on the Facebook Page. Only admins see this here; it is not added to the video." icon={Eye}>
+                    <LiveAudience />
+                </Section>
+            )}
 
             {info.mode === 'page' && !(on && !live.test) && (
                 <Section title={on ? 'Watch the private test' : 'Private test check'} hint="Facebook keeps a private test hidden, so it does not show on the Page. Watch it and see each step here." icon={Radio}>
