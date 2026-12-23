@@ -43,6 +43,7 @@ export default function LivePage() {
     const [live, setLive] = useState(null); // live control state from the server
     const [lt, setLt] = useState({ show: false, name: '', topic: '', lang: 'en' });
     const [title, setTitle] = useState('');
+    const [tagText, setTagText] = useState('');
     const [dirty, setDirty] = useState(false);
     const [busy, setBusy] = useState('');
     const [link, setLink] = useState('');
@@ -56,6 +57,7 @@ export default function LivePage() {
         if (force || s.rev !== rev.current) {
             rev.current = s.rev;
             setLt(s.lowerThird); setTitle(s.title || ''); setDirty(false);
+            if (s.tag?.text) setTagText(s.tag.text);
         }
     }, []);
 
@@ -202,6 +204,13 @@ export default function LivePage() {
                     <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#faf6f0] px-4 py-3">
                         <span className="text-[13px] font-bold text-[#432e16]">Logo (top right)</span>
                         <Switch label="Show the logo" checked={live?.logo?.show !== false} disabled={!on || busy === 'logo'} onChange={(v) => patch({ logo: { show: v } }, 'logo')} />
+                    </div>
+                    <TextField id="lv-tag" label="Label (top left)" note="(optional, e.g. Karatun Mako)" value={tagText} onChange={setTagText} max={60}
+                        hint="A short label shown at the top left of the picture." />
+                    <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#faf6f0] px-4 py-3">
+                        <span className="text-[13px] font-bold text-[#432e16]">{live?.tag?.show ? `Showing "${live.tag.text}"` : 'Label hidden'}</span>
+                        <Switch label="Show the label" checked={live?.tag?.show === true} disabled={!on || busy === 'tag' || (!tagText.trim() && !live?.tag?.show)}
+                            onChange={(v) => patch({ tag: { show: v, text: tagText.trim() } }, 'tag')} />
                     </div>
                 </Section>
             </div>

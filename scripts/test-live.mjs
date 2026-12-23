@@ -295,6 +295,21 @@ await t('preview through the website: only Facebook video addresses, absolute ad
   await fails(currentTest(w.deps, OTHER), 'forbidden');
 });
 
+await t('label (top left): stored like the lower third, hidden without text, unknown keys ignored', async () => {
+  const w = world();
+  await updateConfig(w.deps, SUPER, { key: KEY, allowed: ['a1'] });
+  let r = await setStatus(w.deps, ADMIN, { state: 'live', title: 'Tafsir', tag: { show: true, text: 'Karatun Mako' }, somethingNew: { x: 1 } });
+  assert.deepEqual(r.tag, { show: true, text: 'Karatun Mako' });
+  r = await patchState(w.deps, ADMIN, { patch: { tag: { show: false } }, baseRev: r.rev });
+  assert.deepEqual(r.tag, { show: false, text: 'Karatun Mako' });
+  assert.match(w.audits.at(-1).summary, /hid the label/);
+  r = await patchState(w.deps, ADMIN, { patch: { tag: { show: true, text: '  ' }, futureKey: 1 } });
+  assert.equal(r.tag.show, false);
+  r = await patchState(w.deps, ADMIN, { patch: { tag: { show: true, text: 'x'.repeat(80) } } });
+  assert.equal(r.tag.text.length, 60);
+  assert.deepEqual((await getState(w.deps, ADMIN)).tag, r.tag);
+});
+
 await t('Facebook helper: a refused detailed check falls back to the basics', async () => {
   const fb = makeFacebook({ env: { FB_PAGE_ID: 'P', FB_PAGE_TOKEN: 'T' }, fetchImpl: async (url) => {
     if (String(url).includes('ingest_streams')) return { ok: false, status: 400, json: async () => ({ error: { message: 'bad field' } }) };
