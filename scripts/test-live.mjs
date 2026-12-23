@@ -1,9 +1,9 @@
 // Tests for going live on Facebook from the Admin app (key hand-out, who may go live,
 // public status, live control overlay).
 import assert from 'node:assert/strict';
-import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, FACEBOOK_RTMPS } from '../lib/live/service.js';
+import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
-import { splitStreamUrl, makeFacebook, readPreview } from '../lib/live/facebook.js';
+import { splitStreamUrl, makeFacebook, readPreview, readAudience } from '../lib/live/facebook.js';
 
 let passed = 0; let failed = 0;
 async function t(name, fn) {
@@ -308,6 +308,40 @@ await t('label (top left): stored like the lower third, hidden without text, unk
   r = await patchState(w.deps, ADMIN, { patch: { tag: { show: true, text: 'x'.repeat(80) } } });
   assert.equal(r.tag.text.length, 60);
   assert.deepEqual((await getState(w.deps, ADMIN)).tag, r.tag);
+});
+
+await t('viewers and comments: public Page lives only, Facebook asked at most every 4 s, new comments only', async () => {
+  let now = new Date('2026-12-23T10:00:00Z');
+  const w = world(); w.deps.now = () => now;
+  let calls = 0; let answer = { live_views: 12, comments: { data: [
+    { id: 'c3', from: { id: 'PAGE', name: 'Al-Asad' }, message: 'Welcome all', created_time: '2026-12-23T10:00:03+0000' },
+    { id: 'c2', from: { id: 'u2', name: 'Musa' }, message: 'Salam', created_time: '2026-12-23T10:00:02+0000' },
+    { id: 'c1', message: 'Hi', created_time: '2026-12-23T10:00:01+0000' },
+  ] } };
+  let fail = '';
+  w.deps.facebook = {
+    createLive: async ({ test }) => ({ id: test ? 'T' : 'L1', server: 's/', key: 'k', link: '' }), setTitle: async () => {}, endLive: async () => {}, deleteLive: async () => {},
+    audience: async () => { calls++; const r = readAudience(answer, 'PAGE'); return fail ? { viewers: r.viewers, comments: [], commentsError: fail } : r; },
+  };
+  await updateConfig(w.deps, SUPER, { allowed: ['a1'] });
+  assert.equal((await liveAudience(w.deps, ADMIN)).available, false);
+  await fails(liveAudience(w.deps, OTHER), 'forbidden');
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'T', test: true });
+  assert.match((await liveAudience(w.deps, ADMIN)).note, /private test/);
+  await setStatus(w.deps, ADMIN, { state: 'ended' });
+  await liveOverview(w.deps, ADMIN, { withKey: true, title: 'Tafsir' });
+  let r = await liveAudience(w.deps, ADMIN);
+  assert.equal(r.available, true); assert.equal(r.viewers, 12);
+  assert.deepEqual(r.comments.map((c) => [c.id, c.name, c.fromPage]), [['c1', '', false], ['c2', 'Musa', false], ['c3', 'Al-Asad', true]]);
+  r = await liveAudience(w.deps, SUPER, { after: 'c2' });
+  assert.deepEqual(r.comments.map((c) => c.id), ['c3']); assert.equal(calls, 1, 'second caller within 4 s uses the shared answer');
+  now = new Date(now.getTime() + 5000);
+  answer = { live_views: 15, comments: { data: [{ id: 'c4', from: { id: 'u4', name: 'Aisha' }, message: 'x'.repeat(900), created_time: '2026-12-23T10:00:06+0000' }, ...answer.comments.data] } };
+  r = await liveAudience(w.deps, ADMIN, { after: 'c3' });
+  assert.equal(calls, 2); assert.equal(r.viewers, 15); assert.deepEqual(r.comments.map((c) => c.id), ['c4']); assert.equal(r.comments[0].message.length, 500);
+  now = new Date(now.getTime() + 5000); fail = '(#10) This endpoint requires the pages_read_user_content permission';
+  r = await liveAudience(w.deps, ADMIN, { after: 'c4' });
+  assert.equal(r.needsPermission, 'pages_read_user_content'); assert.equal(r.viewers, 15); assert.match(r.note, /one more permission/);
 });
 
 await t('Facebook helper: a refused detailed check falls back to the basics', async () => {
