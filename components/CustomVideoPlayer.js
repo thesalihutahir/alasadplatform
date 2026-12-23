@@ -588,7 +588,7 @@ export default function CustomVideoPlayer({ videoId, src, thumbnail, title = "",
 
         {(!ready || (waiting && playing)) && !failed && (
           <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center" role="status" aria-label="Loading">
-            <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#2b1d0d]/80"><span className="absolute inset-0 animate-spin rounded-full border-[3px] border-white/15 border-t-brand-gold" /><LionHead className="h-10 w-auto text-brand-gold" /></span>
+            <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#2b1d0d]/80"><span className="absolute inset-0 animate-spin rounded-full border-[3px] border-white/15 border-t-brand-gold" /><LionHead centred className="h-10 w-auto text-brand-gold" /></span>
           </div>
         )}
 

@@ -508,7 +508,7 @@ export function NotifyField({ value, status = 'Published', image }) {
             ) : (
                 <button type="button" onClick={() => setEditing(true)} aria-label="Change the notification text" className="mt-4 block w-full rounded-2xl bg-white p-3 text-left text-[#432e16]">
                     <span className="flex items-start gap-3">
-                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d17600] text-white"><LionHead className="h-5 w-auto" /></span>
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d17600] text-white"><LionHead centred className="h-5 w-auto" /></span>
                         <span className="min-w-0 flex-1" dir={isArabic(value.title) ? 'rtl' : 'ltr'}>
                             <span className="block text-[11px] text-gray-500" dir="ltr">Al-Asad · now</span>
                             <span className={`block text-[13px] font-bold leading-snug ${isArabic(value.title) ? 'font-tajawal' : ''}`}>{value.hasTitle || value.raw.title ? value.title : 'The title appears here'}</span>
