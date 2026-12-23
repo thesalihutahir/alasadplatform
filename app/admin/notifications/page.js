@@ -110,7 +110,7 @@ export default function AppNotificationsPage() {
                     <h2 className="mb-4 flex items-center gap-2.5 font-agency text-[19px] leading-tight"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[#f6c27a]"><Smartphone className="h-4 w-4" aria-hidden="true" /></span> On their phone</h2>
                     <div className="overflow-hidden rounded-2xl bg-white ">
                         <div className="flex items-start gap-3 p-3">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d17600]"><LionHead className="h-5 w-auto text-white" /></div>
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d17600]"><LionHead centred className="h-5 w-auto text-white" /></div>
                             <div className="min-w-0">
                                 <p className="text-[11px] text-gray-400">Al-Asad · now</p>
                                 <p className="text-sm font-bold text-[#432e16]">{form.title || 'Notification title'}</p>
