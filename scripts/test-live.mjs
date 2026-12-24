@@ -344,6 +344,29 @@ await t('viewers and comments: public Page lives only, Facebook asked at most ev
   assert.equal(r.needsPermission, 'pages_read_user_content'); assert.equal(r.viewers, 15); assert.match(r.note, /one more permission/);
 });
 
+await t('Facebook helper: viewers and comments asked separately; a refused filter is retried; a comments refusal keeps viewers', async () => {
+  const seen = [];
+  let mode = 'ok';
+  const fb = makeFacebook({ env: { FB_PAGE_ID: 'PAGE', FB_PAGE_TOKEN: 'T' }, fetchImpl: async (url) => {
+    const u = new URL(url); seen.push(u.pathname + '?' + [...u.searchParams.keys()].filter((k) => k !== 'access_token').join(','));
+    const bad = (m) => ({ ok: false, status: 400, json: async () => ({ error: { message: m } }) });
+    const good = (j) => ({ ok: true, status: 200, json: async () => j });
+    if (u.pathname.endsWith('/comments')) {
+      if (mode === 'perm') return bad('(#10) Requires pages_read_user_content permission');
+      if (mode === 'filter' && u.searchParams.has('live_filter')) return bad('(#100) live_filter is not valid');
+      return good({ data: [{ id: 'c2', from: { id: 'PAGE', name: 'Al-Asad' }, message: 'Two', created_time: '2026-12-24T10:00:02+0000' }, { id: 'c1', message: 'One', created_time: '2026-12-24T10:00:01+0000' }] });
+    }
+    return good({ live_views: 7 });
+  } });
+  let r = await fb.audience('LV');
+  assert.equal(r.viewers, 7); assert.deepEqual(r.comments.map((c) => [c.id, c.name, c.fromPage]), [['c1', '', false], ['c2', 'Al-Asad', true]]);
+  assert.ok(seen.some((x) => x.startsWith('/v24.0/LV/comments?') && x.includes('live_filter') && x.includes('order')));
+  mode = 'filter'; seen.length = 0; r = await fb.audience('LV');
+  assert.equal(r.comments.length, 2); assert.equal(r.commentsError, undefined); assert.equal(seen.filter((x) => x.includes('/comments')).length, 2);
+  mode = 'perm'; r = await fb.audience('LV');
+  assert.equal(r.viewers, 7); assert.deepEqual(r.comments, []); assert.match(r.commentsError, /pages_read_user_content/);
+});
+
 await t('Facebook helper: a refused detailed check falls back to the basics', async () => {
   const fb = makeFacebook({ env: { FB_PAGE_ID: 'P', FB_PAGE_TOKEN: 'T' }, fetchImpl: async (url) => {
     if (String(url).includes('ingest_streams')) return { ok: false, status: 400, json: async () => ({ error: { message: 'bad field' } }) };
