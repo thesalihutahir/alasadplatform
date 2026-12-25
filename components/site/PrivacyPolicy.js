@@ -95,6 +95,7 @@ export default function PrivacyPolicy() {
                 <Bullet><b>Notifications.</b> To send you new lectures and live alerts, the app gets a notification code for your phone from Google (Firebase Cloud Messaging). It identifies the phone, not you. You can turn notifications off in your phone’s settings at any time.</Bullet>
                 <Bullet><b>Downloads stay on your phone.</b> Audio, videos and books you download, your listening progress, your saved items and your likes are stored only on your phone. Deleting the app deletes them.</Bullet>
                 <Bullet><b>Lives and videos.</b> Live broadcasts play from Facebook and some videos from YouTube. When you watch them, Facebook or YouTube may collect data under their own privacy policies.</Bullet>
+                <Bullet><b>Error reports.</b> If the app (or the Admin app) runs into an error, it may send us a short technical report: the app version, the Android version and the error message. It contains no name, contact details or location. Reports are deleted after 90 days.</Bullet>
                 <Bullet><b>Comments and donations</b> in the app work the same way as on the website. Donations are processed by Paystack.</Bullet>
             </ul>
 
