@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
+import { saveSchedule, remindNext, cleanNext, whenText } from '../lib/live/schedule.js';
 import { splitStreamUrl, makeFacebook, readPreview, readAudience } from '../lib/live/facebook.js';
 
 let passed = 0; let failed = 0;
@@ -18,6 +19,7 @@ function world(now = new Date('2026-12-22T17:00:00Z')) {
     set: async (data, opt) => { const k = `${col}/${id}`; docs.set(k, opt?.merge ? deepMerge(docs.get(k) || {}, data) : { ...data }); },
   });
   const db = {
+    runTransaction: async (fn) => fn({ get: (r) => r.get(), set: (r, d, o) => r.set(d, o) }),
     collection: (col) => ({
       doc: (id) => ref(col, id),
       add: async (data) => { if (col === 'audit_logs') audits.push(data); return { id: 'x' }; },
@@ -426,6 +428,37 @@ await t('public status: an old "live" flag counts as over; orientation defaults 
   assert.equal(publicStatus(null, now).active, false);
   assert.equal(publicStatus({ active: true, startedAt: now }, now).orientation, 'landscape');
   assert.equal(publicStatus({ orientation: 'portrait' }, now).orientation, 'portrait');
+});
+
+await t('scheduled live: saved in public status, checked, cleared by going live; reminder once, 15 minutes before', async () => {
+  const now = new Date('2026-12-25T10:00:00Z');
+  const w = world(now);
+  await fails(saveSchedule(w.deps, SUPER, { at: now.getTime() - 1000, title: 'Tafsir' }), 'invalid');
+  await fails(saveSchedule(w.deps, SUPER, { at: now.getTime() + 3600_000, title: ' ' }), 'invalid');
+  assert.throws(() => cleanNext({ at: now.getTime() + 100 * 86400_000, title: 'x' }, now));
+  const at = now.getTime() + 2 * 3600_000;
+  const r = await saveSchedule(w.deps, SUPER, { at: new Date(at).toISOString(), title: 'Tafsir', orientation: 'portrait', notify: true });
+  assert.deepEqual(r.next, { at, title: 'Tafsir', orientation: 'portrait' });
+  assert.equal(r.notified, true);
+  assert.equal(w.pushes[0].notification.title, 'Coming up live');
+  assert.match(w.pushes[0].notification.body, /Tafsir · Fri 25 Dec, 1:00 PM/);
+  assert.deepEqual(publicStatus(w.docs.get('general_settings/live'), now).next, r.next);
+  assert.deepEqual((await liveOverview(w.deps, SUPER)).next, r.next);
+  // Too early for the reminder.
+  assert.equal((await remindNext(w.deps)).reminded, false);
+  const soon = world(new Date(at - 10 * 60_000)); soon.docs.set('general_settings/live', w.docs.get('general_settings/live'));
+  assert.equal((await remindNext(soon.deps)).reminded, true);
+  assert.equal((await remindNext(soon.deps)).reminded, false, 'only once');
+  assert.equal(soon.pushes.length, 1);
+  assert.equal(soon.pushes[0].notification.title, 'Live starting soon');
+  // Going live replaces the public record, so the plan goes.
+  await updateConfig(soon.deps, SUPER, { key: KEY });
+  await setStatus(soon.deps, SUPER, { state: 'live', title: 'Tafsir' });
+  assert.equal(publicStatus(soon.docs.get('general_settings/live'), soon.deps.now()).next, null);
+  // Clear by hand.
+  await saveSchedule(w.deps, SUPER, { clear: true });
+  assert.equal(w.docs.get('general_settings/live').next, null);
+  assert.equal(whenText(Date.parse('2026-12-28T19:00:00Z')), 'Mon 28 Dec, 8:00 PM');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
