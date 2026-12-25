@@ -24,7 +24,7 @@ import { PEOPLE, peopleFrom, sameOrigin, captionFor } from '@/lib/flyers/people'
 
 const ALBUM = 'Quotes';
 const BACK = '/admin/flyers';
-const START = { kind: 'weekly', design: 'block', quote: '', second: '', name: PEOPLE[0].name, date: '', shift: 0, showDate: true, day: 0, photoUrl: PEOPLE[0].photos[0], zoom: 1, dx: 0, dy: 0 };
+const START = { kind: 'weekly', design: 'weekly', mode: 'light', quote: '', second: '', name: PEOPLE[0].name, date: '', shift: 0, showDate: true, day: 0, photoUrl: PEOPLE[0].photos[0], zoom: 1, dx: 0, dy: 0 };
 const SOON = ['Facebook', 'Instagram', 'TikTok'];
 
 /** Wraps the selected words in *stars*, or takes the stars away again. */
@@ -46,12 +46,13 @@ export default function FlyerForm({ item, onAgain }) {
     const router = useRouter();
     const { showError, showSuccess } = useModal();
     const saver = useSaver({ col: 'gallery_photos', item, back: BACK, noun: 'Flyer', onAgain });
-    const [form, set, patch] = useForm(() => ({ ...START, date: item ? '' : today(), ...(item?.flyer || {}) }));
+    const [form, set, patch] = useForm(() => ({ ...START, date: item ? '' : today(), ...(item?.flyer || {}), ...(item?.flyer ? { design: designOf(item.flyer.design, item.flyer.kind).id, zoom: Math.max(1, item.flyer.zoom || 1) } : {}) }));
     const [file, setFile] = useState(null);
     const [step, setStep] = useState('make');
-    const [size, setSize] = useState('square');
+    const [size, setSize] = useState(item?.flyer?.size || 'auto'); // auto: square, or portrait when the words need it
+    const [drawn, setDrawn] = useState({ fits: true, size: 'square' }); // what the last drawing came out as
+    const { fits, size: real } = drawn;
     const [tried, setTried] = useState(false);
-    const [fits, setFits] = useState(true);
     const [busy, setBusy] = useState('');
     const [caption, setCaption] = useState(null);
     const [toSite, setToSite] = useState(true);
@@ -69,10 +70,13 @@ export default function FlyerForm({ item, onAgain }) {
     const line = form.date ? dateLine(form.date, { shift: form.shift, arabic: isArabic(form.name) }) : '';
     const auto = ramadanDay(form.date, form.shift);
     const day = form.day || auto || 1;
-    const data = { quote: form.quote, second: form.second, name: form.name, date: form.showDate ? line : '', ramadanDay: day, zoom: form.zoom, dx: form.dx, dy: form.dy };
+    const data = { kind: form.kind, mode: form.mode, quote: form.quote, second: form.second, name: form.name, date: form.showDate ? line : '', ramadanDay: day, zoom: form.zoom, dx: form.dx, dy: form.dy };
     const sample = form.quote.trim() ? data : { ...data, quote: 'The words you type appear here.' };
-    const choices = DESIGNS.filter((d) => d.kind === form.kind);
-    const design = designOf(form.design);
+    // Every look of every design of this kind; a kind with one look needs no choice.
+    const choices = DESIGNS.filter((d) => d.kind === form.kind).flatMap((d) => (d.modes.length ? d.modes : [{ id: '', label: d.label }]).map((m) => ({ design: d.id, mode: m.id, label: m.label })));
+    const chosen = (c) => form.design === c.design && (!c.mode || form.mode === c.mode);
+    const design = designOf(form.design, form.kind);
+    const words = (key) => (v) => { setSize('auto'); set(key)(v); };
     const text = caption ?? captionFor({ ...form, dateLine: line, ramadan });
     const notify = useNotify({ kind: 'gallery_photos', title: ALBUM, body: plain(form.quote), item, on: false });
     const filename = `AEF-${ramadan ? `ramadan-${day}` : 'quote'}-${form.date || today()}`;
@@ -102,13 +106,13 @@ export default function FlyerForm({ item, onAgain }) {
         try { await job(); } catch (e) { if (e?.name !== 'AbortError') showError({ title: 'That did not work', message: e?.message || 'Please try again.' }); } finally { setBusy(''); }
     };
     const download = () => run('download', async () => {
-        const url = URL.createObjectURL(await make(size));
-        const a = Object.assign(document.createElement('a'), { href: url, download: `${filename}-${size}.jpg` });
+        const url = URL.createObjectURL(await make(real));
+        const a = Object.assign(document.createElement('a'), { href: url, download: `${filename}-${real}.jpg` });
         document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
     });
     const share = () => run('share', async () => {
-        const f = new File([await make(size)], `${filename}.jpg`, { type: 'image/jpeg' });
+        const f = new File([await make(real)], `${filename}.jpg`, { type: 'image/jpeg' });
         if (!navigator.canShare?.({ files: [f] })) throw new Error('This browser cannot share pictures. Download the flyer instead.');
         await navigator.share({ files: [f], text });
     });
@@ -117,7 +121,7 @@ export default function FlyerForm({ item, onAgain }) {
     const post = () => saver.save({
         pub, notify,
         build: async (progress) => {
-            const picture = new File([await make('square')], `${filename}.jpg`, { type: 'image/jpeg' });
+            const picture = new File([await make(real)], `${filename}.jpg`, { type: 'image/jpeg' });
             // The speaker's picture is kept too, so it can be chosen again. A removed background must stay see-through, so it is not turned into a JPG.
             const photoUrl = file ? await uploadFile(file, 'gallery', { asIs: !!photo?.cutout && /^image\/(png|webp)$/.test(file.type) }) : form.photoUrl;
             const url = await uploadFile(picture, 'gallery', { asIs: true, onProgress: progress });
@@ -129,7 +133,7 @@ export default function FlyerForm({ item, onAgain }) {
             const words = plain(form.quote).replace(/\s+/g, ' ').trim();
             return {
                 image: url,
-                data: { url, name: `${form.name.trim()}: ${words}`.slice(0, 300), alt: words.slice(0, 140), albumId: album.id, albumTitle: album.title, flyer: { ...form, ramadanDay: ramadan ? day : 0, photoUrl } },
+                data: { url, name: `${form.name.trim()}: ${words}`.slice(0, 300), alt: words.slice(0, 140), albumId: album.id, albumTitle: album.title, flyer: { ...form, size, ramadanDay: ramadan ? day : 0, photoUrl } },
             };
         },
     });
@@ -137,12 +141,12 @@ export default function FlyerForm({ item, onAgain }) {
     const adjust = photo && (
         <div className="flex items-center gap-3 rounded-2xl bg-[#F8F6F2] px-3.5 py-2.5 text-[12px] text-gray-500">
             <ZoomIn className="h-4 w-4 shrink-0 text-[#d17600]" aria-hidden="true" />
-            <input type="range" min="0.7" max="2" step="0.01" value={form.zoom} onChange={(e) => patch({ zoom: Number(e.target.value) })} aria-label="Size of the picture" className="h-6 min-w-0 flex-1 accent-[#d17600]" />
+            <input type="range" min="1" max="2.5" step="0.01" value={form.zoom} onChange={(e) => patch({ zoom: Number(e.target.value) })} aria-label="Size of the picture" className="h-6 min-w-0 flex-1 accent-[#d17600]" />
             <span className="inline-flex shrink-0 items-center gap-1.5"><Move className="h-3.5 w-3.5" aria-hidden="true" /> Drag to move</span>
         </div>
     );
     const tooLong = !fits && !!form.quote.trim();
-    const warning = tooLong ? 'Too long for this design. Shorten the words or choose another design.' : '';
+    const warning = tooLong ? 'Too long for one flyer. Please shorten the words.' : '';
 
     const head = (
         <div className="mb-4 flex items-center gap-3 lg:mb-6">
@@ -162,11 +166,11 @@ export default function FlyerForm({ item, onAgain }) {
                 {head}
                 <fieldset disabled={saver.busy || !!busy} className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
                     <div className="min-w-0 space-y-3 rounded-[22px] bg-white p-3 md:p-5">
-                        <Choices label="" value={size} onChange={setSize} options={Object.entries(SIZES).map(([value, s]) => ({ value, label: s.label }))} />
-                        <div className={`mx-auto overflow-hidden rounded-xl shadow-[0_10px_30px_-14px_rgba(67,46,22,.45)] ${size === 'story' ? 'max-w-[320px]' : size === 'portrait' ? 'max-w-[440px]' : 'max-w-[560px]'}`}>
-                            <FlyerCanvas design={form.design} size={size} data={data} photo={photo} scale={1} onMove={move} onFit={setFits} />
+                        <Choices label="" value={real} onChange={setSize} options={Object.entries(SIZES).map(([value, s]) => ({ value, label: s.label }))} />
+                        <div className={`mx-auto overflow-hidden rounded-xl shadow-[0_10px_30px_-14px_rgba(67,46,22,.45)] ${real === 'story' ? 'max-w-[320px]' : real === 'portrait' ? 'max-w-[440px]' : 'max-w-[560px]'}`}>
+                            <FlyerCanvas design={form.design} size={size} data={data} photo={photo} scale={1} onMove={move} onDrawn={setDrawn} />
                         </div>
-                        <p className={`text-center text-[12px] ${tooLong ? 'font-bold text-red-600' : 'text-gray-500'}`} role={tooLong ? 'alert' : undefined}>{tooLong ? `${warning}` : `${SIZES[size].w} × ${SIZES[size].h}, for ${SIZES[size].use}`}</p>
+                        <p className={`text-center text-[12px] ${tooLong ? 'font-bold text-red-600' : 'text-gray-500'}`} role={tooLong ? 'alert' : undefined}>{tooLong ? `${warning}` : `${SIZES[real].w} × ${SIZES[real].h}, for ${SIZES[real].use}${size === 'auto' && real === 'portrait' ? '. Chosen for you because the words need more room.' : ''}`}</p>
                         {adjust}
                     </div>
                     <div className="min-w-0 space-y-4">
@@ -204,25 +208,25 @@ export default function FlyerForm({ item, onAgain }) {
                 <div className="min-w-0 space-y-4">
                     <Section title="Design" icon={LayoutTemplate}>
                         <Choices label="" value={form.kind} onChange={setKind} options={[{ value: 'weekly', label: 'Weekly quote', icon: MessageSquareQuote }, { value: 'ramadan', label: 'Ramadan', icon: Moon }]} />
-                        <div role="radiogroup" aria-label="Design" className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        {choices.length > 1 && <div role="radiogroup" aria-label="Look" className="grid grid-cols-2 gap-2.5 sm:gap-3">
                             {choices.map((d) => (
-                                <button key={d.id} type="button" role="radio" aria-checked={form.design === d.id} onClick={() => patch({ design: d.id, zoom: 1, dx: 0, dy: 0 })}
-                                    className={`ui-press min-w-0 rounded-2xl p-1.5 text-left transition-colors ${form.design === d.id ? 'bg-[#d17600] text-white' : 'bg-[#F8F6F2] text-[#432e16] hover:bg-[#d17600]/10'}`}>
-                                    <FlyerCanvas design={d.id} data={{ ...sample, zoom: 1, dx: 0, dy: 0 }} photo={photo} scale={0.32} className="rounded-[11px]" label={d.label} />
+                                <button key={d.design + d.mode} type="button" role="radio" aria-checked={chosen(d)} onClick={() => patch({ design: d.design, mode: d.mode || form.mode })}
+                                    className={`ui-press min-w-0 rounded-2xl p-1.5 text-left transition-colors ${chosen(d) ? 'bg-[#d17600] text-white' : 'bg-[#F8F6F2] text-[#432e16] hover:bg-[#d17600]/10'}`}>
+                                    <FlyerCanvas design={d.design} size={size} data={{ ...sample, mode: d.mode }} photo={photo} scale={0.4} className="rounded-[11px]" label={d.label} />
                                     <span className="block truncate px-1 pb-0.5 pt-1.5 text-center text-[12px] font-bold">{d.label}</span>
                                 </button>
                             ))}
-                        </div>
-                        {ramadan && <p className="text-[12px] text-gray-500">Designs for Ramadan {design.year}.</p>}
+                        </div>}
+                        {ramadan && <p className="text-[12px] text-gray-500">The design for Ramadan {design.year}.</p>}
                     </Section>
 
                     <Section title="The words" icon={MessageSquareQuote}>
                         <div ref={quoteBox}>
-                            <TextField id="quote" label="Quote" required rows={5} max={900} value={form.quote} onChange={set('quote')} placeholder="Type or paste the quote in Hausa, English or Arabic" warning={warning} error={tried && !form.quote.trim() ? 'Please type the quote.' : ''} />
-                            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { if (!highlight(document.getElementById('quote'), form.quote, set('quote'))) showError({ title: 'Select the words first', message: 'Select the words to stand out, then press Highlight.' }); }}
+                            <TextField id="quote" label="Quote" required rows={5} max={900} value={form.quote} onChange={words('quote')} placeholder="Type or paste the quote in Hausa, English or Arabic" warning={warning} error={tried && !form.quote.trim() ? 'Please type the quote.' : ''} />
+                            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { if (!highlight(document.getElementById('quote'), form.quote, words('quote'))) showError({ title: 'Select the words first', message: 'Select the words to stand out, then press Highlight.' }); }}
                                 className="mt-2 inline-flex h-9 items-center gap-1.5 text-[12.5px] font-bold text-[#d17600] hover:text-[#432e16]"><Highlighter className="h-4 w-4" aria-hidden="true" /> Highlight the selected words</button>
                         </div>
-                        <TextField id="second" label="Translation" note="(optional)" rows={3} max={900} value={form.second} onChange={set('second')} placeholder="The same words in a second language" />
+                        <TextField id="second" label="Translation" note="(optional)" rows={3} max={900} value={form.second} onChange={words('second')} placeholder="The same words in a second language" />
                     </Section>
 
                     <Section title="Who said it" icon={User}>
@@ -236,7 +240,7 @@ export default function FlyerForm({ item, onAgain }) {
                             <button type="button" onClick={() => { setFile(null); patch({ name: '', photoUrl: '' }); document.getElementById('name')?.focus(); }} className="ui-press h-11 shrink-0 rounded-full bg-[#F8F6F2] px-4 text-[12.5px] font-bold text-[#d17600]">Someone else</button>
                         </div>
                         <TextField id="name" label="Name" required max={120} value={form.name} onChange={set('name')} placeholder="Title and full name" error={tried && !form.name.trim() ? 'Please type the name.' : ''} />
-                        <Field label="Picture" note="(optional)" error={photoError} hint={design.cutout && photo && !photo.cutout ? 'This design looks best with a picture whose background is removed. This one is shown in a frame.' : ''}>
+                        <Field label="Picture" note="(optional)" error={photoError} hint="Any ordinary photo works. The background can stay.">
                             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
                                 <label className="ui-press flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-[#e6dccf] text-[11.5px] font-bold text-[#d17600] focus-within:border-[#d17600] hover:border-[#d17600]/60">
                                     <ImagePlus className="h-5 w-5" aria-hidden="true" />Add
@@ -266,13 +270,13 @@ export default function FlyerForm({ item, onAgain }) {
 
                 <aside className="hidden min-w-0 space-y-3 rounded-[22px] bg-white p-4 lg:sticky lg:top-4 lg:block">
                     <div className={`overflow-hidden rounded-xl shadow-[0_10px_30px_-14px_rgba(67,46,22,.45)] ${loading ? 'opacity-70' : ''}`}>
-                        <FlyerCanvas design={form.design} data={sample} photo={photo} scale={0.8} onMove={move} onFit={setFits} />
+                        <FlyerCanvas design={form.design} size={size} data={sample} photo={photo} scale={0.8} onMove={move} onDrawn={setDrawn} />
                     </div>
                     {adjust}
                 </aside>
             </div>
             <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 rounded-t-[22px] bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(67,46,22,.25)] lg:hidden">
-                <span className="block w-12 shrink-0 overflow-hidden rounded-lg"><FlyerCanvas design={form.design} data={sample} photo={photo} scale={0.2} /></span>
+                <span className="block w-12 shrink-0 overflow-hidden rounded-lg"><FlyerCanvas design={form.design} size={size} data={sample} photo={photo} scale={0.2} /></span>
                 <button type="button" onClick={next} className={`${pill} flex-1 bg-[#d17600] text-white`}>See the flyer <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
             </div>
         </div>
