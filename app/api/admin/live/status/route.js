@@ -1,6 +1,5 @@
-import { getMessaging } from 'firebase-admin/messaging';
 import { adminRoute, readJson } from '@/lib/admin/route';
-import { getAdminDb } from '@/lib/firebaseAdmin';
+import { sendToApps } from '@/lib/push/sendToApps';
 import { cleanPush, fcmMessage } from '@/lib/push/message';
 import { setStatus } from '@/lib/live/service';
 import { facebookConfigured, makeFacebook } from '@/lib/live/facebook';
@@ -18,6 +17,6 @@ export async function POST(request) {
     facebook: facebookConfigured() ? makeFacebook() : null,
     relay: relayConfigured() ? makeRelay() : null,
     youtube: youtubeConfigured() ? makeYouTube() : null,
-    sendPush: async (push) => { getAdminDb(); return getMessaging().send(fcmMessage(cleanPush(push))); },
+    sendPush: async (push) => sendToApps(fcmMessage(cleanPush(push))),
   }, caller, body, ctx));
 }
