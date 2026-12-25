@@ -12,7 +12,8 @@ import {
 import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
-import { adminPost, setReauthHandler, usersAction } from "@/lib/adminApi";
+import { adminPost, setReauthHandler, setSecondStepHandler, saveDeviceToken, usersAction } from "@/lib/adminApi";
+import SecondStepDialog from "@/components/admin/SecondStepDialog";
 import { can as canDo, isSuper as isSuperUser } from "@/lib/permissions";
 import { Lock, Loader2, X } from "lucide-react";
 import Overlay from "@/components/admin/Overlay";
@@ -36,6 +37,16 @@ export const AuthContextProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState("");
   const [reauth, setReauth] = useState(null); // { resolve }
+  const [secondStep, setSecondStep] = useState(null); // { resolve }
+  const pendingStep = useRef(null);
+  // Several requests can be refused at once: they all wait for the same code screen.
+  const askSecondStep = useCallback(() => {
+    if (!pendingStep.current) {
+      pendingStep.current = new Promise((resolve) => setSecondStep({ resolve }))
+        .finally(() => { pendingStep.current = null; });
+    }
+    return pendingStep.current;
+  }, []);
   const router = useRouter();
   const profileUnsub = useRef(null);
 
@@ -69,6 +80,10 @@ export const AuthContextProvider = ({ children }) => {
         const fresh = typeof window !== "undefined" && window.sessionStorage.getItem(FRESH_LOGIN_KEY) === "1";
         if (fresh) window.sessionStorage.removeItem(FRESH_LOGIN_KEY);
         const res = await adminPost("/api/admin/session", { event: fresh ? "login" : "resume" });
+        // Two-step sign-in (Super Admins, when on): the emailed code before the dashboard opens.
+        if (res.secondStep === "needed" && !(await askSecondStep())) {
+          setUser(null); setLoading(false); await signOut(auth); return;
+        }
         setUser({ ...res.user, displayName: res.user.displayName || fbUser.displayName || "Admin",
           photoURL: res.user.photoURL || fbUser.photoURL || null });
         setAuthError("");
@@ -82,13 +97,19 @@ export const AuthContextProvider = ({ children }) => {
       setLoading(false);
     });
     return () => { unsubscribe(); clearLive(); };
-  }, [watchProfile]);
+  }, [watchProfile, askSecondStep]);
 
   // Re-authentication prompt for sensitive actions.
   useEffect(() => {
     setReauthHandler(() => new Promise((resolve) => setReauth({ resolve })));
-    return () => setReauthHandler(null);
-  }, []);
+    // A request refused for two-step sign-in: ask for the code; "Sign out" signs out.
+    setSecondStepHandler(async () => {
+      const ok = await askSecondStep();
+      if (!ok) await signOut(auth);
+      return ok;
+    });
+    return () => { setReauthHandler(null); setSecondStepHandler(null); };
+  }, [askSecondStep]);
 
   const login = async (email, password) => {
     setAuthError("");
@@ -101,6 +122,7 @@ export const AuthContextProvider = ({ children }) => {
 
   const logout = async () => {
     try { await adminPost("/api/admin/session", { event: "logout" }); } catch { /* best effort */ }
+    saveDeviceToken(""); // two-step sign-in asks again next time
     clearLive();
     await signOut(auth);
     setUser(null);
@@ -130,6 +152,7 @@ export const AuthContextProvider = ({ children }) => {
           onDone={(ok) => { reauth.resolve(ok); setReauth(null); }}
         />
       )}
+      {secondStep && <SecondStepDialog onDone={(ok) => { secondStep.resolve(ok); setSecondStep(null); }} />}
     </AuthContext.Provider>
   );
 };
