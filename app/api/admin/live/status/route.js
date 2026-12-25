@@ -4,6 +4,7 @@ import { getAdminDb } from '@/lib/firebaseAdmin';
 import { cleanPush, fcmMessage } from '@/lib/push/message';
 import { setStatus } from '@/lib/live/service';
 import { facebookConfigured, makeFacebook } from '@/lib/live/facebook';
+import { relayConfigured, makeRelay } from '@/lib/live/relay';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ export async function POST(request) {
   return adminRoute(request, {}, async ({ deps, caller, ctx }) => setStatus({
     ...deps,
     facebook: facebookConfigured() ? makeFacebook() : null,
+    relay: relayConfigured() ? makeRelay() : null,
     sendPush: async (push) => { getAdminDb(); return getMessaging().send(fcmMessage(cleanPush(push))); },
   }, caller, body, ctx));
 }

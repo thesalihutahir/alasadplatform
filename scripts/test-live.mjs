@@ -1,7 +1,7 @@
 // Tests for going live on Facebook from the Admin app (key hand-out, who may go live,
 // public status, live control overlay).
 import assert from 'node:assert/strict';
-import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, replyToComment, FACEBOOK_RTMPS } from '../lib/live/service.js';
+import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, replyToComment, setSessionTargets, relayStatus, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
 import { saveSchedule, remindNext, cleanNext, whenText } from '../lib/live/schedule.js';
 import { splitStreamUrl, makeFacebook, readPreview, readAudience } from '../lib/live/facebook.js';
@@ -481,6 +481,68 @@ await t('reply to a comment: only on the current public live, only comments we s
   await assert.rejects(replyToComment(d, SUPER, { commentId: 'c1', message: 'x' }), (e) => e.code === 'needs_permission' && e.extra.needsPermission === 'pages_manage_engagement');
   w.docs.set('live_config/main', { fbLive: { id: 'L1', test: true, createdAt: w.deps.now().getTime() } });
   await fails(replyToComment(d, SUPER, { commentId: 'c1', message: 'x' }), 'not_live');
+});
+
+await t('platforms: saved keys stay hidden; per-live choice; Instagram key per live; direct targets; tests stay Facebook-only', async () => {
+  const w = world();
+  await fails(updateConfig(w.deps, ADMIN, { destinations: {} }), 'forbidden');
+  await fails(updateConfig(w.deps, SUPER, { destinations: { youtube: { on: true, key: 'short' } } }), 'invalid');
+  await fails(updateConfig(w.deps, SUPER, { destinations: { tiktok: { server: 'http://x', key: 'abcdefgh' } } }), 'invalid');
+  await updateConfig(w.deps, SUPER, { key: KEY, allowed: ['a1'], destinations: { youtube: { on: true, key: 'yt-key-123456' }, tiktok: { server: 'rtmp://push.tiktok.example/game/', key: 'tt-key-9999' } } });
+  const view = await liveOverview(w.deps, SUPER);
+  assert.ok(!JSON.stringify(view).includes('yt-key-123456'), 'keys never shown');
+  assert.deepEqual(Object.entries(view.destinations).map(([id, d]) => [id, d.on]), [['facebook', true], ['youtube', true], ['instagram', false], ['tiktok', false]]);
+  assert.equal(view.destinations.youtube.keyHint, '…3456');
+  assert.equal(view.destinations.youtube.ready, true);
+  assert.equal(view.destinations.tiktok.needsKey, false);
+  assert.equal(view.path, 'direct');
+  // Default platforms = ticked ones.
+  const def = await liveOverview(w.deps, ADMIN, { withKey: true });
+  assert.deepEqual(def.targets.map((t) => t.id), ['facebook', 'youtube']);
+  assert.equal(def.targets[1].server, 'rtmps://a.rtmps.youtube.com:443/live2');
+  assert.equal(def.key, KEY, 'older app versions still get Facebook');
+  // Instagram needs this live's key.
+  const noIg = await liveOverview(w.deps, ADMIN, { withKey: true, platforms: 'facebook,instagram' });
+  assert.deepEqual(noIg.targets.map((t) => t.id), ['facebook']);
+  assert.equal(noIg.missing[0].id, 'instagram');
+  await fails(setSessionTargets(w.deps, OTHER, { instagram: { server: 'rtmps://ig.example:443/rtmp/', key: 'ig-key-1234' } }), 'forbidden');
+  await setSessionTargets(w.deps, ADMIN, { instagram: { server: 'rtmps://ig.example:443/rtmp/', key: 'ig-key-1234' } });
+  const all = await liveOverview(w.deps, ADMIN, { withKey: true, platforms: 'youtube,instagram,tiktok' });
+  assert.deepEqual(all.targets.map((t) => t.id), ['youtube', 'instagram', 'tiktok']);
+  assert.equal(all.key, 'yt-key-123456', 'no Facebook: the first target fills the old fields');
+  await fails(liveOverview(w.deps, ADMIN, { withKey: true, platforms: 'instagram' }).then(() => setStatus(w.deps, ADMIN, { state: 'ended' })).then(() => liveOverview(w.deps, ADMIN, { withKey: true, platforms: 'instagram' })), 'no_targets');
+  // A private test never goes to the other platforms.
+  const fb = { createLive: async ({ test }) => ({ id: 'L1', link: 'https://www.facebook.com/x', server: FACEBOOK_RTMPS, key: test ? 'TESTKEY123' : 'LIVEKEY123' }) };
+  const t1 = await liveOverview({ ...w.deps, facebook: fb }, ADMIN, { withKey: true, test: true, platforms: 'facebook,youtube' });
+  assert.deepEqual(t1.targets.map((t) => t.id), ['facebook']);
+  assert.match(t1.testMessage, /Facebook only/);
+});
+
+await t('relay: one target for the phone, Cloudflare outputs per platform, cleared at the end, status', async () => {
+  const w = world();
+  const calls = [];
+  const relay = {
+    ensureInput: async (uid) => { calls.push(['ensure', uid]); return { uid: uid || 'IN1', rtmps: { url: 'rtmps://live.cloudflare.com:443/live/', streamKey: 'CFKEY' } }; },
+    setOutputs: async (uid, targets) => { calls.push(['set', uid, targets.map((t) => t.id)]); return targets.map((t, i) => ({ id: t.id, uid: `o${i}` })); },
+    clearOutputs: async (uid) => { calls.push(['clear', uid]); },
+    status: async () => ({ connected: true, outputs: [{ uid: 'o0', enabled: true }] }),
+  };
+  await updateConfig(w.deps, SUPER, { key: KEY, path: 'relay', destinations: { youtube: { on: true, key: 'yt-key-123456' } } });
+  await fails(liveOverview(w.deps, SUPER, { withKey: true }), 'no_relay');
+  const d = { ...w.deps, relay };
+  const r = await liveOverview(d, SUPER, { withKey: true });
+  assert.deepEqual(r.targets, [{ id: 'relay', label: 'Relay', server: 'rtmps://live.cloudflare.com:443/live/', key: 'CFKEY' }]);
+  assert.equal(r.key, 'CFKEY');
+  assert.deepEqual(r.outputs.map((o) => o.id), ['facebook', 'youtube']);
+  assert.equal(w.docs.get('live_config/main').relay.inputUid, 'IN1');
+  await liveOverview(d, SUPER, { withKey: true });
+  assert.deepEqual(calls[2], ['ensure', 'IN1'], 'the same input is reused');
+  const st = await relayStatus(d, SUPER);
+  assert.deepEqual(st.outputs, [{ id: 'facebook', label: 'Facebook', state: 'connected' }]);
+  await fails(relayStatus(w.deps, SUPER), 'no_relay');
+  await setStatus(d, SUPER, { state: 'live', title: 'Tafsir' });
+  await setStatus(d, SUPER, { state: 'ended' });
+  assert.deepEqual(calls.at(-1), ['clear', 'IN1']);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -10,6 +10,7 @@ import { Section, TextField, Switch, Choices } from '@/components/admin/editor';
 import LiveTestPreview from '@/components/admin/LiveTestPreview';
 import LiveAudience from '@/components/admin/LiveAudience';
 import LiveSchedule from '@/components/admin/LiveSchedule';
+import LivePlatforms, { platformsForm, platformsBody } from '@/components/admin/LivePlatforms';
 
 const LANGS = [['en', 'English'], ['ha', 'Hausa'], ['ar', 'Arabic']];
 const since = (ms) => {
@@ -54,7 +55,7 @@ export default function LivePage() {
             if (r.canGoLive) {
                 adopt(r.live, true);
                 setLink(r.status?.videoUrl || '');
-                if (r.canManage) setSettings({ key: '', allowed: r.allowed || [], speakers: r.speakers || [] });
+                if (r.canManage) setSettings({ key: '', allowed: r.allowed || [], speakers: r.speakers || [], ...platformsForm(r) });
             }
         } catch (e) { setInfo({ error: e.message }); }
     }, [adopt]);
@@ -97,7 +98,7 @@ export default function LivePage() {
 
     const saveSettings = async () => {
         setBusy('settings');
-        const body = { allowed: settings.allowed, speakers: settings.speakers.filter((s) => s.name.trim()) };
+        const body = { allowed: settings.allowed, speakers: settings.speakers.filter((s) => s.name.trim()), ...platformsBody(settings) };
         if (settings.key.trim()) body.key = settings.key.trim();
         try { await adminPut('/api/admin/live', body); showSuccess({ title: 'Live settings saved' }); load(); }
         catch (e) { showError({ title: 'Not saved', message: e.message }); }
@@ -212,6 +213,7 @@ export default function LivePage() {
                             placeholder={info.keySet ? `Saved (${info.keyHint}). Paste a new key to replace it.` : 'Paste the persistent stream key'}
                             hint="Facebook › Live Producer › Use a persistent stream key. It is never shown again here; only the Admin app receives it when going live." />
                     </div>}
+                    <LivePlatforms info={info} settings={settings} setSettings={setSettings} />
                     <div>
                         <p className="mb-2 flex items-center gap-2 text-[13px] font-bold text-[#432e16]"><Users className="h-4 w-4 text-[#d17600]" />Who can go live</p>
                         <p className="mb-2 text-[12px] text-gray-500">Super Admins always can. Tick the admins who may too.</p>
