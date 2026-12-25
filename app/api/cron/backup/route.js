@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'crypto';
 import { getAdminDb } from '@/lib/firebaseAdmin';
 import { r2FromEnv } from '@/lib/r2';
 import { runBackup } from '@/lib/backup';
+import { purgeOld } from '@/lib/appErrors';
 import { sendEmail } from '@/lib/email/send';
 import { staffRecipients } from '@/lib/email/recipients';
 
@@ -23,6 +24,7 @@ export async function GET(request) {
   if (!allowed(request)) return NextResponse.json({ ok: false }, { status: 401 });
   const db = getAdminDb();
   const status = db.collection('system_status').doc('backup');
+  await purgeOld({ db, now: () => new Date() }).catch((e) => console.error('[cron] app error purge failed:', e?.message || e));
   try {
     const r = await runBackup({ db, r2: r2FromEnv(), now: () => new Date() });
     await status.set({ lastOkAt: new Date(), key: r.key, docs: r.docs, bytes: r.bytes, lastError: null }, { merge: true });
