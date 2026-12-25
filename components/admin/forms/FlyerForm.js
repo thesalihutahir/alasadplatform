@@ -13,6 +13,7 @@ import { addDoc } from '@/lib/adminWrites';
 import { useModal } from '@/context/ModalContext';
 import { uploadFile, checkFile, IMAGE_TYPES } from '@/lib/adminUpload';
 import CustomDatePicker from '@/components/CustomDatePicker';
+import SocialField, { useSocial, postSocial } from '@/components/admin/SocialPost';
 import PublishPanel from '@/components/admin/PublishPanel';
 import FlyerCanvas, { usePhoto } from '@/components/admin/FlyerCanvas';
 import { Section, TextField, Field, Choices, NotifyField, Switch, useForm, useItems, useSaver, useNotify, usePub, today } from '@/components/admin/editor';
@@ -25,7 +26,6 @@ import { PEOPLE, peopleFrom, sameOrigin, captionFor } from '@/lib/flyers/people'
 const ALBUM = 'Quotes';
 const BACK = '/admin/flyers';
 const START = { kind: 'weekly', design: 'weekly', mode: 'light', quote: '', second: '', name: PEOPLE[0].name, date: '', shift: 0, showDate: true, day: 0, photoUrl: PEOPLE[0].photos[0], zoom: 1, dx: 0, dy: 0 };
-const SOON = ['Facebook', 'Instagram', 'TikTok'];
 
 /** Wraps the selected words in *stars*, or takes the stars away again. */
 function highlight(el, value, onChange) {
@@ -57,6 +57,7 @@ export default function FlyerForm({ item, onAgain }) {
     const [caption, setCaption] = useState(null);
     const [toSite, setToSite] = useState(true);
     const [pub, setPub] = usePub(item);
+    const social = useSocial();
     const [saved] = useItems('gallery_photos');
     const [albums] = useItems('gallery_albums');
     const quoteBox = useRef(null);
@@ -118,13 +119,23 @@ export default function FlyerForm({ item, onAgain }) {
     });
     const copy = () => run('copy', async () => { await navigator.clipboard.writeText(text); showSuccess({ title: 'Copied', message: 'Paste the text under the flyer when you post it.', confirmText: 'Done' }); });
 
-    const post = () => saver.save({
-        pub, notify,
+    const picture = async () => new File([await make(real)], `${filename}.jpg`, { type: 'image/jpeg' });
+    // The caption is the "Text to go with it" on this page, so the card does not ask for it again.
+    const toSocial = (url, id) => postSocial({ ...social, caption: text }, { media: { kind: 'image', url }, title: form.name.trim(), ...(id ? { item: { collection: 'gallery_photos', id } } : {}) });
+    const postSocialOnly = () => run('post', async () => {
+        const told = await toSocial(await uploadFile(await picture(), 'gallery', { asIs: true }));
+        if (!told.startsWith('Posted')) throw new Error(told);
+        showSuccess({ title: 'Flyer posted', message: told, confirmText: 'Done' });
+    });
+
+    const postToSite = (made = { url: '' }) => saver.save({
+        pub, notify, after: (id) => (pub.status === 'Published' ? toSocial(made.url, id) : ''),
         build: async (progress) => {
-            const picture = new File([await make(real)], `${filename}.jpg`, { type: 'image/jpeg' });
+            const flyerFile = await picture();
             // The speaker's picture is kept too, so it can be chosen again. A removed background must stay see-through, so it is not turned into a JPG.
             const photoUrl = file ? await uploadFile(file, 'gallery', { asIs: !!photo?.cutout && /^image\/(png|webp)$/.test(file.type) }) : form.photoUrl;
-            const url = await uploadFile(picture, 'gallery', { asIs: true, onProgress: progress });
+            const url = await uploadFile(flyerFile, 'gallery', { asIs: true, onProgress: progress });
+            made.url = url;
             let album = albums.find((a) => a.title === ALBUM);
             if (!album) {
                 const info = { title: ALBUM, description: 'Words of our scholars.', cover: url, status: 'Active', photoCount: 0 };
@@ -137,6 +148,8 @@ export default function FlyerForm({ item, onAgain }) {
             };
         },
     });
+
+    const post = () => (toSite ? postToSite() : postSocialOnly());
 
     const adjust = photo && (
         <div className="flex items-center gap-3 rounded-2xl bg-[#F8F6F2] px-3.5 py-2.5 text-[12px] text-gray-500">
@@ -184,16 +197,14 @@ export default function FlyerForm({ item, onAgain }) {
                             <button type="button" onClick={copy} className="inline-flex h-9 items-center gap-1.5 text-[12.5px] font-bold text-[#d17600] hover:text-[#432e16]"><Copy className="h-4 w-4" aria-hidden="true" /> Copy the text</button>
                         </Section>
                         <Section title="Post it" icon={Globe}>
-                            <ul className="-my-1 divide-y divide-[#F3EDE3]">
-                                <li className="flex items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold text-[#432e16]">Website and app</span><span className="block text-[12px] text-gray-500">In the gallery, album “{ALBUM}”</span></span><Switch checked={toSite} onChange={setToSite} label="Website and app" /></li>
-                                {SOON.map((name) => <li key={name} className="flex items-center gap-3 py-2.5"><span className="flex-1 text-[13.5px] font-bold text-gray-400">{name}</span><span className="rounded-full bg-[#F8F6F2] px-2.5 py-1 text-[11px] font-bold text-[#655037]">Coming soon</span></li>)}
-                            </ul>
+                            <div className="flex items-center gap-3"><span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold text-[#432e16]">Website and app</span><span className="block text-[12px] text-gray-500">In the gallery, album “{ALBUM}”</span></span><Switch checked={toSite} onChange={setToSite} label="Website and app" /></div>
                         </Section>
                         {toSite && <PublishPanel value={pub} onChange={setPub} />}
                         {toSite && <NotifyField value={notify} status={pub.status} />}
-                        <button type="button" onClick={post} disabled={!toSite || tooLong} className={`${pill} w-full bg-[#d17600] text-white hover:bg-[#432e16]`}>
-                            {saver.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-                            {saver.busy ? 'Posting' : pub.status === 'Draft' ? 'Save for later' : pub.status === 'Scheduled' ? 'Schedule' : item ? 'Save changes' : 'Post now'}
+                        <SocialField value={{ ...social, any: false }} kind="image" status={toSite ? pub.status : 'Published'} />
+                        <button type="button" onClick={post} disabled={(!toSite && !social.any) || tooLong} className={`${pill} w-full bg-[#d17600] text-white hover:bg-[#432e16]`}>
+                            {saver.busy || busy === 'post' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                            {saver.busy || busy === 'post' ? 'Posting' : !toSite ? 'Post now' : pub.status === 'Draft' ? 'Save for later' : pub.status === 'Scheduled' ? 'Schedule' : item ? 'Save changes' : 'Post now'}
                         </button>
                     </div>
                 </fieldset>
