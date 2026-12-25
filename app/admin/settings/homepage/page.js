@@ -239,7 +239,7 @@ export default function HomepageEditorPage() {
                             </div>
                             <div>
                                 <label htmlFor="hero-headline-ar" className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Headline in Arabic (app)</label>
-                                <textarea id="hero-headline-ar" rows="2" dir="rtl" lang="ar" maxLength={160}
+                                <textarea id="hero-headline-ar" rows="2" dir="rtl" lang="ar" maxLength={160} style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, lineHeight: 1.5 }}
                                     value={config.hero.headlineAr || ''}
                                     onChange={(e) => updateConfig('hero', 'headlineAr', e.target.value)}
                                     className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all resize-none font-tajawal text-xl font-bold text-brand-brown-dark"
