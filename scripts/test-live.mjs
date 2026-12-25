@@ -1,7 +1,7 @@
 // Tests for going live on Facebook from the Admin app (key hand-out, who may go live,
 // public status, live control overlay).
 import assert from 'node:assert/strict';
-import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, replyToComment, setSessionTargets, relayStatus, FACEBOOK_RTMPS } from '../lib/live/service.js';
+import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, replyToComment, setSessionTargets, relayStatus, youtubeConnection, finishYouTubeConnect, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
 import { saveSchedule, remindNext, cleanNext, whenText } from '../lib/live/schedule.js';
 import { splitStreamUrl, makeFacebook, readPreview, readAudience } from '../lib/live/facebook.js';
@@ -543,6 +543,54 @@ await t('relay: one target for the phone, Cloudflare outputs per platform, clear
   await setStatus(d, SUPER, { state: 'live', title: 'Tafsir' });
   await setStatus(d, SUPER, { state: 'ended' });
   assert.deepEqual(calls.at(-1), ['clear', 'IN1']);
+});
+
+await t('YouTube connection: Super Admin connects once; each live made on the channel; reconnect reuses; falls back to the saved key; ended at the end', async () => {
+  const w = world();
+  const calls = [];
+  let fail = false;
+  const youtube = {
+    authUrl: (state) => `https://accounts.google.com/x?state=${state}`,
+    connect: async (code) => { calls.push(['connect', code]); return { refreshToken: 'RT', channelId: 'UC1', channelTitle: 'Al-Asad Foundation' }; },
+    createLive: async (rt, { title, streamId }) => { calls.push(['create', rt, title, streamId]); if (fail) throw new Error('quota'); return { id: 'B1', link: 'https://www.youtube.com/watch?v=B1', streamId: 'S1', server: 'rtmps://a.rtmps.youtube.com/live2', key: 'yt-live-key' }; },
+    setTitle: async (rt, id, title) => { calls.push(['title', id, title]); },
+    endLive: async (rt, id) => { calls.push(['end', id]); },
+  };
+  const d = { ...w.deps, youtube };
+  await fails(youtubeConnection(d, ADMIN, { action: 'connect' }), 'forbidden');
+  await fails(youtubeConnection(w.deps, SUPER, { action: 'connect' }), 'not_configured');
+  const { url } = await youtubeConnection(d, SUPER, { action: 'connect' });
+  const state = new URL(url).searchParams.get('state');
+  await fails(finishYouTubeConnect(d, { code: 'C', state: 'wrong' }), 'expired');
+  const { url: url2 } = await youtubeConnection(d, SUPER, { action: 'connect' });
+  const state2 = new URL(url2).searchParams.get('state');
+  assert.notEqual(state, state2);
+  assert.equal((await finishYouTubeConnect(d, { code: 'C', state: state2 })).channelTitle, 'Al-Asad Foundation');
+  await fails(finishYouTubeConnect(d, { code: 'C', state: state2 }), 'expired'); // one use only
+  const view = await liveOverview(d, SUPER);
+  assert.deepEqual([view.youtube.connected, view.youtube.channelTitle], [true, 'Al-Asad Foundation']);
+  assert.ok(!JSON.stringify(view).includes('RT"'), 'the Google key is never shown');
+  await updateConfig(d, SUPER, { key: KEY, destinations: { youtube: { on: true, key: 'yt-saved-123456' } } });
+  const r = await liveOverview(d, SUPER, { withKey: true, title: 'Tafsir' });
+  assert.deepEqual(r.targets.map((x) => [x.id, x.key]), [['facebook', KEY], ['youtube', 'yt-live-key']]);
+  assert.equal(r.youtubeUrl, 'https://www.youtube.com/watch?v=B1');
+  assert.deepEqual(calls.at(-1), ['create', 'RT', 'Tafsir', undefined]);
+  await liveOverview(d, SUPER, { withKey: true, title: 'Tafsir' });
+  assert.equal(calls.filter((c) => c[0] === 'create').length, 1, 'a reconnect reuses the YouTube live');
+  await setStatus(d, SUPER, { state: 'live', title: 'Tafsir' });
+  await setStatus(d, SUPER, { state: 'live', title: 'Tafsir Surah Al-Kahf' });
+  assert.deepEqual(calls.at(-1), ['title', 'B1', 'Tafsir Surah Al-Kahf']);
+  await setStatus(d, SUPER, { state: 'ended' });
+  assert.deepEqual(calls.at(-1), ['end', 'B1']);
+  // Next live: the reusable stream is kept; if YouTube refuses, the saved key goes out instead.
+  fail = true;
+  const r2 = await liveOverview(d, SUPER, { withKey: true, title: 'Darasi' });
+  assert.deepEqual(calls.at(-1), ['create', 'RT', 'Darasi', 'S1']);
+  assert.deepEqual(r2.targets.map((x) => [x.id, x.key]), [['facebook', KEY], ['youtube', 'yt-saved-123456']]);
+  assert.match(r2.youtubeNote, /quota/);
+  assert.match((await liveOverview(d, SUPER)).youtube.lastError.message, /quota/);
+  await youtubeConnection(d, SUPER, { action: 'disconnect' });
+  assert.equal((await liveOverview(d, SUPER)).youtube.connected, false);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

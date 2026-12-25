@@ -5,6 +5,7 @@ import { cleanPush, fcmMessage } from '@/lib/push/message';
 import { setStatus } from '@/lib/live/service';
 import { facebookConfigured, makeFacebook } from '@/lib/live/facebook';
 import { relayConfigured, makeRelay } from '@/lib/live/relay';
+import { youtubeConfigured, makeYouTube } from '@/lib/live/youtube';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,7 @@ export async function POST(request) {
     ...deps,
     facebook: facebookConfigured() ? makeFacebook() : null,
     relay: relayConfigured() ? makeRelay() : null,
+    youtube: youtubeConfigured() ? makeYouTube() : null,
     sendPush: async (push) => { getAdminDb(); return getMessaging().send(fcmMessage(cleanPush(push))); },
   }, caller, body, ctx));
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import React from 'react';
-import { Share2, Route } from 'lucide-react';
+import React, { useState } from 'react';
+import { Share2, Route, Link2, Loader2 } from 'lucide-react';
+import { adminPost } from '@/lib/adminApi';
 import { Switch, Choices } from '@/components/admin/editor';
 
 const ROWS = [
@@ -32,7 +33,34 @@ export function platformsBody(settings) {
 
 const input = 'h-11 w-full rounded-xl border border-gray-200 px-3 text-sm';
 
-export default function LivePlatforms({ info, settings, setSettings }) {
+function YouTubeConnection({ yt, onError, reload }) {
+    const [busy, setBusy] = useState('');
+    const act = async (action) => {
+        setBusy(action);
+        try {
+            const r = await adminPost('/api/admin/live/youtube', { action });
+            if (r.url) { window.location.href = r.url; return; }
+            reload();
+        } catch (e) { onError(e.message); }
+        setBusy('');
+    };
+    if (!yt?.available) {
+        return <p className="mt-3 rounded-xl bg-[#F8F6F2] px-3 py-2.5 text-[12px] text-gray-600">Automatic YouTube lives (own title for each live) need the Google setup on the hosting first. Until then the saved key below is used.</p>;
+    }
+    return (
+        <div className={`mt-3 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] ${yt.connected ? 'bg-green-50 text-green-800' : 'bg-[#F8F6F2] text-gray-600'}`}>
+            <span className="min-w-0 flex-1 font-bold">
+                {yt.connected ? `Connected to "${yt.channelTitle}". Each live is created on YouTube with its own title; the saved key below is the backup.` : 'Not connected. Connect once so each live gets its own title on YouTube.'}
+                {yt.connected && yt.lastError && <span className="mt-1 block font-normal text-[#92400e]">Last problem: {yt.lastError.message}</span>}
+            </span>
+            {yt.connected
+                ? <button type="button" onClick={() => act('disconnect')} disabled={!!busy} className="rounded-full border border-gray-300 bg-white px-3 py-1.5 font-bold text-gray-600">{busy === 'disconnect' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Disconnect'}</button>
+                : <button type="button" onClick={() => act('connect')} disabled={!!busy} className="inline-flex items-center gap-1.5 rounded-full bg-[#d17600] px-4 py-2 font-bold text-white">{busy === 'connect' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}Connect YouTube</button>}
+        </div>
+    );
+}
+
+export default function LivePlatforms({ info, settings, setSettings, onError = () => {}, reload = () => {} }) {
     const d = info.destinations || {};
     const edit = (id, k, v) => setSettings((s) => ({ ...s, dest: { ...s.dest, [id]: { ...s.dest[id], [k]: v } } }));
     const count = ROWS.filter((r) => settings.dest[r.id].on).length;
@@ -54,6 +82,7 @@ export default function LivePlatforms({ info, settings, setSettings }) {
                                     </div>
                                     <Switch label={`Go live on ${r.label} by default`} checked={f.on} onChange={(v) => edit(r.id, 'on', v)} />
                                 </div>
+                                {r.id === 'youtube' && <YouTubeConnection yt={info.youtube} onError={onError} reload={reload} />}
                                 {(r.key || r.server) && (
                                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                                         {r.server && <input aria-label={`${r.label} server address`} className={input} value={f.server} placeholder="Server address (rtmp://…)" onChange={(e) => edit(r.id, 'server', e.target.value)} />}
@@ -61,7 +90,7 @@ export default function LivePlatforms({ info, settings, setSettings }) {
                                             placeholder={saved.ready ? `Saved (${saved.keyHint}). Paste a new key to replace it.` : 'Paste the stream key'} onChange={(e) => edit(r.id, 'key', e.target.value)} />}
                                     </div>
                                 )}
-                                {r.key && f.on && !saved.ready && !f.key.trim() && <p className="mt-2 text-[12px] font-bold text-[#b45309]">No key saved yet, so {r.label} will be skipped.</p>}
+                                {r.key && f.on && !saved.ready && !f.key.trim() && !(r.id === 'youtube' && info.youtube?.connected) && <p className="mt-2 text-[12px] font-bold text-[#b45309]">No key saved yet, so {r.label} will be skipped.</p>}
                             </div>
                         );
                     })}
