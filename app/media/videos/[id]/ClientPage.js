@@ -9,7 +9,8 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 // Imported Custom Player
 import CustomVideoPlayer, { fmtTime } from '@/components/CustomVideoPlayer';
-import { VideoHeader, InfoStrip, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
+import { VideoHeader, InfoStrip, LikeButton, DetailBody, Panel, RelatedRow, Prose } from '@/components/site/detail';
+import Comments from '@/components/site/Comments';
 // Firebase
 import { db } from '@/lib/firebase';
 import { doc, collection, query, where, orderBy, limit } from 'firebase/firestore';
@@ -140,6 +141,7 @@ export default function WatchVideoPage({ initial = null }) {
                 </VideoHeader>
 
                 <InfoStrip facts={[{ icon: Calendar, label: formatDate(video.date) }, { icon: Clock, label: video.videoFile?.duration ? fmtTime(video.videoFile.duration) : '' }]}>
+                    <LikeButton col="videos" id={video.id} initial={video.likes || 0} storageKey={`liked_video_${video.id}`} />
                     {video.videoFile?.key && (
                         <a href={`/api/video/videos/${video.id}?download=1`} aria-label="Download video"
                             className="ui-press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-sand text-brand-brown-dark text-[12px] font-bold hover:bg-brand-gold hover:text-white transition-colors">
@@ -161,6 +163,7 @@ export default function WatchVideoPage({ initial = null }) {
                         <Panel title={dir === 'rtl' ? 'الوصف' : 'About this video'} dir={dir}>
                             <Prose text={video.description} dir={dir} fallback="No description provided for this video." />
                         </Panel>
+                        <Panel><Comments col="videos" postId={video.id} isArabic={dir === 'rtl'} /></Panel>
                     </>}
                     side={
                         <Panel title={video.playlist ? 'More in this series' : 'Related videos'} icon={ListVideo}
