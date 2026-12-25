@@ -66,6 +66,8 @@ t('earlier speakers and their pictures are offered again, once', () => {
 t('designs are listed once each, with a safe default', () => {
     assert.equal(new Set(DESIGNS.map((d) => d.id)).size, DESIGNS.length);
     assert.equal(designOf('gone').id, DESIGNS[0].id);
+    assert.equal(designOf('night1448', 'ramadan').kind, 'ramadan'); // flyers saved with an earlier design still open
+    assert.deepEqual(designOf('weekly').modes.map((m) => m.id), ['light', 'dark']);
     assert.ok(DESIGNS.some((d) => d.kind === 'ramadan') && Object.values(SIZES).every((s) => s.w === 1080));
 });
 console.log(`\n${passed} flyer tests passed`);

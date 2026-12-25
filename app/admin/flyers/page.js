@@ -50,15 +50,15 @@ export default function FlyersPage() {
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
                     {shown.map((x) => (
                         <button key={x.id} type="button" onClick={() => setOpen(x)} className="ui-press group rounded-[20px] bg-white p-2 text-left transition-shadow hover:shadow-[0_8px_22px_-14px_rgba(67,46,22,.35)]">
-                            <span className="relative block aspect-square overflow-hidden rounded-[14px] bg-[#F8F6F2]"><Image src={x.url} alt={x.alt || ''} fill sizes="(max-width:640px) 50vw, 300px" className="object-cover" />
+                            <span className="relative block aspect-square overflow-hidden rounded-[14px] bg-[#F8F6F2]"><Image src={x.url} alt={x.alt || ''} fill sizes="(max-width:640px) 50vw, 300px" className="object-contain" />
                                 {x.status !== 'Published' && <span className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#a35c00]">{x.status}</span>}</span>
                             <span className="block px-1 pb-1 pt-2"><span className="block truncate text-[12.5px] font-bold text-[#432e16]">{x.flyer.name}</span><span className="block text-[11.5px] text-gray-500">{fmtDate(x.createdAt)}</span></span>
                         </button>
                     ))}
                 </div>
             )}
-            <InfoSheet open={!!open} onClose={() => setOpen(null)} image={open?.url} kicker={open?.flyer.kind === 'ramadan' ? `Ramadan, day ${open?.flyer.ramadanDay}` : 'Weekly quote'} title={open?.flyer.name || ''}
-                facts={open ? [{ label: 'Design', value: designOf(open.flyer.design).label }, { label: 'Status', value: open.status }, { label: 'Made on', value: fmtDate(open.createdAt) }, { label: 'Album', value: open.albumTitle }] : []}
+            <InfoSheet open={!!open} onClose={() => setOpen(null)} image={open?.url} kicker={open?.flyer.kind === 'ramadan' ? ['Ramadan', (open.flyer.ramadanDay || open.flyer.day) && `day ${open.flyer.ramadanDay || open.flyer.day}`].filter(Boolean).join(', ') : 'Weekly quote'} title={open?.flyer.name || ''}
+                facts={open ? [{ label: 'Design', value: designOf(open.flyer.design, open.flyer.kind).label }, { label: 'Status', value: open.status }, { label: 'Made on', value: fmtDate(open.createdAt) }, { label: 'Album', value: open.albumTitle }] : []}
                 actions={open ? [
                     { label: 'Trash', icon: Trash2, tone: 'danger', onClick: () => remove(open) },
                     { label: 'Download', icon: Download, href: sameOrigin(open.url), download: 'AEF-flyer.jpg' },
