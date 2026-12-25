@@ -1,7 +1,7 @@
 // Tests for going live on Facebook from the Admin app (key hand-out, who may go live,
 // public status, live control overlay).
 import assert from 'node:assert/strict';
-import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, FACEBOOK_RTMPS } from '../lib/live/service.js';
+import { liveOverview, updateConfig, setStatus, getState, patchState, cleanVideoUrl, testPreview, currentTest, previewUrlAllowed, probePreview, absolutizeManifest, liveAudience, replyToComment, FACEBOOK_RTMPS } from '../lib/live/service.js';
 import { publicStatus, MAX_LIVE_HOURS } from '../lib/live/status.js';
 import { splitStreamUrl, makeFacebook, readPreview, readAudience } from '../lib/live/facebook.js';
 
@@ -426,6 +426,28 @@ await t('public status: an old "live" flag counts as over; orientation defaults 
   assert.equal(publicStatus(null, now).active, false);
   assert.equal(publicStatus({ active: true, startedAt: now }, now).orientation, 'landscape');
   assert.equal(publicStatus({ orientation: 'portrait' }, now).orientation, 'portrait');
+});
+
+await t('reply to a comment: only on the current public live, only comments we showed, permission explained', async () => {
+  const w = world();
+  const replies = [];
+  let refuse = false;
+  const facebook = { reply: async (id, m) => { if (refuse) throw new Error('(#200) Requires pages_manage_engagement permission'); replies.push([id, m]); return { id: 'r1' }; } };
+  const d = { ...w.deps, facebook };
+  await fails(replyToComment(d, OTHER, { commentId: 'c1', message: 'hi' }), 'forbidden');
+  await fails(replyToComment(d, SUPER, { commentId: 'c1', message: 'hi' }), 'not_live');
+  w.docs.set('live_config/main', { fbLive: { id: 'L1', createdAt: w.deps.now().getTime() - 60_000 } });
+  w.docs.set('live_config/audience', { liveId: 'L1', fetchedAt: 1, comments: [{ id: 'c1', name: 'Musa', message: 'Salam' }] });
+  await fails(replyToComment(d, SUPER, { commentId: 'c9', message: 'hi' }), 'not_found');
+  await fails(replyToComment(d, SUPER, { commentId: 'c1', message: ' ' }), 'invalid');
+  const r = await replyToComment(d, SUPER, { commentId: 'c1', message: 'Wa alaikum salam' });
+  assert.equal(r.id, 'r1');
+  assert.deepEqual(replies, [['c1', 'Wa alaikum salam']]);
+  assert.equal(w.docs.get('live_config/audience').fetchedAt, 0);
+  refuse = true;
+  await assert.rejects(replyToComment(d, SUPER, { commentId: 'c1', message: 'x' }), (e) => e.code === 'needs_permission' && e.extra.needsPermission === 'pages_manage_engagement');
+  w.docs.set('live_config/main', { fbLive: { id: 'L1', test: true, createdAt: w.deps.now().getTime() } });
+  await fails(replyToComment(d, SUPER, { commentId: 'c1', message: 'x' }), 'not_live');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
