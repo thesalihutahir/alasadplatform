@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Users, Globe, ChevronRight, ShieldCheck, Briefcase, LayoutTemplate, ShieldAlert, BarChart3, Power, Lock, BookOpenText, Building2, Quote } from 'lucide-react';
+import { Users, Globe, ChevronRight, ShieldCheck, Briefcase, LayoutTemplate, ShieldAlert, BarChart3, Power, Lock, BookOpenText, Building2, Quote, Bug } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import PageHeader from '@/components/admin/PageHeader';
 
@@ -17,6 +17,7 @@ const OPTIONS = [
     { title: 'Site Status', description: 'Maintenance mode and the online-donations switch.', icon: Power, href: '/admin/settings/site-status', color: 'text-rose-600', bg: 'bg-rose-50', cap: 'settings.read' },
     { title: 'Analytics', description: 'Google Analytics and Meta Pixel tracking IDs.', icon: BarChart3, href: '/admin/settings/integrations', color: 'text-indigo-600', bg: 'bg-indigo-50', cap: 'settings.read' },
     { title: 'Two-step sign-in', description: 'An emailed code for Super Admins on each new device, and the devices you trust.', icon: ShieldCheck, href: '/admin/settings/security', color: 'text-green-700', bg: 'bg-green-50', cap: 'admins.read' },
+    { title: 'App problem reports', description: 'Errors the Al-Asad app and the Admin app send by themselves, so they get fixed quickly.', icon: Bug, href: '/admin/settings/app-problems', color: 'text-slate-600', bg: 'bg-slate-100', cap: 'admins.read' },
     { title: 'Admins & Roles', description: 'Invite administrators, assign roles and control access.', icon: ShieldAlert, href: '/admin/settings/admin-users', color: 'text-red-600', bg: 'bg-red-50', cap: 'admins.read' },
 ];
 

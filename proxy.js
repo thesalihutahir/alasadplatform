@@ -39,5 +39,5 @@ export async function proxy(request) {
 
 export const config = {
   // Everything except admin, API, Next internals, the maintenance page and files with an extension.
-  matcher: ['/((?!admin|api|_next|maintenance|.*\\..*).*)'],
+  matcher: ['/((?!admin|api|_next|maintenance|app-check|.*\\..*).*)'],
 };
