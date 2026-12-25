@@ -10,6 +10,7 @@ import { adminPost } from '@/lib/adminApi';
 import { hasCover } from '@/components/admin/FillCovers';
 import CustomVideoPlayer from '@/components/CustomVideoPlayer';
 import PublishPanel from '@/components/admin/PublishPanel';
+import SocialField, { useSocial, postSocial } from '@/components/admin/SocialPost';
 import VideoFileField, { AdminVideoPreview } from '@/components/admin/VideoFileField';
 import { prepareAudio } from '@/components/admin/forms/AudioForm';
 import {
@@ -43,6 +44,7 @@ export default function VideoForm({ kind, item, onAgain }) {
     const [audio, setAudio] = useState({ file: null, url: item?.audioUrl || '' });
     const [preparing, setPreparing] = useState(false);
     const [pub, setPub] = usePub(item);
+    const social = useSocial([form.title, form.description].filter(Boolean).join('\n\n'));
     const notify = useNotify({ kind, title: form.title, body: form.description || form[k.group.field], item });
     const same = useSameTitle(kind, form.title, item?.id);
     const youtube = !video && item?.videoId ? item.videoId : '';
@@ -85,7 +87,7 @@ export default function VideoForm({ kind, item, onAgain }) {
         <EditorShell title={item ? `Edit ${podcast ? 'episode' : 'video'}` : `New ${podcast ? 'episode' : 'video'}`} subtitle={item ? form.title : k.subtitle} saver={saver} pub={pub} notify={notify}
             waiting={videoBusy ? 'The video is still uploading' : preparing ? 'Getting the audio ready' : taking ? 'Taking a cover from the video' : ''} watch={[form, video, cover, audio, pub]}
             need={[['title', 'a title', !form.title.trim()], ['video-file', picked ? 'the video upload' : 'a video', picked || (!video && !youtube)]]}
-            onSave={(p) => saver.save({ pub: p, notify, build, after: async () => { clearUploadRecord(); } })}
+            onSave={(p) => saver.save({ pub: p, notify, build, after: async (id) => { clearUploadRecord(); return pub.status === 'Published' && video?.key ? postSocial(social, { media: { kind: 'video', key: video.key }, title: form.title.trim(), item: { collection: kind, id } }) : ''; } })}
             side={<>
                 <Section title="Cover picture" hint="Taken from the video if you don't choose one." icon={ImageIcon}><CoverField value={chosen ? cover : { url: '', file: null }} onChange={setCover} taken={chosen ? '' : coverUrl} busy={taking} /></Section>
                 <Section title="Organise" icon={FolderOpen}>
@@ -101,6 +103,7 @@ export default function VideoForm({ kind, item, onAgain }) {
                 </Section>
                 <PublishPanel value={pub} onChange={setPub} />
                 <NotifyField value={notify} status={pub.status} image={coverUrl} />
+                {video?.key && <SocialField value={social} kind="video" status={pub.status} />}
             </>}>
             <Section title="Video" icon={Film}>
                 {video ? <AdminVideoPreview file={video} poster={coverUrl} /> : youtube && !picked ? (
