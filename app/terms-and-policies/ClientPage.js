@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { DarkHero } from '@/components/site/ui';
+import PrivacyPolicy, { PRIVACY_UPDATED } from '@/components/site/PrivacyPolicy';
 import { ScrollText, Shield, CreditCard, Copyright, Mail, ChevronRight } from 'lucide-react';
 
 export default function LegalPage() {
@@ -33,7 +34,7 @@ export default function LegalPage() {
 
             <main className="flex-grow pb-10 md:pb-20">
 
-                <DarkHero image="/images/heroes/terms-policies-hero.webp" badge="Last updated: December 2025" title="Terms & Policies" subtitle="How we handle your information, donations and our content." />
+                <DarkHero image="/images/heroes/terms-policies-hero.webp" badge={`Last updated: ${PRIVACY_UPDATED}`} title="Terms & Policies" subtitle="How we handle your information, donations and our content." />
 
                 <div className="px-5 md:px-8">
                 {/* Main Content Layout */}
@@ -91,25 +92,7 @@ export default function LegalPage() {
                                     2. Privacy Policy
                                 </h2>
                             </div>
-                            <div className="typeset prose prose-brown max-w-none text-sm md:text-base leading-relaxed text-gray-600">
-                                <p className="mb-4">
-                                    Your privacy is critically important to us. It is Al-Asad Education Foundation's policy to respect your privacy regarding any information we may collect while operating our website.
-                                </p>
-                                <ul className="list-none space-y-3 pl-0">
-                                    <li className="flex items-start gap-3 bg-brand-sand/10 p-3 rounded-lg">
-                                        <div className="w-1.5 h-1.5 rounded-full bg-brand-gold mt-2 flex-shrink-0"></div>
-                                        <span>We only ask for personal information when we truly need it to provide a service (e.g., donation processing, volunteer registration, newsletter subscription).</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 bg-brand-sand/10 p-3 rounded-lg">
-                                        <div className="w-1.5 h-1.5 rounded-full bg-brand-gold mt-2 flex-shrink-0"></div>
-                                        <span>We collect it by fair and lawful means, with your knowledge and consent. We also let you know why we’re collecting it and how it will be used.</span>
-                                    </li>
-                                    <li className="flex items-start gap-3 bg-brand-sand/10 p-3 rounded-lg">
-                                        <div className="w-1.5 h-1.5 rounded-full bg-brand-gold mt-2 flex-shrink-0"></div>
-                                        <span>We do not share any personally identifying information publicly or with third-parties, except when required to by law.</span>
-                                    </li>
-                                </ul>
-                            </div>
+                            <PrivacyPolicy />
                         </section>
 
                         <hr className="border-gray-100" />
