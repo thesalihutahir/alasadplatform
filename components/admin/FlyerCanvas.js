@@ -14,8 +14,8 @@ export function usePhoto(source) {
     return { ...state, loading: state.source !== source };
 }
 
-/** The flyer itself, drawn live. onMove(dx, dy) makes the picture draggable. onFit(true|false) says whether the words fit. */
-export default function FlyerCanvas({ design, size = 'square', data, photo, scale = 0.5, className = '', label, onMove, onFit }) {
+/** The flyer itself, drawn live. onMove(dx, dy) makes the picture draggable. onDrawn({ fits, size }) says whether the words fit and which size "auto" became. */
+export default function FlyerCanvas({ design, size = 'auto', data, photo, scale = 0.5, className = '', label, onMove, onDrawn }) {
     const ref = useRef(null);
     const from = useRef(null);
     const key = JSON.stringify(data);
@@ -24,7 +24,7 @@ export default function FlyerCanvas({ design, size = 'square', data, photo, scal
         let frame;
         loadFonts().then(() => {
             if (!alive) return;
-            frame = requestAnimationFrame(() => { if (!ref.current) return; const { fits } = drawFlyer(ref.current, { design, size, data, photo, scale }); onFit?.(fits); });
+            frame = requestAnimationFrame(() => { if (!ref.current) return; const { fits, size: became } = drawFlyer(ref.current, { design, size, data, photo, scale }); onDrawn?.((was) => (was.fits === fits && was.size === became ? was : { fits, size: became })); });
         }).catch(() => {});
         return () => { alive = false; cancelAnimationFrame(frame); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -35,8 +35,9 @@ export default function FlyerCanvas({ design, size = 'square', data, photo, scal
         onMove((e.clientX - from.current.x) / (w * 0.6), (e.clientY - from.current.y) / (w * 0.8));
         from.current = { x: e.clientX, y: e.clientY };
     };
+    const first = SIZES[size] || SIZES.square;
     return (
-        <canvas ref={ref} role="img" aria-label={label || 'Flyer preview'} width={SIZES[size].w * scale} height={SIZES[size].h * scale}
+        <canvas ref={ref} role="img" aria-label={label || 'Flyer preview'} width={first.w * scale} height={first.h * scale}
             className={`block h-auto w-full ${onMove && photo ? 'cursor-grab touch-none active:cursor-grabbing' : ''} ${className}`}
             {...(onMove && photo ? {
                 onPointerDown: (e) => { from.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); },
