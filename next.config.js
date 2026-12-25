@@ -21,10 +21,14 @@ const CSP = [
 
 // The installable apps (Flutter web) for iPhone: the public app at /app/ and the Admin app at /admin-app/.
 // Each is a Cloudflare Pages project on the foundation's account, shown here under our own address.
+// OFF until the hosting has WEB_APP_ORIGIN / WEB_ADMIN_APP_ORIGIN (for example https://aef-app.pages.dev), set only
+// after the Pages project exists on the foundation's account and its address is confirmed: an address nobody owns
+// could otherwise be taken by someone else and shown on our own domain.
+const pagesOrigin = (v) => (/^https:\/\/[a-z0-9-]+\.pages\.dev$/.test((v || '').trim()) ? v.trim() : '');
 const WEB_APPS = [
-  { path: 'app', origin: process.env.WEB_APP_ORIGIN || 'https://aef-app.pages.dev' },
-  { path: 'admin-app', origin: process.env.WEB_ADMIN_APP_ORIGIN || 'https://aef-admin-app.pages.dev' },
-];
+  { path: 'app', origin: pagesOrigin(process.env.WEB_APP_ORIGIN) },
+  { path: 'admin-app', origin: pagesOrigin(process.env.WEB_ADMIN_APP_ORIGIN) },
+].filter((a) => a.origin);
 // Their headers (content policy, no-cache for index.html and sw.js) come from each Pages project's _headers file:
 // Next does not add its own headers to pages it fetches from another address.
 
