@@ -9,7 +9,7 @@
     "prebuild": "node scripts/copy-pdf-worker.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs && npx --yes tsx@4.23.16 scripts/test-push.mjs && npx --yes tsx@4.23.16 scripts/test-admin-alerts.mjs && npx --yes tsx@4.23.16 scripts/test-emails.mjs && npx --yes tsx@4.23.16 scripts/test-live.mjs && npx --yes tsx@4.23.16 scripts/test-second-step.mjs && npx --yes tsx@4.23.16 scripts/test-backup.mjs && npx --yes tsx@4.23.16 scripts/test-flyers.mjs"
+    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs && npx --yes tsx@4.23.16 scripts/test-push.mjs && npx --yes tsx@4.23.16 scripts/test-admin-alerts.mjs && npx --yes tsx@4.23.16 scripts/test-emails.mjs && npx --yes tsx@4.23.16 scripts/test-live.mjs && npx --yes tsx@4.23.16 scripts/test-second-step.mjs && npx --yes tsx@4.23.16 scripts/test-backup.mjs && npx --yes tsx@4.23.16 scripts/test-flyers.mjs && npx --yes tsx@4.23.16 scripts/test-web-push.mjs"
   },
   "dependencies": {
     "@mediabunny/mp3-encoder": "^1.66.8",
@@ -29,7 +29,8 @@
     "react-markdown": "^9.0.1",
     "react-paystack": "^6.0.0",
     "react-pdf": "^9.1.0",
-    "react-reader": "^2.0.2"
+    "react-reader": "^2.0.2",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.19",

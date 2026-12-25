@@ -19,6 +19,15 @@ const CSP = [
   "frame-ancestors 'self'",
 ].join('; ');
 
+// The installable apps (Flutter web) for iPhone: the public app at /app/ and the Admin app at /admin-app/.
+// Each is a Cloudflare Pages project on the foundation's account, shown here under our own address.
+const WEB_APPS = [
+  { path: 'app', origin: process.env.WEB_APP_ORIGIN || 'https://aef-app.pages.dev' },
+  { path: 'admin-app', origin: process.env.WEB_ADMIN_APP_ORIGIN || 'https://aef-admin-app.pages.dev' },
+];
+// Their headers (content policy, no-cache for index.html and sw.js) come from each Pages project's _headers file:
+// Next does not add its own headers to pages it fetches from another address.
+
 const SECURITY_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -49,10 +58,22 @@ const nextConfig = {
         ignoreBuildErrors: true,
     },
     poweredByHeader: false,
+    // /app/ and /admin-app/ must keep their trailing slash (the apps live under it); every other
+    // page still loses it, as before, through the redirect below.
+    skipTrailingSlashRedirect: true,
     // Live broadcasts are watched in the app only (owner, 22 Dec 2026). The app's "We are live"
     // notification opens /live inside the app; on the website that address goes home.
     async redirects() {
-        return [{ source: '/live', destination: '/', permanent: false }];
+        return [
+            { source: '/live', destination: '/', permanent: false },
+            { source: '/:path((?!app/$|admin-app/).+)/', destination: '/:path', permanent: true },
+        ];
+    },
+    async rewrites() {
+        return WEB_APPS.flatMap(({ path, origin }) => [
+            { source: `/${path}`, destination: `${origin}/${path}/` }, // also matches /app/
+            { source: `/${path}/:rest+`, destination: `${origin}/${path}/:rest+` },
+        ]);
     },
     async headers() {
         return [{ source: '/:path*', headers: SECURITY_HEADERS }];

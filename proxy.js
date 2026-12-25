@@ -29,6 +29,8 @@ async function readStatus() {
 }
 
 export async function proxy(request) {
+  // The installable apps at /app/ and /admin-app/ are served from Cloudflare Pages; they handle their own state.
+  if (/^\/(app|admin-app)(\/|$)/.test(request.nextUrl.pathname)) return NextResponse.next();
   const status = await readStatus();
   if (!status.on) return NextResponse.next();
   const url = request.nextUrl.clone();
