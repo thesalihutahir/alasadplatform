@@ -9,7 +9,7 @@
     "prebuild": "node scripts/copy-pdf-worker.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs && npx --yes tsx@4.23.16 scripts/test-push.mjs && npx --yes tsx@4.23.16 scripts/test-admin-alerts.mjs && npx --yes tsx@4.23.16 scripts/test-emails.mjs && npx --yes tsx@4.23.16 scripts/test-live.mjs && npx --yes tsx@4.23.16 scripts/test-second-step.mjs && npx --yes tsx@4.23.16 scripts/test-backup.mjs && npx --yes tsx@4.23.16 scripts/test-flyers.mjs && npx --yes tsx@4.23.16 scripts/test-web-push.mjs"
+    "test": "npx --yes tsx@4.23.16 scripts/test-admin.mjs && npx --yes tsx@4.23.16 scripts/test-forms.mjs && npx --yes tsx@4.23.16 scripts/test-seo.mjs && npx --yes tsx@4.23.16 scripts/test-push.mjs && npx --yes tsx@4.23.16 scripts/test-admin-alerts.mjs && npx --yes tsx@4.23.16 scripts/test-emails.mjs && npx --yes tsx@4.23.16 scripts/test-live.mjs && npx --yes tsx@4.23.16 scripts/test-second-step.mjs && npx --yes tsx@4.23.16 scripts/test-backup.mjs && npx --yes tsx@4.23.16 scripts/test-flyers.mjs && npx --yes tsx@4.23.16 scripts/test-web-push.mjs && npx --yes tsx@4.23.16 scripts/test-app-errors.mjs"
   },
   "dependencies": {
     "@mediabunny/mp3-encoder": "^1.66.8",
