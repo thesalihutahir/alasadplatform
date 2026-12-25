@@ -26,6 +26,8 @@ export default function HomepageEditorPage() {
     const [config, setConfig] = useState({
         hero: {
             headline: "",
+            headlineAr: "",
+            headlineHa: "",
             subtext: "",
             image: "",
             imageAlt: "",
@@ -234,6 +236,23 @@ export default function HomepageEditorPage() {
                                     className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl text-sm focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all font-agency text-xl font-bold text-brand-brown-dark" 
                                     placeholder="Leave empty for: Knowledge that / Serves the Community" 
                                 />
+                            </div>
+                            <div>
+                                <label htmlFor="hero-headline-ar" className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Headline in Arabic (app)</label>
+                                <textarea id="hero-headline-ar" rows="2" dir="rtl" lang="ar" maxLength={160}
+                                    value={config.hero.headlineAr || ''}
+                                    onChange={(e) => updateConfig('hero', 'headlineAr', e.target.value)}
+                                    className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all resize-none font-tajawal text-xl font-bold text-brand-brown-dark"
+                                    placeholder={'علمٌ\nيخدم المجتمع'} />
+                            </div>
+                            <div>
+                                <label htmlFor="hero-headline-ha" className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Headline in Hausa (app)</label>
+                                <textarea id="hero-headline-ha" rows="2" maxLength={160}
+                                    value={config.hero.headlineHa || ''}
+                                    onChange={(e) => updateConfig('hero', 'headlineHa', e.target.value)}
+                                    className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/10 transition-all resize-none font-agency text-xl font-bold text-brand-brown-dark"
+                                    placeholder={"Ilimi mai\nAmfanar da Al'umma"} />
+                                <p className="mt-1.5 text-[12px] text-gray-500">Shown in the app when it is set to Arabic or Hausa. Put each line on its own line; the second line is drawn in gold. Leave empty to use the translation shown here.</p>
                             </div>
                             <div>
                                 <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Subtext</label>
