@@ -6,7 +6,7 @@ import { useModal } from '@/context/ModalContext';
 import PageHeader from '@/components/admin/PageHeader';
 import { MessageSquare, Search, Trash2, Loader2 } from 'lucide-react';
 
-const TYPE_LABEL = { podcasts: 'Podcast episode', audios: 'Audio', ebooks: 'eBook', news: 'News', articles: 'Article', research: 'Research' };
+const TYPE_LABEL = { podcasts: 'Podcast episode', audios: 'Audio', ebooks: 'eBook', news: 'News', articles: 'Article', research: 'Research', videos: 'Video' };
 const when = (ms) => (ms ? new Date(ms).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }) : '');
 const PAGE = 15;
 
