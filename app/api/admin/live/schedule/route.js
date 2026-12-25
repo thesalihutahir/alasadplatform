@@ -1,6 +1,5 @@
-import { getMessaging } from 'firebase-admin/messaging';
 import { adminRoute, readJson } from '@/lib/admin/route';
-import { getAdminDb } from '@/lib/firebaseAdmin';
+import { sendToApps } from '@/lib/push/sendToApps';
 import { requireLiveCaller } from '@/lib/live/service';
 import { saveSchedule } from '@/lib/live/schedule';
 
@@ -12,6 +11,6 @@ export async function PUT(request) {
   const body = await readJson(request);
   return adminRoute(request, {}, async ({ deps, caller, ctx }) => {
     await requireLiveCaller(deps, caller);
-    return saveSchedule({ ...deps, sendPush: async (message) => { getAdminDb(); return getMessaging().send(message); } }, caller, body, ctx);
+    return saveSchedule({ ...deps, sendPush: sendToApps }, caller, body, ctx);
   });
 }
