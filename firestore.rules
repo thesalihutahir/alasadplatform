@@ -90,7 +90,7 @@ service cloud.firestore {
     match /podcasts/{docId} { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
     match /ebooks/{docId}   { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
 
-    match /videos/{docId}            { allow read: if true; allow write: if false; }
+    match /videos/{docId}   { allow read: if true; allow update: if counterBump(); allow create, delete: if false; }
     match /video_playlists/{docId}   { allow read: if true; allow write: if false; }
     match /audio_series/{docId}      { allow read: if true; allow write: if false; }
     match /podcast_shows/{docId}     { allow read: if true; allow write: if false; }
@@ -105,8 +105,8 @@ service cloud.firestore {
 
     // Comments: anyone may post (validated); moderation/deletion is server-only.
     match /{parent}/{parentId}/comments/{commentId} {
-      allow read: if parent in ['podcasts', 'audios', 'ebooks', 'news', 'articles', 'research'];
-      allow create: if parent in ['podcasts', 'audios', 'ebooks', 'news', 'articles', 'research']
+      allow read: if parent in ['podcasts', 'audios', 'ebooks', 'news', 'articles', 'research', 'videos'];
+      allow create: if parent in ['podcasts', 'audios', 'ebooks', 'news', 'articles', 'research', 'videos']
         && validComment();
       allow update, delete: if false;
     }

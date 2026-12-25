@@ -4,6 +4,7 @@ import { rateLimit, clientIp } from '@/lib/forms/protect';
 import { sendEmail } from '@/lib/email/send';
 import { emailConfig, SITE_URL } from '@/lib/email/config';
 import { passwordReset } from '@/lib/email/templates';
+import { customPasswordLink } from '@/lib/setPasswordLink';
 
 export const runtime = 'nodejs';
 
@@ -28,6 +29,7 @@ export async function POST(request) {
       try { link = await getAdminAuth().generatePasswordResetLink(email, { url: `${SITE_URL}/admin/login` }); }
       catch { try { link = await getAdminAuth().generatePasswordResetLink(email); } catch { link = null; } }
       if (!link) return NextResponse.json({ ok: false, fallback: true });
+      link = customPasswordLink(link, { mode: 'resetPassword', email });
       const r = await sendEmail({ to: email, ...passwordReset({ displayName: user.displayName || '', link }), tags: [{ name: 'type', value: 'password_reset' }] });
       if (!r.sent) return NextResponse.json({ ok: false, fallback: true });
     }
