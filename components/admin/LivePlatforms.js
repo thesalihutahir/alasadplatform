@@ -50,8 +50,8 @@ function YouTubeConnection({ yt, onError, reload }) {
     return (
         <div className={`mt-3 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] ${yt.connected ? 'bg-green-50 text-green-800' : 'bg-[#F8F6F2] text-gray-600'}`}>
             <span className="min-w-0 flex-1 font-bold">
-                {yt.connected ? `Connected to "${yt.channelTitle}". Each live is created on YouTube with its own title; the saved key below is the backup.` : 'Not connected. Connect once so each live gets its own title on YouTube.'}
-                {yt.connected && yt.lastError && <span className="mt-1 block font-normal text-[#92400e]">Last problem: {yt.lastError.message}</span>}
+                {yt.connected ? `Connected to "${yt.channelTitle}". Each live is created on YouTube with its own title, so no stream key is needed here.` : 'Not connected. Connect once so each live gets its own title on YouTube.'}
+                {yt.connected && yt.lastError && <span className="mt-1 block font-normal text-[#92400e]">Last problem: {yt.lastError.message} The stream key box is shown again as a backup.</span>}
             </span>
             {yt.connected
                 ? <button type="button" onClick={() => act('disconnect')} disabled={!!busy} className="rounded-full border border-gray-300 bg-white px-3 py-1.5 font-bold text-gray-600">{busy === 'disconnect' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Disconnect'}</button>
@@ -83,7 +83,7 @@ export default function LivePlatforms({ info, settings, setSettings, onError = (
                                     <Switch label={`Go live on ${r.label} by default`} checked={f.on} onChange={(v) => edit(r.id, 'on', v)} />
                                 </div>
                                 {r.id === 'youtube' && <YouTubeConnection yt={info.youtube} onError={onError} reload={reload} />}
-                                {(r.key || r.server) && (
+                                {(r.key || r.server) && !(r.id === 'youtube' && info.youtube?.connected && !info.youtube?.lastError) && (
                                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                                         {r.server && <input aria-label={`${r.label} server address`} className={input} value={f.server} placeholder="Server address (rtmp://…)" onChange={(e) => edit(r.id, 'server', e.target.value)} />}
                                         {r.key && <input aria-label={`${r.label} stream key`} type="password" autoComplete="off" className={`${input} ${r.server ? '' : 'sm:col-span-2'}`} value={f.key}
