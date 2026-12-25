@@ -459,6 +459,8 @@ await t('scheduled live: saved in public status, checked, cleared by going live;
   await saveSchedule(w.deps, SUPER, { clear: true });
   assert.equal(w.docs.get('general_settings/live').next, null);
   assert.equal(whenText(Date.parse('2026-12-28T19:00:00Z')), 'Mon 28 Dec, 8:00 PM');
+});
+
 await t('reply to a comment: only on the current public live, only comments we showed, permission explained', async () => {
   const w = world();
   const replies = [];
