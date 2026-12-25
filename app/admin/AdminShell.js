@@ -23,7 +23,8 @@ export default function AdminShell({ children }) {
     const router = useRouter();
     const { user, logout, loading } = useAuth();
     const idleTimer = useRef(null);
-    const isLogin = pathname === '/admin/login';
+    // Sign-in and set-password pages stand alone: no menu, no sign-in guard.
+    const isLogin = pathname === '/admin/login' || pathname === '/admin/set-password';
 
     // Guard: must be a verified administrator (the server confirmed this in AuthContext).
     useEffect(() => {
